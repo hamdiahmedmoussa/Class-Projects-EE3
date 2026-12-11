@@ -66,11 +66,18 @@ Construire un **bras robotique complet**, en commençant par la **main**.
 ## Code
 - `firmware/main_robotique_wokwi/` : version de simulation (ESP32Servo, testée sur Wokwi) : 5 doigts, mode manuel par potentiomètres, gestes (ouverte, poing, pointer, paix, rock), mouvement fluide, vitesse `+`/`-`.
 - `firmware/main_robotique_pca9685/` : version pour le montage réel (bibliothèque **Adafruit PWM Servo Driver**). En plus : filtre des potentiomètres (lissage + zone morte 2 %), démarrage main ouverte en mode gestes, calibration au clavier enregistrée en mémoire (Preferences), arrêt logiciel `x`, vérification de la présence du PCA9685. Canal 5 réservé au poignet.
-- Commandes : `m` manuel, `o` ouverte, `f` poing, `p` pointer, `v` paix, `r` rock, `+`/`-` vitesse, `c` calibration, `i` infos, `x` relâcher. En calibration : `0`-`4` doigt, `a`/`z`/`e`/`r` = −5/−1/+1/+5°, `o` ouvert, `f` fermé, `w` sauvegarder, `q` quitter.
+- Commandes : `m` manuel, `g` gant, `o` ouverte, `f` poing, `p` pointer, `v` paix, `r` rock, `+`/`-` vitesse, `c` calibration, `i` infos, `x` relâcher. En calibration : `0`-`4` doigt, `a`/`z`/`e`/`r` = −5/−1/+1/+5°, `o` ouvert, `f` fermé, `w` sauvegarder, `q` quitter.
 - Le rapport complet est dans `README.md` et `docs/`. Le mettre à jour à chaque avancée (journal, essais, photos).
 - Attention : `bras-gestes/` (dépôt `engineering-project`, branche `claude/projets-ingenierie`) utilise d'autres canaux (0-3 bras, 4-8 doigts) et 500-2400 µs : à harmoniser au moment de relier la main au bras.
 
+## Gant (conçu le 11/12/2026, compilé avec la carte ESP32 4.0.0, pas encore essayé)
+- Détail : `docs/gant.md`. Programme : `firmware/gant_esp_now/`. Côté main : touche `g` dans `main_robotique_pca9685`.
+- 2e ESP32 + 4 capteurs de flexion 4,5" (résistance fixe 15 kΩ) + 1 de 2,2" pour le pouce (47 kΩ), broches 32-36 (ADC1).
+- ESP-NOW en **diffusion** (pas d'adresse MAC à configurer), paquet de 9 octets `PaquetGant`, filtré par un numéro `GROUPE` identique des deux côtés. La structure doit rester la même dans les deux programmes.
+- Calibration du gant : bouton BOOT ou `c`, 5 s à ouvrir/fermer, min/max enregistrés en mémoire. Pas d'envoi tant que le gant n'est pas calibré.
+- Sans paquet pendant 300 ms, la main **garde sa position** (ne lâche pas l'objet).
+
 ## Prochaines étapes possibles
-1. **Gant** : simulé sur Wokwi avec les potentiomètres, puis en sans-fil avec un 2e ESP32 et des capteurs de flexion.
+1. **Gant** : commander le matériel, tester le programme du gant seul sur Wokwi (potentiomètres à la place des capteurs), puis essais G1 à G6.
 2. **Modèle 3D d'un doigt** (Tinkercad ou Onshape), ou préparation de l'impression des fichiers InMoov si le fablab a une imprimante 3D.
 3. À l'arrivée du matériel : tester 1 servo seul, sans fil ni doigt attaché, pour vérifier sa course réelle, puis calibrer `angleOuvert` et `angleFerme` doigt par doigt.

@@ -24,7 +24,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | U-10 | Compteur qui prédit la facture | — | À venir |
 | **II. Exploration scientifique** | | | |
 | E-01 | Hoverboard magnétique | — | À venir |
-| **E-02** | **Bras et main robotiques** | [`E-02-bras-main/`](E-02-bras-main/) | **Phase 1 (main) : code testé sur Wokwi, matériel en commande** |
+| **E-02** | **Bras et main robotiques** | [`E-02-bras-main/`](E-02-bras-main/) | **Phase 1 (main) : code testé sur Wokwi, matériel en commande ; gant conçu (code compilé, pas essayé)** |
 | E-03 | Main bionique | — | À venir |
 | E-04 | Bobine Tesla musicale | — | À venir |
 | E-05 | Route qui recharge | — | À venir |

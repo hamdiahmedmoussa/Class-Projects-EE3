@@ -39,11 +39,22 @@ Les prix réellement payés sont à compléter à la réception (colonne « Prix
 | Vis M3 + écrous, ou filament 3 mm | — | Axes des articulations, fixation des servos | À prévoir |
 | Fils Dupont | — | Câblage | Fablab |
 
+## Gant de commande (à commander)
+
+Détail, câblage et calculs : [`gant.md`](gant.md).
+
+| Pièce | Qté | Rôle | Prix payé |
+|---|---|---|---|
+| ESP32 (même modèle que la main) | 1 | Sur le gant, envoie les mesures sans fil (ESP-NOW) | à compléter |
+| Capteur de flexion 4,5" | 4 (+1 de rechange) | Index à auriculaire | à compléter |
+| Capteur de flexion 2,2" | 1 | Pouce | à compléter |
+| Résistances 15 kΩ / 47 kΩ | 4 / 1 | Ponts diviseurs | à compléter |
+| Gant fin en tissu, plaque à trous, gaine thermo, fils souples | — | Fabrication | à compléter |
+| Batterie externe USB | 1 | Alimente l'ESP32 du gant | à compléter |
+
 ## Plus tard
 
 | Pièce | Rôle |
 |---|---|
-| 5 capteurs de flexion + gant | Gant de commande |
-| 2ᵉ ESP32 | Sur le gant, envoie les mesures sans fil (ESP-NOW) |
 | Boutons pour potentiomètres | Confort |
 | Multimètre, fer à souder | Mesures, soudure des potentiomètres |

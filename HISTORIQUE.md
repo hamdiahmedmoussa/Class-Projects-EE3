@@ -3,6 +3,30 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 11 décembre 2026 (suite) · Gant de commande (E-02)
+
+Détail complet : `E-02-bras-main/docs/gant.md`.
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Capteurs | 4 capteurs de flexion 4,5" + 1 de 2,2" (pouce), en pont diviseur sur 3V3, résistances 15 kΩ / 47 kΩ | R ≈ √(R tendu × R plié) donne le plus grand écart de tension (estimation : ≈ 700 points ADC) |
+| Broches | 32, 33, 34, 35, 36 (ADC1), comme les potentiomètres de la main | L'ADC2 ne marche pas avec le Wi-Fi/ESP-NOW |
+| Liaison | ESP-NOW en diffusion, 50 paquets/s de 9 octets, numéro `GROUPE` identique des deux côtés | Pas de box, pas d'adresse MAC à recopier ; le groupe évite de mélanger deux binômes |
+| Calcul côté gant | Le gant envoie des % (0 = tendu, 100 = plié), déjà lissés | Même échelle que la main : la main n'a presque rien à changer |
+| Calibration du gant | Bouton BOOT ou `c` : 5 s à ouvrir/fermer, min/max en mémoire ; refusée si un capteur bouge trop peu | Chaque capteur et chaque main sont différents ; utilisable sans PC |
+| Perte du gant | Après 300 ms sans paquet, la main **garde sa position** | Ne pas lâcher l'objet ; `x` et l'arrêt d'urgence restent là |
+| Alimentation du gant | Batterie externe USB pour commencer | Le plus simple et le plus sûr |
+
+- Code : `firmware/gant_esp_now/` (nouveau) et touche `g` ajoutée à `firmware/main_robotique_pca9685/`
+  (fonction de réception prévue pour les deux formes de l'API ESP-NOW). **Compilation vérifiée le
+  11/12/2026** avec arduino-cli 1.6.0, carte esp32:esp32 **4.0.0**, Adafruit PWM Servo Driver 3.0.3 :
+  aucune erreur ni avertissement (gant : 73 % de la flash, main : 75 %). La forme « version 2 » de la
+  réception n'a pas été compilée. **Pas encore essayé sur le matériel.**
+- Wokwi ne simule qu'une carte : la liaison ESP-NOW ne se teste que sur le matériel. Le gant seul peut
+  se tester sur Wokwi avec des potentiomètres.
+- Fiches d'essais G1 à G6 ajoutées dans `docs/essais.md`.
+- À faire : commander le matériel du gant (liste dans `docs/materiel.md`), tester le gant seul sur Wokwi.
+
 ## 11 décembre 2026 · Création du dépôt et main robotique (E-02)
 
 ### Organisation

@@ -93,7 +93,7 @@ propre calibration (angle du servo pour 0 % et pour 100 %), réglée au clavier 
 | Élastiques (ou 2ᵉ fil) | — | Retour des doigts | Fablab |
 | Fils Dupont | — | Câblage | Fablab |
 | Filament PETG | ~1 kg | Pièces de la main et de l'avant-bras | À prévoir (imprimante du fablab à confirmer) |
-| Plus tard : 5 capteurs de flexion, gant, 2ᵉ ESP32 | — | Gant de commande | Phase gant |
+| Gant : 2ᵉ ESP32, 4 capteurs de flexion 4,5" + 1 de 2,2", résistances 15 kΩ et 47 kΩ, batterie USB | — | Gant de commande | À commander (liste : [`docs/gant.md`](docs/gant.md)) |
 
 Matériel refusé et pourquoi, prix et caractéristiques : [`docs/materiel.md`](docs/materiel.md).
 
@@ -158,7 +158,8 @@ Résumé des étapes (procédure complète et réglages d'impression : [`docs/fa
 | Fichier | Rôle |
 |---|---|
 | [`firmware/main_robotique_wokwi/`](firmware/main_robotique_wokwi/main_robotique_wokwi.ino) | Version de simulation (servos directement sur l'ESP32, bibliothèque ESP32Servo). Testée sur Wokwi. |
-| [`firmware/main_robotique_pca9685/`](firmware/main_robotique_pca9685/main_robotique_pca9685.ino) | **Version pour le montage réel** (PCA9685). Compilation vérifiée, à essayer sur le matériel. |
+| [`firmware/main_robotique_pca9685/`](firmware/main_robotique_pca9685/main_robotique_pca9685.ino) | **Version pour le montage réel** (PCA9685), avec le mode gant (réception ESP-NOW). Compilation vérifiée (carte ESP32 4.0.0), à essayer sur le matériel. |
+| [`firmware/gant_esp_now/`](firmware/gant_esp_now/gant_esp_now.ino) | Programme du **gant** (2ᵉ ESP32) : 5 capteurs de flexion, calibration, envoi ESP-NOW. Détail : [`docs/gant.md`](docs/gant.md). |
 
 Bibliothèque à installer pour la version réelle : **Adafruit PWM Servo Driver Library**.
 
@@ -166,11 +167,12 @@ Bibliothèque à installer pour la version réelle : **Adafruit PWM Servo Driver
 
 | Touche | Action |
 |---|---|
-| `m` | Mode manuel (potentiomètres, puis gant) |
+| `m` | Mode manuel (potentiomètres) |
+| `g` | Mode gant (le gant envoie par ESP-NOW ; sans nouvelles pendant 300 ms, la main garde sa position) |
 | `o` `f` `p` `v` `r` | Gestes : ouverte, poing, pointer, paix, rock |
 | `+` / `-` | Vitesse |
 | `c` | Calibration (voir ci-dessous) |
-| `i` | Afficher la calibration |
+| `i` | Afficher la calibration et les paquets du gant reçus / perdus |
 | `x` | Relâcher tous les servos (arrêt logiciel) |
 
 **En calibration :** `0`-`4` choisit le doigt, `a`/`z`/`e`/`r` = −5°/−1°/+1°/+5°, `o` enregistre
@@ -216,6 +218,7 @@ Ces valeurs sont des **estimations** ; l'essai E5 donnera les vraies.
 | E4 | Calibration de chaque doigt, fil attaché | Doigt tendu à 0 %, plié à 100 %, servo silencieux | À faire |
 | E5 | Charge : masses croissantes | Mesurer la charge maximale par type de prise | À faire |
 | E6 | Endurance : 100 cycles ouvert / fermé | Pas de fil qui glisse, servos tièdes | À faire |
+| G1-G6 | Gant : capteurs, calibration, liaison ESP-NOW, gant + main, perte du gant | Voir [`docs/gant.md`](docs/gant.md) | À faire |
 
 Fiches à remplir : [`docs/essais.md`](docs/essais.md).
 
@@ -236,11 +239,12 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md).
 | 2026 | Programme écrit et testé sur Wokwi (5 doigts, gestes, manuel, vitesse) |
 | 2026 | Matériel choisi et validé ; alimentation 12 V et chargeur de voiture écartés |
 | Déc. 2026 | Version PCA9685 : filtre, calibration en mémoire, arrêt logiciel ; rapport du projet |
+| 11/12/2026 | Gant conçu ([`docs/gant.md`](docs/gant.md)) : programme du gant et mode gant de la main écrits et compilés, pas encore essayés |
 
 **Prochaines étapes :**
 
 1. Confirmer l'imprimante 3D du fablab et imprimer un premier doigt.
 2. À l'arrivée du matériel : essais E1 et E2, puis calibration (E4).
-3. Gant : 2ᵉ ESP32 + 5 capteurs de flexion, liaison sans fil ESP-NOW.
+3. Gant : commander les capteurs de flexion et le 2ᵉ ESP32, tester le programme du gant seul sur Wokwi, puis essais G1 à G6.
 4. Poignet (canal 5), puis coude et épaule. Voir aussi [`bras-gestes` dans le dépôt personnel](https://github.com/hamdiahmedmoussa/engineering-project/tree/claude/projets-ingenierie/bras-gestes)
    (même bras, piloté par webcam) : il faudra harmoniser les numéros de canaux des deux programmes.

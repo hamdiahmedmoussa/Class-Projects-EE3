@@ -10,3 +10,4 @@
 - Contexte Djibouti à prendre en compte dans la conception : chaleur (PETG plutôt que PLA), poussière,
   air salin, coût de l'électricité élevé.
 - Marquer les calculs comme estimations tant qu'un essai ne les a pas confirmés.
+- Lire `HISTORIQUE.md` en début de session (décisions déjà prises) et y ajouter une entrée à chaque séance importante.

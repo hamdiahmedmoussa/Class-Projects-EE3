@@ -1,0 +1,64 @@
+# Historique des décisions
+
+Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
+tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
+
+## 11 décembre 2026 · Création du dépôt et main robotique (E-02)
+
+### Organisation
+
+- Création de ce dépôt public pour les projets de classe, séparé du dépôt personnel
+  `engineering-project` (qui contient aussi des projets hors dossier de classe).
+- Un dossier par projet, nommé comme dans le dossier de présentation ; modèle : `E-02-bras-main/`.
+- Les noms des étudiants et les équipes (proposition non confirmée par la promotion) ne sont **pas**
+  mis dans ce dépôt public. Ils sont à redemander à Hamdi si besoin.
+- Les fichiers sources des PDF du dossier de présentation n'existent plus. Pour modifier un PDF,
+  demander à Hamdi de le renvoyer, puis le reconstruire (HTML/CSS rendu en PDF A4, style sobre :
+  noir et blanc, une seule police serif type Source Serif 4, pas de police mono, pas de capitales espacées).
+
+### E-02 · Bras et main robotiques : décisions
+
+| Sujet | Décision | Raison |
+|---|---|---|
+| Ordre | La main d'abord, puis poignet, coude, épaule | La main est la partie la plus délicate ; le bras se dimensionne sur sa masse |
+| Lien main / bras | La main + l'avant-bras forment un module relié au bras par 4 fils (6 V, GND, SDA, SCL) | Développer et tester la main seule |
+| Mécanique | Doigts à tendons (fil de pêche tressé 20-30 kg), servos dans l'avant-bras, base InMoov | Main légère, pas chère, imprimable |
+| Articulations | 3 phalanges et 3 articulations par doigt, un seul fil par doigt qui plie les trois ensemble | Le doigt s'enroule seul autour de l'objet (main sous-actionnée) |
+| Retour des doigts | **Recommandé : 2 fils par doigt** (méthode InMoov) au lieu de l'élastique actuel | Toute la force du servo sert à serrer, le servo ne force pas au repos, pas d'élastique qui fatigue à la chaleur |
+| Matière | PETG plutôt que PLA | Le PLA ramollit vers 55-60 °C |
+| Commande | Potentiomètres maintenant, gant à capteurs de flexion ensuite (2ᵉ ESP32, ESP-NOW) | — |
+| Électronique | ESP32 + PCA9685 (I²C, canaux 0-4 doigts, canal 5 poignet) | Le PCA9685 suffit pour tout le bras |
+| Alimentation | 6 V / 6 A séparée, GND communs, interrupteur d'arrêt d'urgence ; 6 V / 10 A serait mieux | Chaque servo peut tirer ~2,5 A s'il force |
+
+### E-02 : réponses aux questions de Hamdi
+
+- **Fluidité :** oui. 50 mises à jour par seconde, résolution ≈ 0,44° avec le PCA9685. Les tremblements
+  venaient du bruit de l'ADC en mode manuel : corrigés par un lissage et une zone morte de 2 %.
+- **Charge (estimations, à vérifier par l'essai E5) :** prise enveloppante 300 à 500 g, pince
+  pouce-index 100 à 200 g, objet suspendu jusqu'à ~1 kg. La limite vient du frottement des fils et du
+  bras de levier, pas du servo. Calculs : `E-02-bras-main/docs/calculs.md`.
+
+### E-02 : code
+
+- `firmware/main_robotique_wokwi/` : version de Hamdi, testée sur Wokwi.
+- `firmware/main_robotique_pca9685/` : version pour le montage réel, écrite le 11/12/2026. Ajouts :
+  filtre des potentiomètres, démarrage main ouverte, calibration au clavier enregistrée en mémoire,
+  arrêt logiciel `x`, détection du PCA9685. **Compilation vérifiée seulement : pas encore essayée sur
+  le matériel ni sur Wokwi.**
+
+### Points ouverts
+
+- Confirmer la présence d'une imprimante 3D au fablab.
+- À l'arrivée du matériel : essais E1 (un servo seul), E2 (courant), puis calibration E4.
+- Choisir élastique ou 2 fils avant d'imprimer.
+- Le projet `bras-gestes` (bras piloté par webcam, dépôt `engineering-project`, branche
+  `claude/projets-ingenierie`) utilise d'autres canaux (0-3 bras, 4-8 doigts) et 500-2400 µs :
+  harmoniser avant de relier la main au bras.
+- Une copie du rapport existe aussi dans `engineering-project`, branche `claude/main-robotique`
+  (peut être supprimée).
+
+### Prochaines étapes proposées
+
+1. Le gant (2ᵉ ESP32 + 5 capteurs de flexion, liaison sans fil).
+2. Puis les autres projets déjà commencés : E-06 (drone), U-03 (ville qui se répare seule),
+   U-01 (dessalement).

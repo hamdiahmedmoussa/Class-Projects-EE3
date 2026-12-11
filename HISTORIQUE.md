@@ -25,7 +25,10 @@ Détail complet : `E-02-bras-main/docs/gant.md`.
 - Wokwi ne simule qu'une carte : la liaison ESP-NOW ne se teste que sur le matériel. Le gant seul peut
   se tester sur Wokwi avec des potentiomètres.
 - Fiches d'essais G1 à G6 ajoutées dans `docs/essais.md`.
-- À faire : commander le matériel du gant (liste dans `docs/materiel.md`), tester le gant seul sur Wokwi.
+- **Essai G0 réussi sur Wokwi** (gant seul, 5 potentiomètres à glissière, `firmware/gant_esp_now/diagram.json`) :
+  calibration refusée si rien ne bouge, enregistrée sinon ; mesures 0 / 50 / 100 % justes ; 0 envoi raté.
+  La simulation est lente (2 à 11 % du temps réel).
+- À faire : commander le matériel du gant (liste dans `docs/materiel.md`), puis essais G1 à G6.
 
 ## 11 décembre 2026 · Création du dépôt et main robotique (E-02)
 

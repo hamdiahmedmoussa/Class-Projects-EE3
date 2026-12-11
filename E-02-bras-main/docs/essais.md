@@ -63,6 +63,25 @@ Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible.
 
 But et résultats attendus : [`gant.md`](gant.md), section 8.
 
+## G0 : gant seul sur Wokwi (potentiomètres à la place des capteurs)
+
+- **Date :** 11/12/2026. **Statut :** fait.
+- **Montage :** `firmware/gant_esp_now/` avec son `diagram.json` (5 potentiomètres à glissière sur
+  D32, D33, D34, D35 et VP), carte ESP32 DevKit C v4.
+- **Résultats :**
+  - Démarrage sans erreur, ESP-NOW démarre, message « Gant pas encore calibré ».
+  - Calibration (`c`) **sans bouger** les glissières : refusée (« a peu bougé, écart 0 »), rien
+    d'enregistré. Le contrôle de sécurité marche.
+  - Calibration en bougeant les 5 glissières : « Calibration enregistrée ».
+  - Affichage `s` : glissières à min / max / milieu / max / min → **0 % / 100 % / 50 % / 100 % / 0 %**.
+  - Envois ESP-NOW ratés : **0** (le gant envoie même sans main pour recevoir).
+- **Non testé ici :** le bouton BOOT, la mémoire après redémarrage, la réception par la main
+  (Wokwi ne simule qu'une carte).
+- **Remarque :** la simulation tourne lentement (2 à 11 % du temps réel, à cause de la radio
+  simulée) : les 5 s de calibration durent plusieurs minutes. Il faut bouger les glissières
+  pendant tout ce temps.
+- **Conclusion :** la mesure, la calibration et l'envoi du gant fonctionnent en simulation.
+
 ## G1 : capteurs à l'ohmmètre
 
 | Doigt | Capteur | R tendu (kΩ) | R plié à 90° (kΩ) | Estimation |

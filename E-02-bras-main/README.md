@@ -218,6 +218,7 @@ Ces valeurs sont des **estimations** ; l'essai E5 donnera les vraies.
 | E4 | Calibration de chaque doigt, fil attaché | Doigt tendu à 0 %, plié à 100 %, servo silencieux | À faire |
 | E5 | Charge : masses croissantes | Mesurer la charge maximale par type de prise | À faire |
 | E6 | Endurance : 100 cycles ouvert / fermé | Pas de fil qui glisse, servos tièdes | À faire |
+| G0 | Gant seul sur Wokwi (potentiomètres) : calibration, mesures en % | 0 / 50 / 100 % aux bonnes positions | **Fait** |
 | G1-G6 | Gant : capteurs, calibration, liaison ESP-NOW, gant + main, perte du gant | Voir [`docs/gant.md`](docs/gant.md) | À faire |
 
 Fiches à remplir : [`docs/essais.md`](docs/essais.md).

@@ -78,6 +78,6 @@ Construire un **bras robotique complet**, en commençant par la **main**.
 - Sans paquet pendant 300 ms, la main **garde sa position** (ne lâche pas l'objet).
 
 ## Prochaines étapes possibles
-1. **Gant** : commander le matériel, tester le programme du gant seul sur Wokwi (potentiomètres à la place des capteurs), puis essais G1 à G6.
+1. **Gant** : essai G0 (gant seul sur Wokwi) réussi le 11/12/2026. Commander le matériel, puis essais G1 à G6.
 2. **Modèle 3D d'un doigt** (Tinkercad ou Onshape), ou préparation de l'impression des fichiers InMoov si le fablab a une imprimante 3D.
 3. À l'arrivée du matériel : tester 1 servo seul, sans fil ni doigt attaché, pour vérifier sa course réelle, puis calibrer `angleOuvert` et `angleFerme` doigt par doigt.

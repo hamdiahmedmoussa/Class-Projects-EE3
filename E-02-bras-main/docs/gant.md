@@ -182,14 +182,23 @@ la main suit de nouveau le gant.
 ## 7. Simulation sur Wokwi
 
 Wokwi ne simule qu'**une seule carte** par projet : la liaison ESP-NOW entre deux ESP32 ne peut se
-tester que sur le vrai matériel. On peut quand même vérifier le programme du gant seul : remplacer
-les capteurs par 5 potentiomètres sur les mêmes broches, calibrer (touche `c`, tourner les
-potentiomètres d'un bout à l'autre pendant 5 s), puis afficher les mesures avec `s`.
+tester que sur le vrai matériel. On peut quand même vérifier le programme du gant seul, avec
+5 potentiomètres à glissière à la place des capteurs. Le schéma est prêt :
+[`firmware/gant_esp_now/diagram.json`](../firmware/gant_esp_now/diagram.json).
+
+1. Sur wokwi.com, créer un nouveau projet ESP32.
+2. Coller `gant_esp_now.ino` dans `sketch.ino` et `diagram.json` dans l'onglet du même nom.
+3. Lancer la simulation, taper `c`, puis faire aller les glissières d'un bout à l'autre **jusqu'au
+   message de fin de calibration**. La simulation est lente : les 5 s durent plusieurs minutes.
+4. Taper `s` pour afficher les mesures en %.
+
+**Résultat du 11/12/2026 (essai G0) : réussi** (détail dans [`essais.md`](essais.md)).
 
 ## 8. Essais
 
 | N° | Essai | Résultat attendu | Statut |
 |---|---|---|---|
+| G0 | Gant seul sur Wokwi, potentiomètres à la place des capteurs | Calibration et mesures en % correctes | **Fait** |
 | G1 | Chaque capteur à l'ohmmètre, tendu et plié | Résistance qui augmente en pliant, valeurs notées | À faire |
 | G2 | Gant seul, touche `s` après calibration | 0 % main ouverte, ≈ 100 % poing, pas de saut | À faire |
 | G3 | Liaison : 5 min de fonctionnement, touche `i` côté main | Moins de 1 % de paquets perdus ; tester aussi à 5 m et 10 m | À faire |

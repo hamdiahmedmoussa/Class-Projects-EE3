@@ -5,10 +5,11 @@ tout redemander. Ajouter une entrée à chaque séance importante, la plus réce
 
 ## 19 décembre 2026 · Dossiers complets des projets
 
-- **Modèle A-Z** : `MODELE_PROJET.md` (18 rubriques + `CLAUDE.md`, `docs/materiel|calculs|fabrication|essais`, `photos/`). Les 28 dossiers le suivent ; U-08 et E-10 ont été complétés (fichiers manquants créés).
+- **Modèle A-Z** : `MODELE_PROJET.md` (18 rubriques + `CLAUDE.md`, `docs/materiel|calculs|fabrication|essais`, `photos/`). Les 21 dossiers le suivent ; U-08 et E-10 ont été complétés (fichiers manquants créés).
 - Les projets ont été **rédigés à partir du dossier de présentation**. Les équipes ne sont pas dans le dépôt (liste chez le coordinateur).
 - **Code repris** du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie` : U-03 ← labo-ot, U-05 ← coupure-clim, U-09 ← suivi-solaire, U-10 ← compteur-energie, E-02 ← bras-gestes, E-06 ← drone-gestes.
-- **Relecture** de U-01 à U-08, U-10, E-01, E-05 à E-10 (P-00, U-09, E-02 à E-04 déjà relus, non modifiés). Aucun essai, achat ni compilation ESP32 n'a eu lieu ; les fiches d'essais sont « à faire ».
+- **Relecture** de U-01 à U-08, U-10, E-01, E-05 à E-10 (P-00, U-09, E-02 à E-04 déjà relus, non modifiés). Aucun essai sur matériel ni achat n'a eu lieu ; les fiches d'essais sont « à faire ». Compilations ESP32 réussies et consignées : E-02 (programme de la main et du gant, 11/12/2026) et U-09 (suivi-solaire, 19/12/2026, 81 % de la flash) ; pour les autres programmes repris, la compilation reste à faire.
+- **Vérification des noms** (19/12/2026) : aucun nom ni numéro d'étudiant de la liste de la promotion n'apparaît dans le dépôt, ni dans son historique git (seul le coordinateur est cité, volontairement).
 - **Vérifications de code faites ici** (19/12/2026) : U-03 : 13 tests Python réussis + test C++ hôte réussi ; U-05 : tests C++ hôte réussis (16 assert + 4 static_assert) ; U-10 : tests C++ hôte réussis (7 assert + 4 static_assert) ; E-06 : 15 tests réussis via Bun avec un module de remplacement de vitest (pas npm). Compilation ESP32 non vérifiée ici.
 - **Principales corrections** :
   - U-03 : puissance de la résistance de défaut ≈ 23-26 W (pas 30 W) ; fusible temporisé ne protège pas la résistance ; 6 INA219 au lieu de 5.

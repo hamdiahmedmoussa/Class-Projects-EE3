@@ -20,14 +20,17 @@ faite par l'électricien (README, rubrique 13).
   g++ -std=c++17 -o test_securite tests/test_securite.cpp && ./test_securite
   ```
 - **Critère de réussite :** les deux programmes affichent « Tous les tests passent. »
-- **Date :** 11/12/2026
-- **Résultat :** **non vérifié** : g++ n'est pas installé sur l'ordinateur utilisé. À refaire sur un
-  ordinateur avec g++ (MSYS2, Linux, ou WSL).
-  Contrôle partiel fait à la place : le calcul du test (sinusoïde décalée de 1,65 V, amplitude
-  0,7071 V, 2 000 échantillons sur 200 ms) a été refait en Python : valeur efficace 0,49999 V →
-  15,00 A (pince 30 A/V), 16,50 A avec une calibration de 1,1 : **conforme** aux valeurs attendues par
-  le test. Ce n'est pas l'exécution du test C++ lui-même.
-- **Conclusion :** à compléter après exécution avec g++.
+- **Date :** 19/12/2026
+- **Statut : fait, réussi.**
+- **Résultat :** g++ 13.3.0 (Ubuntu), commande exacte `g++ -std=c++17 -Wall` sur chaque fichier.
+  `tests/test_mesure.cpp` : affiche « Tous les tests passent. », code de sortie 0, aucun avertissement
+  (7 vérifications `assert` : valeur efficace de 0,5 V, 15 A, 16,5 A avec calibration 1,1, signal plat → 0 A,
+  deux énergies = 1 kWh, 0 échantillon). `tests/test_securite.cpp` : « Tous les tests passent. », code 0
+  (4 vérifications faites par le compilateur, `static_assert`). Les deux programmes se compilent donc
+  sans erreur.
+  Contrôle indépendant en Python : sinusoïde de 0,5 V efficace sur 10 périodes → 0,5 V ; à 49,8 Hz → 0,50095 V (+ 0,19 %).
+- **Conclusion :** les calculs de `mesure.h` et les vérifications de `securite.h` sont corrects sur
+  ordinateur. Cela ne prouve rien sur la carte ESP32 ni sur la pince réelle.
 
 ## T1 : compilation du programme
 
@@ -36,9 +39,9 @@ faite par l'électricien (README, rubrique 13).
   à partir de `config.exemple.h` avec des mots de passe d'essai (non publiés), puis
   `arduino-cli compile --fqbn esp32:esp32:esp32 compteur-energie` (carte esp32 4.0.0).
 - **Critère de réussite :** compilation sans erreur ; occupation de la mémoire affichée.
-- **Date :** 11/12/2026
-- **Résultat :** RESULTAT_T1
-- **Conclusion :** CONCLUSION_T1
+- **Statut : à faire.** Aucun résultat de compilation n'est enregistré dans ce dépôt ; arduino-cli
+  était absent lors de la relecture du 19/12/2026 : **compilation ESP32 non vérifiée ici**.
+- **Date / résultat (mémoire occupée) / conclusion :** à compléter
 
 ## T2 : mode simulation et tableau de bord
 
@@ -49,6 +52,7 @@ faite par l'électricien (README, rubrique 13).
   courbe qui alterne ≈ 1 200 W / ≈ 90 W : oui / non ; coût affiché après saisie de 50 FDJ/kWh : oui / non ;
   réseau du boîtier : oui / non
 - **Critère de réussite :** tous « oui ».
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T3 : pince à vide et consommation du boîtier
@@ -59,6 +63,7 @@ faite par l'électricien (README, rubrique 13).
 - **Mesures :** tension du point milieu : ___ V ; courant affiché à vide (max sur 5 min) : ___ A ;
   consommation du boîtier : ___ W
 - **Critère de réussite :** 0 A affiché (bruit sous `SEUIL_BRUIT_A`) ; boîtier ≤ 1 W.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T4 : calibration sur un appareil résistif
@@ -77,6 +82,7 @@ faite par l'électricien (README, rubrique 13).
 
   `CALIBRATION` retenue : ___ ; tension de la prise : ___ V
 - **Critère de réussite :** écart ≤ 3 % après calibration.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T5 : linéarité
@@ -90,6 +96,7 @@ faite par l'électricien (README, rubrique 13).
 
 - **Critère de réussite :** écart de courant ≤ 3 % de 1 à 15 A. Noter l'écart de **puissance** pour les
   appareils à moteur (attendu : surestimation de la v1, `calculs.md` § 6).
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T6 : mesure de la tension (version 2)
@@ -98,6 +105,7 @@ faite par l'électricien (README, rubrique 13).
   journée (la tension varie avec la charge du réseau).
 - **Mesures :** tension multimètre : ___ V ; tension affichée : ___ V ; facteur `k_U` retenu : ___
 - **Critère de réussite :** écart ≤ 2 % sur les 10 relevés.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T7 : puissance active et facteur de puissance (version 2)
@@ -110,6 +118,7 @@ faite par l'électricien (README, rubrique 13).
   | | | | | | |
 
 - **Critère de réussite :** écart de P ≤ 5 % ; FP à ± 0,05.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T8 : maison entière sur 24 h
@@ -120,6 +129,7 @@ faite par l'électricien (README, rubrique 13).
   plus tard.
 - **Mesures :** index EdD début / fin : ___ / ___ kWh → ___ kWh ; boîtier : ___ kWh ; écart : ___ %
 - **Critère de réussite :** écart ≤ 10 % (v1), ≤ 5 % (v2).
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T9 : reconnaissance des appareils
@@ -137,6 +147,7 @@ faite par l'électricien (README, rubrique 13).
   Type de climatiseur (inverter ou non) : ___
 - **Critère de réussite :** ≥ 80 % pour chacun des 3 appareils principaux (au moins 20 événements par
   appareil).
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T10 : coupure de courant
@@ -144,6 +155,7 @@ faite par l'électricien (README, rubrique 13).
 - **Méthode :** noter l'énergie affichée, débrancher le boîtier 1 min, rebrancher.
 - **Mesures :** énergie avant / après : ___ / ___ kWh ; date et heure justes après redémarrage : oui / non
 - **Critère de réussite :** perte ≤ l'énergie des 10 dernières minutes ; date juste sans internet.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T11 : prévision de la facture
@@ -159,6 +171,7 @@ faite par l'électricien (README, rubrique 13).
   | Facture réelle | | |
 
 - **Critère de réussite :** écart ≤ 10 % au 20e jour.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T12 : alerte de consommation anormale
@@ -167,6 +180,7 @@ faite par l'électricien (README, rubrique 13).
   le chauffe-eau ; chronométrer l'apparition de l'alerte (page, LED, buzzer si monté). Remettre le seuil.
 - **Mesures :** délai d'alerte : ___ min ; alerte visible sur la page : oui / non ; LED : oui / non
 - **Critère de réussite :** alerte en moins de 15 min après le dépassement.
+- **Statut : à faire.**
 - **Date / conclusion :**
 
 ## T13 : endurance chaleur et poussière
@@ -175,4 +189,5 @@ faite par l'électricien (README, rubrique 13).
   de redémarrages (compteur à ajouter dans la page).
 - **Mesures :** température max du local : ___ °C ; redémarrages : ___ ; dérive du courant à vide : ___ A
 - **Critère de réussite :** aucun redémarrage inattendu ; courant à vide toujours 0 A.
+- **Statut : à faire.**
 - **Date / conclusion :**

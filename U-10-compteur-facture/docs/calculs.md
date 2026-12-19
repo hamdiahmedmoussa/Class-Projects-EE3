@@ -7,7 +7,7 @@ essais (`essais.md`). Les formules restent valables.
 
 | Hypothèse | Valeur retenue | Source / à vérifier |
 |---|---|---|
-| Réseau | Monophasé 220 V, 50 Hz | Tension réelle à mesurer au multimètre (T6) ; arrivée triphasée possible dans certains logements : à vérifier pour le logement pilote |
+| Réseau | Monophasé 220 V (nominal retenu par le code ; la tension réelle peut être proche de 230 V), 50 Hz | Tension réelle à mesurer au multimètre (T6) et à saisir dans `TENSION_SECTEUR` ; arrivée triphasée possible dans certains logements : à vérifier pour le logement pilote |
 | Prix du kWh | ≈ 0,28 $ ≈ **50 FDJ/kWh** (0,28 × 177,7 = 49,8) | Africa Energy Portal (2022) ; **grille EdD réelle à compléter** |
 | Change | 1 $ ≈ 177,7 FDJ | Franc de Djibouti arrimé au dollar |
 | Calibre du disjoncteur général d'un logement | 30 à 60 A (estimation) | À relever sur le logement pilote |
@@ -71,8 +71,9 @@ R_max = 0,80 V / (I_max × √2 / 2000)
 - Adaptateur « 9 V AC » : souvent 10 à 12 V efficaces à vide (à mesurer). Crête à 12 V : `12 × √2 ≈ 17 V`.
 - Diviseur 220 kΩ / 10 kΩ : rapport `(220 + 10) / 10 = 23` → crête `17 / 23 ≈ 0,74 V` ✔ (sous 0,80 V).
 - Courant dans le diviseur : `12 V / 230 kΩ ≈ 52 µA` → aucune charge pour l'adaptateur.
+- Tension efficace sur GPIO35 : `12 / 23 ≈ 0,52 V` (pour 12 V efficaces au secondaire).
 - Facteur de calibration de la tension : `k_U = U_prise (multimètre) / U_eff mesurée sur GPIO35`
-  (≈ 220 / 0,46 ≈ 480 avec ces valeurs, à mesurer en T6).
+  (≈ 220 / 0,52 ≈ 420 avec ces valeurs ; ≈ 480 si l'adaptateur donne 10,6 V ; à mesurer en T6).
 
 ## 6. Puissance, énergie, coût
 
@@ -145,4 +146,5 @@ reconnu si `d < 0,15`. En v1, seulement le premier terme. Valeurs à régler sur
 | Pertes du chargeur USB (rendement ≈ 70 à 80 %) | — | ≈ 0,1 à 0,2 W |
 | **Total** | | **≈ 0,5 à 0,8 W** |
 
-Énergie : `0,8 W × 24 h × 30 j = 0,58 kWh/mois` → ≈ 29 FDJ/mois (estimation, à mesurer en T3).
+Énergie : `0,8 W × 24 h × 30 j = 0,58 kWh/mois` → ≈ 29 FDJ/mois ; à 0,5 W : 0,36 kWh/mois → ≈ 18 FDJ/mois
+(estimations, à mesurer en T3).

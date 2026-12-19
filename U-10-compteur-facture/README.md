@@ -56,7 +56,7 @@ maison entière, la reconnaissance des appareils, la prévision de la facture et
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Programme de base : mesure d'un appareil, kWh, coût, tableau de bord, mode simulation | **Fait** (repris du dépôt d'origine) ; compilation vérifiée le 11/12/2026, voir essai T1 |
+| 0 | Programme de base : mesure d'un appareil, kWh, coût, tableau de bord, mode simulation | **Fait** (repris du dépôt d'origine) ; tests de calcul sur ordinateur réussis le 19/12/2026 (T0) ; compilation ESP32 **non vérifiée ici** (T1) |
 | 1 | Prototype sur plaque d'essai, un appareil sur rallonge, calibration | À faire (matériel à commander) |
 | 2 | Mémoire des kWh, horloge, mesure de la tension (puissance réelle et facteur de puissance) | À faire (code à écrire) |
 | 3 | Pince sur l'arrivée du logement (**posée par un électricien**), maison entière | À faire |
@@ -249,7 +249,7 @@ des **estimations** tant que les essais ne les ont pas confirmées.
 | SCT-013-000 + 18 Ω à 60 A | crête 0,76 V → signal de 0,89 à 2,41 V | Dans la zone précise de l'ADC ; `AMPERE_PAR_VOLT = 2000 / 18 ≈ 111` |
 | Échantillonnage | 2 000 échantillons en 200 ms, 10 périodes | À 49,8 Hz l'erreur de RMS reste ≈ 0,2 % (calcul vérifié) |
 | Énergie de l'exemple de foyer | ≈ 510 kWh/mois ≈ **25 500 FDJ/mois** | Clim + chauffe-eau + réfrigérateur + reste, à 50 FDJ/kWh |
-| Consommation du boîtier | ≈ 0,5 à 0,8 W → ≈ 0,4 à 0,6 kWh/mois ≈ **20 à 30 FDJ/mois** | Négligeable devant la facture |
+| Consommation du boîtier | ≈ 0,5 à 0,8 W → ≈ 0,36 à 0,58 kWh/mois ≈ **18 à 29 FDJ/mois** | Négligeable devant la facture |
 | Erreur de la version 1 sur une clim | jusqu'à + 25 % | Facteur de puissance 0,8 non mesuré ; d'où la version 2 |
 
 ## 7. Matériel (nomenclature)
@@ -432,7 +432,7 @@ d'être branché dans le `.ino`** (comme `mesure.h`).
 | Page « facture » | Facture prévue, part de chaque appareil, saisie du jour de relevé et de la grille ; page « appareils » (apprentissage) | `page.h` |
 | `logiciel/analyse.py` *(option)* | Lire l'export CSV sur un PC, tracer les courbes, régler les seuils de reconnaissance | `logiciel/` (à créer) |
 
-### Bibliothèques (versions utilisées pour la vérification du 11/12/2026)
+### Bibliothèques (carte et versions prévues ; compilation ESP32 non vérifiée ici)
 
 | Bibliothèque | Version |
 |---|---|
@@ -471,7 +471,7 @@ par le Moniteur série (115200 bauds) sur un téléphone connecté au même Wi-F
 **Wokwi :** pas de `diagram.json` (Wokwi ne simule pas une pince ampèremétrique) ; le **mode
 simulation** intégré remplace cette étape.
 
-**Vérifié le 11/12/2026 :** voir essais T0 et T1 (rubrique 12).
+**Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 non vérifiée ici** (arduino-cli absent) ; rien n'a été essayé sur une carte ESP32. Voir essais T0 et T1 (rubrique 12).
 
 ## 11. Plan de réalisation
 
@@ -480,7 +480,7 @@ pour une équipe qui travaille quelques heures par semaine ; dates réelles à c
 
 | N° | Étape | Prouvé par | Durée estimée | Dépend de |
 |---|---|---|---|---|
-| 0 | Programme de base compilé ; tests de calcul | T0, T1 | Fait (T0 : à refaire avec g++) | — |
+| 0 | Programme de base compilé ; tests de calcul | T0, T1 | Fait (T0 réussi le 19/12/2026 ; T1 non vérifié) | — |
 | 1 | ESP32 seul en mode simulation, page sur le téléphone, mot de passe | T2 | 1 séance | Matériel reçu |
 | 2 | Pince SCT-013-030 sur plaque d'essai, à vide puis sur une rallonge dédoublée avec un appareil résistif (bouilloire) ; calibration | T3, T4 | 1 à 2 séances | Rallonge préparée par l'électricien |
 | 3 | Plusieurs charges (lampe, ventilateur, fer, clim mobile) : linéarité | T5 | 1 séance | Étape 2 |
@@ -501,8 +501,8 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
-| T0 | Tests des calculs sur ordinateur | `g++` + `tests/*.cpp` | « Tous les tests passent. » | **Non vérifié ici** (g++ absent de l'ordinateur) ; valeurs du test refaites à part en Python : conformes |
-| T1 | Compilation du programme | `arduino-cli compile`, carte esp32 4.0.0 | Compilation réussie ; refus avec les mots de passe d'exemple | Voir `docs/essais.md` |
+| T0 | Tests des calculs sur ordinateur | `g++` + `tests/*.cpp` | « Tous les tests passent. » | **Réussi le 19/12/2026** (g++ 13.3.0) : les deux programmes affichent « Tous les tests passent. » |
+| T1 | Compilation du programme | `arduino-cli compile`, carte esp32 4.0.0 | Compilation réussie ; refus avec les mots de passe d'exemple | **Non vérifié ici** (arduino-cli absent) : à faire |
 | T2 | Mode simulation et tableau de bord | ESP32 seul, téléphone | Page lisible, mot de passe demandé, clim simulée | À faire |
 | T3 | Pince à vide, consommation du boîtier | Pince sans câble ; mesure sur l'USB | 0 A affiché ; boîtier ≤ 1 W | À faire |
 | T4 | Calibration sur un appareil résistif | Rallonge dédoublée, pince multimètre | Écart ≤ 3 % après calibration | À faire |
@@ -518,42 +518,91 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 
 ## 13. Sécurité
 
-Le risque principal de ce projet est le **220 V du tableau électrique**. La pince est non intrusive,
-mais **pour la poser il faut ouvrir le tableau**, où des parties sous tension sont accessibles.
+Le risque principal de ce projet est le **courant du réseau (220 à 230 V, tension réelle à mesurer)** du
+tableau électrique. La pince est non intrusive, mais **pour la poser il faut ouvrir le tableau**, où des
+parties nues sous tension sont accessibles. Une électrisation par 230 V alternatif peut tuer (courant
+au cœur supérieur à quelques dizaines de mA) ; un court-circuit dans un tableau peut aussi provoquer un
+arc électrique (brûlures graves) et un incendie. Le sol humide, la sueur et l'air salin de Djibouti
+aggravent le risque.
 
-**Règles obligatoires :**
-1. **Les étudiants n'ouvrent jamais un tableau électrique.** La pince est posée **par un électricien
-   qualifié**, **disjoncteur général coupé et absence de tension vérifiée**, en présence d'un
-   encadrant, avec l'**accord écrit de l'occupant** du logement pilote.
-2. La pince entoure **un seul conducteur isolé** (la phase de l'arrivée). On ne dénude, ne coupe et ne
-   déplace aucun fil. Le câble de la pince sort par un passage existant, sans être pincé par la porte.
-3. **Pince à sortie courant (SCT-013-000) :** sa résistance de charge doit être branchée **avant** de la
-   refermer sur un câble sous tension. Ouverte, une pince de courant peut produire une tension élevée
-   à ses bornes. La résistance est soudée dans le boîtier au plus près du jack, et le jack n'est jamais
-   débranché pendant que la pince est en place. (La SCT-013-030 a sa résistance intégrée.)
-4. **Rallonge dédoublée** pour les essais sur un appareil : préparée par un électricien (gaine
-   extérieure ouverte sur ≈ 10 cm, isolants des conducteurs intacts) ou adaptateur de mesure du
-   commerce. **On ne fend jamais soi-même un câble branché.** Débrancher la rallonge avant de poser ou
-   retirer la pince.
-5. **Mesure de la tension uniquement par un adaptateur 9 V AC du commerce** (transformateur isolé,
-   marquage de conformité). Aucun montage fait maison relié au 220 V ; pas de PZEM-004T câblé par les
-   étudiants.
-6. La masse de l'ESP32 n'est **jamais** reliée au neutre ni à la terre du secteur.
-7. Pendant les essais : mains sèches, sol sec, pas de bijoux métalliques, un seul appareil d'essai à
-   la fois sur la rallonge, ne pas dépasser le calibre de la rallonge (en général 16 A).
-8. Fixation du boîtier **à l'extérieur** du tableau, hors de portée des enfants.
+### Tableau des risques
 
-**Sécurité informatique et vie privée** (repris de `SECURITE.md` du dépôt d'origine) : mot de passe
-obligatoire (le programme refuse de compiler avec ceux de l'exemple), authentification Digest (le mot de
-passe ne circule pas en clair), pas de mise à jour à distance (OTA). À faire : réseau invité de la box
-pour le boîtier, mots de passe différents par boîtier. La courbe de consommation révèle les heures de
-présence : elle **reste dans le boîtier** et n'est envoyée à aucun service extérieur.
+| Risque | Où | Protection prévue |
+|---|---|---|
+| Électrisation (contact avec une partie sous tension) | Tableau, rallonge, prises | Étudiants jamais dans le tableau ; électricien qualifié ; consignation (règle 1) |
+| Arc électrique, court-circuit | Tableau, rallonge ouverte | Rien n'est dénudé ni coupé par nous ; outils isolés ; lunettes et gants de l'électricien |
+| Surtension aux bornes d'une pince à sortie courant ouverte (SCT-013-000) | Jack de la pince | Résistance de charge 18 Ω soudée au jack, avant toute pose |
+| Surcharge et échauffement de la rallonge | Essais sur un appareil | Un seul appareil à la fois, ≤ 16 A, rallonge de bonne section, la dérouler entièrement |
+| Défaut d'isolement du chargeur ou de l'adaptateur 9 V AC | Prises | Produits du commerce marqués de conformité, jamais ouverts ni modifiés ; pas d'adaptateur chauffant ou abîmé |
+| Incendie (boîtier, câbles) | Boîtier | PETG ; câbles non pincés ; boîtier hors du tableau ; chargeur de bonne qualité |
+| Données personnelles | Wi-Fi du boîtier | Mot de passe obligatoire, rien envoyé hors de la maison |
+
+### Règles obligatoires
+
+1. **Les étudiants n'ouvrent jamais un tableau électrique, ni ne touchent à un conducteur du tableau.**
+   La pince est posée **par un électricien qualifié (habilité)**, en présence d'un encadrant, avec
+   l'**accord écrit de l'occupant** du logement pilote.
+2. **Consignation avant toute pose (faite par l'électricien) :** (a) **couper** le disjoncteur général ;
+   (b) **verrouiller ou signaler** la coupure (cadenas ou étiquette « Ne pas rétablir, travail en
+   cours ») ; (c) **vérifier l'absence de tension** avec un vérificateur d'absence de tension (VAT)
+   essayé juste avant et juste après sur une source connue ; (d) seulement alors, ouvrir le tableau.
+   Les bornes **en amont** du disjoncteur général restent sous tension même coupé (côté réseau
+   EdD) : ne rien y toucher, et la pince se place après le disjoncteur général. Si une pose sous tension
+   est un jour envisagée, c'est une décision de l'électricien et de l'encadrant, jamais des étudiants.
+3. **Équipement de l'électricien :** tournevis isolés (1 000 V), gants isolants, lunettes ou écran
+   facial, chaussures fermées ; sol sec, pas de bijoux métalliques ni de montre.
+4. La pince entoure **un seul conducteur isolé** (la phase de l'arrivée, après le disjoncteur général) :
+   on ne dénude, ne coupe et ne déplace aucun fil. Vérifier sur la fiche technique que l'isolant de la
+   pince convient à la tension du réseau (à compléter) et que le câble enserré est intact. Le câble de la
+   pince passe par une ouverture existante, sans être pincé par la porte du tableau, **à l'écart des bornes**.
+5. **Pince à sortie courant (SCT-013-000) :** l'ordre est toujours (1) résistance de charge soudée et
+   contrôlée au multimètre sur le jack, (2) pince branchée au boîtier, (3) pince refermée sur le câble.
+   Ouverte, une pince de courant peut produire une tension élevée à ses bornes et se détruire. Le jack
+   n'est **jamais** débranché pendant que la pince entoure un câble sous tension. (La SCT-013-030 a sa
+   résistance intégrée.)
+6. **Rallonge dédoublée** pour les essais sur un appareil : préparée par un électricien (gaine
+   extérieure ouverte sur ≈ 10 cm, isolants des conducteurs intacts, recouverts d'un manchon isolant) ou
+   adaptateur de mesure du commerce. **On ne fend jamais soi-même un câble branché.** Débrancher la
+   rallonge **avant** de poser ou retirer la pince, puis la rebrancher. Contrôle visuel de l'isolant avant
+   chaque séance ; rallonge abîmée = rallonge jetée.
+7. **Mesure de la tension uniquement par un adaptateur 9 V AC du commerce** (transformateur isolé, marquage
+   de conformité). Aucun montage fait maison relié au réseau ; pas de PZEM-004T câblé par les étudiants.
+   Les fils sortant de l'adaptateur sont en très basse tension (≈ 12 V) mais la fiche reste branchée sur la
+   prise : on la débranche avant de toucher le montage.
+8. La masse de l'ESP32 n'est **jamais** reliée au neutre ni à la terre du secteur. L'ESP32 est alimenté
+   par un chargeur USB du commerce (isolé) ; l'ordinateur ne sert que pour programmer.
+9. **Pendant les essais :** mains sèches, sol sec (pas d'eau à proximité, attention à la condensation d'une
+   clim), un seul appareil d'essai à la fois, ne pas dépasser le calibre de la rallonge (en général 16 A),
+   une personne présente qui sait où est le disjoncteur et ne travaille pas seule.
+10. Fixation du boîtier **à l'extérieur** du tableau, hors de portée des enfants ; étiquette « Ne pas ouvrir
+    le tableau ».
+11. **Avant de reprendre un essai après une coupure du disjoncteur** (déclenchement inexpliqué, odeur de
+    brûlé, chaleur anormale) : arrêter, laisser l'électricien chercher la cause. Ne jamais réarmer
+    plusieurs fois de suite.
+
+### En cas d'accident
+
+- **Électrisation :** ne pas toucher la personne tant que le courant n'est pas coupé (disjoncteur général
+  ou débrancher) ou, à défaut, l'écarter avec un objet **sec et non conducteur** (manche en bois). Puis
+  appeler les secours (numéros d'urgence de Djibouti : **à compléter**), pratiquer les gestes de
+  premiers secours si formé, et faire examiner toute personne électrisée même si elle se sent bien.
+- **Brûlure :** refroidir à l'eau tempérée 10 à 15 minutes, ne pas percer les cloques, consulter.
+- **Début d'incendie électrique :** couper le courant, **pas d'eau** ; extincteur CO₂ ou poudre si formé,
+  sinon évacuer et appeler les secours.
+
+### Sécurité informatique et vie privée
+
+Repris de `SECURITE.md` du dépôt d'origine : mot de passe obligatoire (le programme refuse de compiler
+avec ceux de l'exemple), authentification Digest (le mot de passe ne circule pas en clair), pas de mise
+à jour à distance (OTA). À faire : réseau invité de la box pour le boîtier, mots de passe différents par
+boîtier. La courbe de consommation révèle les heures de présence : elle **reste dans le boîtier** et
+n'est envoyée à aucun service extérieur.
 
 ## 14. Coût, énergie et impact
 
 - **Coût de fabrication :** ≈ 30 à 45 $ par boîtier (≈ 5 300 à 8 000 FDJ), estimation ; budget réel à
   compléter.
-- **Coût d'utilisation :** ≈ 0,5 à 0,8 W, soit ≈ 0,4 à 0,6 kWh/mois ≈ 20 à 30 FDJ/mois (estimation).
+- **Coût d'utilisation :** ≈ 0,5 à 0,8 W, soit ≈ 0,36 à 0,58 kWh/mois ≈ 18 à 29 FDJ/mois (estimation).
 - **Économies possibles :** les études sur le retour d'information en temps réel aux ménages
   rapportent en général quelques pour cent à une dizaine de pour cent d'économie (à confirmer par
   notre propre essai). Pour le foyer d'exemple (≈ 25 500 FDJ/mois, estimation), 5 % d'économie
@@ -585,14 +634,16 @@ présence : elle **reste dans le boîtier** et n'est envoyée à aucun service e
   (arrivée triphasée, circuits séparés), reconnaissance des climatiseurs inverter, notification sur le
   téléphone quand internet est disponible.
 
-**À ce jour (11/12/2026) :** le programme de base, repris du dépôt d'origine, compile pour l'ESP32
-(essai T1). Aucun essai matériel n'a encore été fait.
+**À ce jour (19/12/2026) :** les calculs du programme de base (repris du dépôt d'origine) passent leurs
+tests sur ordinateur (T0). La compilation pour l'ESP32 n'a pas été vérifiée ici (T1) et aucun essai
+matériel n'a encore été fait.
 
 ## 17. Journal d'avancement
 
 | Date | Avancée |
 |---|---|
-| 11/12/2026 | Dossier créé selon `MODELE_PROJET.md` ; code de `compteur-energie/` repris du dépôt d'origine ; compilation vérifiée (T1) ; fonctions à écrire listées |
+| 11/12/2026 | Dossier créé selon `MODELE_PROJET.md` ; code de `compteur-energie/` repris du dépôt d'origine ; fonctions à écrire listées |
+| 19 décembre 2026 | Relu et corrigé : tests g++ exécutés (T0 réussi, 2 programmes) ; mention « compilation vérifiée » retirée (T1 sans résultat enregistré, non vérifié ici) ; fiche T1 aux champs vides corrigée ; consommation du boîtier recalculée (18 à 29 FDJ/mois au lieu de 20 à 30) ; facteur de calibration de la tension corrigé (≈ 420 pour 12 V, `calculs.md` § 5) ; tension du réseau (220 ou 230 V) à mesurer ; rubrique 13 Sécurité détaillée (consignation, vérification d'absence de tension, EPI, rallonge, pince, conduite en cas d'accident) |
 | À compléter | Réception du matériel, premiers essais |
 
 ## 18. Références et licences

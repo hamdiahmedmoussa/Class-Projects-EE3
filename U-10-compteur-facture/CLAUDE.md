@@ -33,11 +33,14 @@ reconnaissance. Vigilance : sécurité de l'installation au tableau.
   `compteur-energie/` (+ `commun/securite.h`). Seule modification : identifiant d'exemple remplacé par
   `"utilisateur"` dans `config.exemple.h` ; tests dans `tests/`.
 - Fait : mesure d'**un** appareil (courant, S = 220 × I, kWh, coût), tableau de bord, mode simulation.
-- Vérifié le 11/12/2026 : compilation (T1, voir `docs/essais.md`). Tests g++ **non exécutés** (g++ absent).
+- Vérifié le 19/12/2026 : tests g++ 13.3.0 réussis (`test_mesure`, `test_securite` : « Tous les tests passent. »,
+  T0). **Compilation ESP32 non vérifiée ici** (arduino-cli absent, T1 à faire) ; rien essayé sur le matériel.
 - À écrire (liste complète en README rubrique 10) : voie tension et P/FP, mémoire des kWh
   (`Preferences`), horloge DS3231, historique LittleFS, `detecterSaut`, `apprendreAppareil`,
   `reconnaitre`, `prevoirFacture`, `appliquerGrilleTarifaire`, `verifierAlertes`, pages « facture » et
   « appareils ». Règle : calculs dans des `.h` testés dans `tests/` avant de les brancher dans le `.ino`.
+
+- **Sécurité 230 V** : détail en README rubrique 13 (consignation, VAT, EPI, rallonge, pince à résistance de charge, conduite en cas d'accident). Tension réelle du réseau (220 ou 230 V) à mesurer.
 
 ## Informations manquantes
 Budget réel, matériel du fablab (imprimante 3D ?), grille tarifaire EdD, logement pilote (monophasé ou
@@ -45,5 +48,5 @@ triphasé, calibre du disjoncteur, type de clim), électricien disponible, dates
 
 ## Prochaines étapes
 1. Commander le matériel (`docs/materiel.md`).
-2. T0 avec g++ ; T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
+2. T1 (compilation ESP32) ; T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
 3. Écrire la mémoire des kWh + horloge (T10), puis la voie tension (T6, T7).

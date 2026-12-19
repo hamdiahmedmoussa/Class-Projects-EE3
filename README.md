@@ -54,3 +54,7 @@ Le modèle est [`E-02-bras-main/`](E-02-bras-main/).
 - Les valeurs calculées sont marquées comme **estimations** tant qu'un essai ne les a pas confirmées.
 - Chaque essai réalisé est noté dans `docs/essais.md`, avec photos quand c'est possible.
 - Aucun mot de passe ni numéro d'étudiant dans le dépôt.
+
+## Licence
+
+Le code et les documents de ce dépôt sont sous licence **MIT** : voir [`LICENSE`](LICENSE). Elle couvre aussi le code repris du dépôt `hamdiahmedmoussa/Engineering-Project` (même auteur).

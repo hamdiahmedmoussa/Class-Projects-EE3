@@ -14,7 +14,7 @@ solaire. Mesures : **vent sur le toit, puissance selon le vent, énergie produit
 soleil**. Faisabilité « bonne » (FabLab). Vigilance : **fixation sur le toit, sécurité par vent fort,
 campagne de mesure du vent préalable**.
 
-## Statut (11/12/2026)
+## Statut (19/12/2026)
 
 Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
 aucun programme écrit.** Tous les chiffres sont des estimations.
@@ -53,6 +53,10 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
   par an 50 / 98 / 154 kWh pour un vent moyen de 4 / 5 / 6 m/s (Rayleigh) ; consommation propre
   ≈ 0,5 W. **Ne se rembourse pas** (≈ 27 USD/an à 5 m/s) : la valeur du projet = mesures du vent des
   toits et de l'énergie de nuit, comparaison honnête avec le solaire.
+- **Relecture 19/12/2026** : calculs refaits en Python, confirmés (Betz : Cp 0,15 ≈ 25 % de 0,593 ; scénario
+  défavorable 3 m/s ≈ 19 kWh/an ; > 10 m/s seulement ≈ 0,7 à 11 % du temps selon le site). **Point ouvert** :
+  hauteurs du mât (tube 1,8 m, haubans à 1,2 m, bas du rotor à 1,2 m) à coter sur un plan avant de commander
+  (`docs/calculs.md`, section 6).
 - PETG minimum, **ASA** au soleil ; visserie inox A4, rivets alu ; boîtiers IP65 à l'ombre, vernis.
 
 ## Broches prévues (ESP32 DevKit V1)

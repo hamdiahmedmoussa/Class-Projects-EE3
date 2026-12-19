@@ -14,14 +14,14 @@ Notations : v vitesse du vent (m/s), ρ masse volumique de l'air (kg/m³), A sur
 | Masse volumique de l'air (efforts) | ρ = 1,2 kg/m³ | Cas défavorable (air plus frais, donc plus dense) |
 | Rotor | Savonius 2 étages, D = 1,0 m, H = 1,0 m (2 × 0,5 m), décalés de 90° | Choix de conception (README, rubrique 5) |
 | Surface balayée | A = D × H = 1,0 m² | — |
-| Coefficient de puissance | Cp = 0,15 (variante 0,20) | Revue d'Akwa et al. (2012) : 0,15 à 0,25 pour un Savonius classique ; prudence pour un rotor artisanal |
+| Coefficient de puissance | Cp = 0,15 (variante 0,20) | Ordre de grandeur de la revue d'Akwa et al. (2012) : 0,15 à 0,25 pour un Savonius classique ; prudence pour un rotor artisanal. Toujours Cp ≤ 0,593 (limite de Betz) |
 | Vitesse spécifique au meilleur point | λ = 0,8 | Valeur courante pour un Savonius (0,7 à 1,0) |
 | Rendement de la courroie | 0,90 | Courroie crantée, petites poulies |
 | Rendement du générateur | 0,75 | Petit générateur à aimants, en charge partielle |
 | Rendement pont de diodes + régulateur | 0,85 | Chutes de tension des diodes à ≈ 13 V |
 | Rendement électrique total | η = 0,90 × 0,75 × 0,85 ≈ **0,57** | À mesurer en E4 et E7 |
 | Distribution du vent | Weibull k = 2 (Rayleigh), variantes k = 1,5 et 2,5 | Pas encore de mesure ; E2 donnera k et c |
-| Vent moyen à hauteur du rotor | 3 scénarios : 4, 5, 6 m/s | **Inconnu** : c'est l'objet de la campagne E2 |
+| Vent moyen à hauteur du rotor | 4 scénarios : 3 (défavorable), 4, 5, 6 m/s | **Inconnu** : c'est l'objet de la campagne E2. Aucun chiffre de site n'est retenu avant mesure (Global Wind Atlas : À compléter) ; sur un toit de ville, 3 à 5 m/s est l'hypothèse prudente |
 | Vent de démarrage de la charge | 3,5 m/s | Dépend du générateur et du rapport (section 4) |
 | Puissance plafonnée | 85 W au-delà de 12 m/s | Limite du régulateur, vitesse du rotor maîtrisée |
 | Freinage | Au-delà de 15 m/s (moyenne 10 min) | Seuil du frein (README, rubrique 10) |
@@ -51,6 +51,10 @@ P_électrique = η · P_rotor = ½ · 1,15 · 1,0 · 0,15 · 0,57 · v³ ≈ 0,0
 | 13 à 15 | — | — | plafonnée ≈ 85 | 199 à 229 | 1 190 à 1 375 |
 | > 15 (moyenne 10 min) | — | — | 0 (frein serré) | rotor freiné, lent | — |
 
+**Contrôle avec la limite de Betz** (P_max = 0,593 · P_vent) : à 10 m/s, P_vent = ½ · 1,15 · 1 · 10³ = 575 W,
+Betz ≈ 341 W, notre rotor (Cp = 0,15) ≈ 86 W, soit ≈ 25 % de la limite théorique : cohérent avec un
+rotor à traînée. Tout Cp mesuré > 0,3 doit faire chercher une erreur de mesure (vent, ρ, surface).
+
 Vitesse du rotor : ω = λ · v / R = 0,8 · v / 0,5 = 1,6 · v rad/s, soit n = 60 · ω / (2π) ≈ **15,3 · v**
 tr/min.
 
@@ -77,6 +81,7 @@ donc beaucoup l'énergie : il faut **toujours** calculer avec la distribution, j
 
 | Vent moyen | Puissance électrique moyenne | Énergie par jour | Énergie par an | Temps de production (v entre 3,5 et 15 m/s) | Temps freiné |
 |---|---|---|---|---|---|
+| 3 m/s (défavorable) | ≈ 2,1 W | ≈ 51 Wh | ≈ 19 kWh | ≈ 34 % | ≈ 0 % |
 | 4 m/s | ≈ 5,7 W | ≈ 137 Wh | ≈ 50 kWh | ≈ 55 % | ≈ 0 % |
 | 5 m/s | ≈ 11,1 W | ≈ 268 Wh | ≈ 98 kWh | ≈ 68 % | ≈ 0,1 % |
 | 6 m/s | ≈ 17,6 W | ≈ 422 Wh | ≈ 154 kWh | ≈ 76 % | ≈ 0,7 % |
@@ -89,7 +94,24 @@ donc beaucoup l'énergie : il faut **toujours** calculer avec la distribution, j
 | 5 m/s | 111 | 148 | **98** | 130 | 83 | 111 |
 | 6 m/s | 150 | 200 | **154** | 205 | 142 | 190 |
 
-Conclusion : l'incertitude vient d'abord du **vent moyen** (facteur 3 entre 4 et 6 m/s), puis du Cp.
+### Vitesses de vent réalistes : part du temps au-dessus d'un seuil (Rayleigh, k = 2)
+
+| Vent moyen | > 3,5 m/s | > 8 m/s | > 10 m/s | > 12 m/s | > 15 m/s |
+|---|---|---|---|---|---|
+| 3 m/s | 34 % | 0,4 % | 0,02 % | ≈ 0 | ≈ 0 |
+| 4 m/s | 55 % | 4,3 % | 0,7 % | 0,09 % | ≈ 0 |
+| 5 m/s | 68 % | 13 % | 4,3 % | 1,1 % | 0,09 % |
+| 6 m/s | 76 % | 25 % | 11 % | 4,3 % | 0,7 % |
+
+Lecture : les valeurs « de catalogue » (50 W à 10 m/s, 85 W à 12 m/s) ne sont atteintes que quelques
+% du temps, voire jamais sur un toit peu venté ; la production vient surtout des vents de 4 à 8 m/s.
+Conséquences : (1) E10 ne pourra remplir l'intervalle 10 m/s (≥ 30 min) que si le site est assez venté,
+sinon compléter par E8 et par la maquette ; (2) le frein par vent fort (15 m/s en moyenne 10 min) se
+déclenche rarement : il faut prévoir de le **tester volontairement** (seuil abaissé en E8) ; (3) les
+rafales du Khamsin (été) ne suivent pas une loi de Rayleigh : à relever en E2. Ce sont des
+estimations de distribution, pas des mesures de Djibouti.
+
+Conclusion : l'incertitude vient d'abord du **vent moyen** (facteur 3 entre 4 et 6 m/s, facteur ≈ 8 entre 3 et 6 m/s), puis du Cp.
 D'où l'ordre du plan : **mesurer le vent d'abord**.
 
 ### Effet du toit
@@ -165,7 +187,7 @@ minimum conseillé, 18 dents serait plus confortable).
   Pertes dans le pont pendant le freinage : ≈ 2 × 0,9 V × I_cc (≈ 36 W pour 20 A) → pont sur radiateur.
   Pertes dans le MOSFET IRFB4110 (R_DS(on) ≈ 4 mΩ) : ≈ 0,004 × 20² ≈ 1,6 W.
 - Énergie cinétique du rotor (moment d'inertie estimé J ≈ 2,2 kg·m², section 6) :
-  E = ½ · J · ω². À 250 tr/min (26 rad/s) : ≈ 760 J. À 150 tr/min : ≈ 270 J.
+  E = ½ · J · ω². À 250 tr/min (26 rad/s) : ≈ 750 J. À 150 tr/min : ≈ 270 J.
 
 ## 6. Mécanique
 
@@ -183,6 +205,12 @@ minimum conseillé, 18 dents serait plus confortable).
 
 Moment d'inertie du rotor : flasques ½ · m · r² = 3 × ½ × 3,85 × 0,55² ≈ 1,75 kg·m² ; godets ≈ 4,6 ×
 0,3² ≈ 0,4 kg·m² ; total **J ≈ 2,2 kg·m²**.
+
+### Rotation : vitesse en périphérie
+
+Vitesse en bout de flasque (R = 0,55 m) : v = ω · R. À 183 tr/min : ≈ 10,5 m/s ; à 250 tr/min :
+≈ 14,4 m/s (≈ 52 km/h). Le rotor est **lent** (un Darrieus de même taille irait à ≈ 40 m/s en bout de pale),
+mais ≈ 750 J et 34 kg en rotation justifient la zone d'exclusion de 5 m (README, rubrique 13).
 
 ### Effort centrifuge sur un godet
 
@@ -216,6 +244,12 @@ de base d'un roulement UC208 (≈ 29 kN dynamique, fiche du fabricant à vérifi
 
 ### Mât
 
+> **Point ouvert (hauteurs) :** le dossier dit à la fois « mât 88,9 × 4 de 1,8 m », « haubans à 1,2 m » et « bas du
+> rotor à 1,2 m du toit ». Si la tête de mât (paliers) est au sommet du tube, le bas du rotor est plus haut
+> que 1,2 m. Avec un centre de rotor à ≈ 2,4 m, les efforts passent à M ≈ 3 500 N·m (≈ 160 MPa, coefficient
+> ≈ 1,5 pour le tube 88,9 × 4) et ≈ 3,7 kN par hauban (coefficient ≈ 3,5). **Un plan coté de la tête de mât
+> est à faire avant de commander le tube** ; les valeurs ci-dessous valent pour un centre à 1,75 m.
+
 Bas du rotor à 1,2 m du pied du mât, centre du rotor à ≈ 1,75 m. Moment au pied (mât encastré, sans
 haubans) :
 
@@ -242,7 +276,7 @@ Tension du hauban le plus chargé : T ≈ H / cos(39°) ≈ 2 770 N  (≈ 3,2 kN
 Arrachement vertical à l'ancrage : ≈ 1,7 à 2 kN
 ```
 
-Câble inox 7 × 19 Ø 5 mm (charge de rupture ≈ 13 kN selon les fabricants) : coefficient ≈ 4. Tendeurs et
+Câble inox 7 × 19 Ø 5 mm (charge de rupture ≈ 13 kN selon les fabricants) : coefficient ≈ 4 (13 / 3,2 ; ≈ 4,7 avec 2,8 kN). Tendeurs et
 manilles inox de capacité ≥ 5 kN. Chaque ancrage doit tenir **≥ 4 kN en arrachement** avec un coefficient
 de 2 : type et implantation (dalle béton, acrotère) à **valider par une personne qualifiée** (E9).
 
@@ -332,6 +366,6 @@ Temps de retour simple = coût de fabrication / valeur annuelle
 | 5 m/s | ≈ 98 kWh | ≈ 27 USD/an | ≈ 58 ans |
 | 6 m/s | ≈ 154 kWh | ≈ 43 USD/an | ≈ 37 ans |
 
-Pour comparaison, un panneau de 100 W (≈ 60-80 USD) produit ≈ 0,4 kWh par jour de soleil, soit
-≈ 130 kWh/an. Le projet doit donc se juger sur ses **mesures** et sur la **production de nuit**, pas sur sa
+Pour comparaison, un panneau de 100 W (≈ 60-80 USD) produit ≈ 0,375 kWh par jour de soleil (section 7), soit
+≈ 137 kWh/an. Le projet doit donc se juger sur ses **mesures** et sur la **production de nuit**, pas sur sa
 rentabilité (README, rubrique 14).

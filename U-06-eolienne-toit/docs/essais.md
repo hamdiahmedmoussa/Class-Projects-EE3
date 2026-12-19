@@ -3,7 +3,8 @@
 Le protocole est **écrit avant les essais**. Remplir une fiche par essai : date, heure, météo (vent,
 température, poussière), montage, mesures, ce qui a marché, ce qui n'a pas marché. Ajouter une photo ou
 une vidéo dans `docs/photos/` et le fichier CSV du journal quand il existe. **Aucun essai n'a encore été
-fait** (11/12/2026).
+fait** (19/12/2026) : toutes les fiches ci-dessous sont au statut **à faire**, les tableaux de mesures
+sont vides.
 
 Règles pour tous les essais :
 
@@ -18,6 +19,7 @@ Règles pour tous les essais :
 
 ## E0 : logique sur PC et Wokwi
 
+- **Statut :** à faire
 - **But :** vérifier la machine à états du frein et le délestage avant d'avoir le matériel.
 - **Montage :** fonctions pures (`securite`, `charges`, moyennes du vent) compilées sur PC avec `g++` ;
   simulation Wokwi : impulsions de l'anémomètre et du Hall par un générateur d'impulsions ou un bouton,
@@ -45,6 +47,7 @@ Règles pour tous les essais :
 
 ## E1 : étalonnage de l'anémomètre
 
+- **Statut :** à faire
 - **But :** vérifier la conversion 0,667 m/s par Hz du kit et la corriger.
 - **Montage :** anémomètre du kit et anémomètre portatif **côte à côte** (≈ 0,5 m d'écart, même
   hauteur), sur le toit, par vent régulier ; plusieurs séances pour couvrir 3 à 12 m/s si possible.
@@ -69,6 +72,7 @@ Règles pour tous les essais :
 
 ## E2 : campagne de mesure du vent sur le toit
 
+- **Statut :** à faire
 - **But :** connaître le gisement **avant** de fabriquer l'éolienne (point de vigilance du dossier).
 - **Montage :** station de l'étape 1, anémomètre à ≈ 1,75 m au-dessus du toit, à l'emplacement prévu.
 - **Méthode :** journal à 1 min (vitesse moyenne, écart-type des valeurs à 1 s, rafale 3 s max,
@@ -90,6 +94,7 @@ Règles pour tous les essais :
 
 ## E3 : maquette 1/5 devant un ventilateur
 
+- **Statut :** à faire
 - **But :** apprendre à mesurer une courbe Cp(λ) et choisir le recouvrement des godets.
 - **Montage :** maquette PETG (`fabrication.md`, étape 2) à 1 m devant le ventilateur ; vitesse de
   l'air mesurée à l'anémomètre portatif en 9 points sur la surface du rotor (moyenne) ; frein de Prony.
@@ -111,6 +116,7 @@ Règles pour tous les essais :
 
 ## E4 : banc du générateur
 
+- **Statut :** à faire
 - **But :** connaître le générateur réel et choisir le rapport de la courroie.
 - **Montage :** `fabrication.md`, étape 3 (perceuse à colonne, bras de réaction 0,1 m + capteur de
   force, tachymètre, pont triphasé, résistances de charge).
@@ -138,6 +144,7 @@ Règles pour tous les essais :
 
 ## E5 : frein électrique et sécurité positive
 
+- **Statut :** à faire
 - **But :** prouver que le frein se serre dans **tous** les cas de défaut.
 - **Montage :** banc E4 + carte de puissance (pont, MOSFET, commande par optocoupleur, arrêt d'urgence)
   + ESP32. Générateur entraîné à ≈ 600 tr/min (équivalent ≈ 6-7 m/s).
@@ -161,6 +168,7 @@ Règles pour tous les essais :
 
 ## E6 : équilibrage et rotation du rotor
 
+- **Statut :** à faire
 - **But :** un rotor qui tourne sans vibrer.
 - **Montage :** rotor sur la tête de mât, sur le bâti au sol, zone balisée.
 - **Méthode :** équilibrage statique (`fabrication.md`) ; puis rotation entraînée (générateur en moteur
@@ -184,6 +192,7 @@ Règles pour tous les essais :
 
 ## E7 : chaîne électrique complète sur banc
 
+- **Statut :** à faire
 - **But :** valider les mesures et la consommation propre avant d'aller dehors.
 - **Montage :** banc E4 (générateur entraîné) → pont → INA228 → diode → régulateur hybride ← panneau
   (au soleil) ; régulateur → INA226 → batterie ; charges ; ESP32.
@@ -212,6 +221,7 @@ Règles pour tous les essais :
 
 ## E8 : essai au sol en vent réel
 
+- **Statut :** à faire
 - **But :** premier fonctionnement réel, avant le toit.
 - **Montage :** `fabrication.md`, étape 7 ; station de vent à ≈ 3 m ; journal complet.
 - **Méthode :** au moins 5 journées de vent varié ; noter le vent auquel le rotor démarre seul (depuis
@@ -231,6 +241,7 @@ Règles pour tous les essais :
 
 ## E9 : contrôle de la fixation sur le toit
 
+- **Statut :** à faire
 - **But :** s'assurer que le mât ne peut pas tomber.
 - **Méthode :** contrôle par une **personne qualifiée** (services techniques ou ingénieur structure)
   avant la mise en rotation : état de la dalle, ancrages (type, profondeur, essai de traction si
@@ -255,6 +266,7 @@ Règles pour tous les essais :
 
 ## E10 : courbe de puissance sur le toit
 
+- **Statut :** à faire
 - **But :** la puissance réelle en fonction du vent (méthode simplifiée inspirée de l'IEC 61400-12-1).
 - **Méthode :** moyennes sur 1 min de la vitesse du vent (station en amont, corrigée par E1), de la
   puissance éolienne (INA228) et de la vitesse du rotor ; ρ calculé avec la température de l'air ;
@@ -262,6 +274,8 @@ Règles pour tous les essais :
   minutes où le vent vient de derrière l'éolienne par rapport à la station, et les minutes de frein ou de
   délestage. Durée ≥ 1 mois.
 - **Critère de réussite :** ≥ 40 W à 10 m/s ; courbe publiée avec le nombre de minutes par intervalle.
+- **Limite :** sur un toit peu venté, le vent de 10 m/s est rare (≈ 0,7 % du temps à 4 m/s de moyenne) :
+  si l'intervalle compte moins de 30 minutes, l'indiquer et s'appuyer sur E8 (`calculs.md`, section 3).
 
 | Intervalle (m/s) | Minutes | P mesurée (W) | P estimée (W) | Cp mesuré | λ |
 |---|---|---|---|---|---|
@@ -275,6 +289,7 @@ Règles pour tous les essais :
 
 ## E11 : énergie produite après le coucher du soleil
 
+- **Statut :** à faire
 - **But :** répondre à la question du projet.
 - **Méthode :** compteurs Wh éolien « jour » et « nuit » (coucher calculé et courant du panneau
   < 50 mA), relevés chaque jour à l'heure du lever ; ≥ 1 mois, idéalement une saison fraîche et un
@@ -293,6 +308,7 @@ Règles pour tous les essais :
 
 ## E12 : freinage par vent fort réel
 
+- **Statut :** à faire
 - **But :** vérifier le frein automatique dans les vraies conditions.
 - **Méthode :** lire le journal des événements après chaque épisode de vent fort (Khamsin, coups de
   vent) ; pour chaque déclenchement : cause, temps entre le seuil et le serrage, vitesse du rotor freiné,
@@ -311,6 +327,7 @@ Règles pour tous les essais :
 
 ## E13 : usages prioritaires
 
+- **Statut :** à faire
 - **But :** vérifier que l'énergie va d'abord à la charge prioritaire.
 - **Méthode :** générateur et panneau déconnectés (frein serré, panneau couvert), décharger la batterie
   par les deux charges ; noter le SoC (comptage des Ah) et la tension aux coupures ; puis recharger et
@@ -328,6 +345,7 @@ Règles pour tous les essais :
 
 ## E14 : endurance climat
 
+- **Statut :** à faire
 - **But :** 30 jours de fonctionnement sans intervention.
 - **Méthode :** journal continu ; inspection hebdomadaire (rivets, repères de peinture, courroie,
   haubans, poussière dans les boîtiers, corrosion) ; températures du boîtier et de la batterie.

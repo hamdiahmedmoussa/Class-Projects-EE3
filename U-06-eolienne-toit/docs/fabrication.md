@@ -2,7 +2,7 @@
 
 Ordre des étapes = ordre du plan de réalisation (README, rubrique 11). Chaque étape se termine par un
 essai (`essais.md`). Photographier chaque étape et ranger les photos dans `docs/photos/` (nom :
-`AAAA-MM-JJ_etape_description.jpg`). **Rien n'a encore été fabriqué** (11/12/2026).
+`AAAA-MM-JJ_etape_description.jpg`). **Rien n'a encore été fabriqué** (19/12/2026).
 
 Règles générales :
 
@@ -147,8 +147,9 @@ Plus tard, quand l'éolienne sera posée, la station reste à **2 à 4 diamètre
 
 1. Bâti provisoire au sol en acier, qui porte la tête de mât avec le rotor **vertical** (jamais de
    rotation avec le mât couché), bas du rotor à ≈ 1 m du sol, base ≥ 1,5 m de côté, **ancrée au sol** ou lestée d'au moins
-   ≈ 350 kg (estimation : poussée ≈ 1 100 N par rafale de 25 m/s à ≈ 1,5 m de haut, coefficient 1,5
-   contre le basculement). Pas d'essai si des rafales de plus de 20 m/s sont annoncées.
+   ≈ 350 kg (estimation : poussée ≈ 1 100 N pour une rafale de 35 m/s, très au-dessus des 20 m/s où l'essai est
+   interdit, centre du rotor à ≈ 1,5 m, bras de 0,75 m, coefficient 1,5 contre le basculement : ≈ 340 kg,
+   arrondi à 350 kg). Pas d'essai si des rafales de plus de 20 m/s sont annoncées.
 2. Zone balisée de **5 m** de rayon, arrêt d'urgence et levier de frein à l'extérieur de la zone.
 3. Station de vent à ≈ 3 m, à la même hauteur que le centre du rotor.
 4. Contrôle : **E8**.

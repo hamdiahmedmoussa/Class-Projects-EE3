@@ -161,8 +161,10 @@ P_rotor = Cp · P_vent            (Cp ≤ 0,593, limite de Betz)
 P_électrique = P_rotor · η_transmission · η_générateur · η_électronique
 ```
 
-Pour un rotor **Savonius** comme celui du projet, Cp ≈ 0,15 à 0,20 en pratique (revue d'Akwa et al.,
-2012 ; on prend 0,15 par prudence, à mesurer).
+Pour un rotor **Savonius** comme celui du projet, Cp ≈ 0,15 à 0,25 en pratique (ordre de grandeur de la
+revue d'Akwa et al., 2012 ; on prend 0,15 par prudence, **à mesurer**). Exemple à 10 m/s (ρ = 1,15 kg/m³,
+A = 1 m²) : le vent porte ≈ 575 W ; la limite de Betz permet au mieux ≈ 341 W ; avec Cp = 0,15 on
+attend ≈ 86 W sur l'arbre, soit ≈ 25 % de la limite de Betz.
 
 ### Le rotor Savonius : un rotor « à traînée »
 
@@ -284,21 +286,23 @@ Détail, hypothèses et formules : [`docs/calculs.md`](docs/calculs.md). Résum�
 | Vent de démarrage de la charge | ≈ 3,5 m/s (dépend du générateur et du rapport, E4) |
 | Vitesse du rotor (λ = 0,8) | ≈ 15 tr/min par m/s : 76 tr/min à 5 m/s, 153 à 10 m/s, 183 à 12 m/s |
 | Vitesse du générateur (rapport 1:6) | ≈ 320 tr/min au démarrage, ≈ 1 100 tr/min à 12 m/s |
-| Couple sur l'arbre du rotor à 12 m/s | ≈ 7,8 N·m (≈ 1,3 N·m côté générateur) |
-| Énergie électrique par an (loi de Rayleigh, vent moyen à hauteur du rotor) | 4 m/s : **≈ 50 kWh** ; 5 m/s : **≈ 98 kWh** ; 6 m/s : **≈ 154 kWh** |
-| Énergie par jour | 4 m/s : ≈ 137 Wh ; 5 m/s : ≈ 268 Wh ; 6 m/s : ≈ 422 Wh |
+| Couple sur l'arbre du rotor à 12 m/s | ≈ 7,8 N·m (≈ 1,2 N·m côté générateur) |
+| Énergie électrique par an (loi de Rayleigh, vent moyen à hauteur du rotor) | 3 m/s (cas défavorable) : ≈ 19 kWh ; 4 m/s : **≈ 50 kWh** ; 5 m/s : **≈ 98 kWh** ; 6 m/s : **≈ 154 kWh** |
+| Énergie par jour | 3 m/s : ≈ 51 Wh ; 4 m/s : ≈ 137 Wh ; 5 m/s : ≈ 268 Wh ; 6 m/s : ≈ 422 Wh |
+| Part du temps où le vent dépasse 10 m/s (Rayleigh) | 4 m/s moyen : ≈ 0,7 % ; 5 m/s : ≈ 4 % ; 6 m/s : ≈ 11 % : la puissance « nominale » est rarement atteinte |
+| Vitesse en bout de flasque à 250 tr/min (rotation) | ≈ 14 m/s ≈ 52 km/h : rotor lent, mais zone d'exclusion obligatoire (rubrique 13) |
 | Part produite la nuit | ≈ 50 % si le vent est le même jour et nuit (**à mesurer** : profil horaire du vent en E2) |
 | Consommation propre de l'électronique | ≈ 0,5 W ≈ 12 Wh/jour (3 à 9 % de la production) |
 | Effort du vent de survie sur le rotor freiné (40 m/s, Ct = 1,5) | ≈ 1 440 N |
 | Moment à la base du mât (rotor à 1,75 m) | ≈ 2 600 N·m → tube acier **88,9 × 4 mm** : ≈ 120 MPa (S235 : coefficient ≈ 2) |
 | Arbre plein Ø 40 mm en porte-à-faux | ≈ 126 MPa au palier haut dans le cas de survie |
-| Haubans (3, fixés à 1,2 m, ancrés à 1,5 m du pied) | ≈ 2,8 kN par hauban au pire → câble inox Ø 5 mm (rupture ≈ 13 kN, coefficient ≈ 4,5) |
+| Haubans (3, fixés à 1,2 m, ancrés à 1,5 m du pied) | ≈ 2,8 kN par hauban au pire (≈ 3,2 kN avec marge) → câble inox Ø 5 mm (rupture ≈ 13 kN, coefficient ≈ 4) |
 | Effort centrifuge sur un godet à 250 tr/min | ≈ 200 N (tenu par les rivets dans les flasques) |
-| Énergie cinétique du rotor à 250 tr/min | ≈ 760 J (raison de la barrière de sécurité pendant les essais) |
-| Batterie | LiFePO4 12,8 V 50 Ah = 640 Wh ; ≈ 3 jours de la charge de démonstration (≈ 150 Wh/jour) à 80 % de décharge |
+| Énergie cinétique du rotor à 250 tr/min | ≈ 750 J (raison de la barrière de sécurité pendant les essais) |
+| Batterie | LiFePO4 12,8 V 50 Ah = 640 Wh ; ≈ 3 jours de la charge de démonstration (≈ 160 Wh/jour) à 80 % de décharge |
 
-**Bilan honnête :** sur un toit, une éolienne de 1 m² produit **peu** : de l'ordre de 0,1 à 0,4 kWh par
-jour selon le vent. À 50 FDJ le kWh, cela fait ≈ 2 500 à 7 700 FDJ par an : **le projet ne se rembourse
+**Bilan honnête :** sur un toit, une éolienne de 1 m² produit **peu** : de l'ordre de 0,05 à 0,4 kWh par
+jour selon le vent (vent moyen de 3 à 6 m/s). À 50 FDJ le kWh, cela fait ≈ 950 à 7 700 FDJ par an : **le projet ne se rembourse
 pas** par l'énergie produite (rubrique 14). Sa valeur est ailleurs : **mesurer** le vent sur les toits de
 Djibouti et dire, chiffres à l'appui, dans quels cas une éolienne de toit vaut la peine.
 
@@ -437,7 +441,7 @@ Photos de chaque étape : `docs/photos/` (**À compléter**).
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Cette rubrique décrit l'architecture prévue et la liste des
+**Aucun programme n'est encore écrit** (aucune compilation, aucun test, aucune simulation n'a eu lieu ; le code, s'il vient d'un dépôt, sera cité avec son origine : dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`). Cette rubrique décrit l'architecture prévue et la liste des
 fonctions à écrire.
 
 ### Architecture
@@ -544,11 +548,11 @@ Fiches détaillées (méthode, mesures, critère de réussite) : [`docs/essais.m
 | E3 | Maquette 1/5 devant un ventilateur | Frein de Prony, tachymètre | Courbe Cp(λ) comparative ; meilleur recouvrement | À faire |
 | E4 | Banc du générateur | Perceuse à colonne, bras de réaction + capteur de force | Ke, rendement, courant de court-circuit, rapport retenu | À faire |
 | E5 | Frein électrique et sécurité positive | Générateur entraîné, coupures volontaires | Frein serré dans tous les cas de défaut | À faire |
-| E6 | Équilibrage et rotation du rotor | Équilibrage statique, accéléromètre du téléphone (phyphox) | Vibration faible à 150 tr/min | À faire |
+| E6 | Équilibrage et rotation du rotor | Équilibrage statique, accéléromètre du téléphone (phyphox) | Vibration ≤ 0,5 m/s² eff. à 150 tr/min (estimation), faux-rond ≤ 3 mm | À faire |
 | E7 | Chaîne électrique complète sur banc | Comparaison avec le multimètre, mesure de la consommation propre | Erreur ≤ 3 %, ≤ 0,6 W | À faire |
 | E8 | Essai au sol en vent réel | Rotor à 1 m du sol, zone balisée | Démarrage ≤ 3,5 m/s, frein efficace | À faire |
 | E9 | Contrôle de la fixation sur le toit | Couples de serrage, tension des haubans, contrôle par une personne qualifiée | Fiche de contrôle signée | À faire |
-| E10 | Courbe de puissance sur le toit | Intervalles de 0,5 m/s, moyennes 1 min, ≥ 1 mois | ≥ 40 W à 10 m/s | À faire |
+| E10 | Courbe de puissance sur le toit | Intervalles de 0,5 m/s, moyennes 1 min, ≥ 1 mois | ≥ 40 W à 10 m/s (si ce vent est assez fréquent ; sinon compléter par E8) | À faire |
 | E11 | Énergie après le coucher du soleil | Compteurs jour / nuit, ≥ 1 mois | Valeur mesurée et comparée à l'estimation | À faire |
 | E12 | Freinage par vent fort réel | Journal des événements | Frein serré < 5 s après le seuil ; rotor freiné lent | À faire |
 | E13 | Usages prioritaires | Décharge contrôlée de la batterie | Secondaire coupée à 50 %, prioritaire à 15 % | À faire |
@@ -563,7 +567,7 @@ sans la présence d'un encadrant** et sans l'accord écrit des services techniqu
 
 ### Rotation
 
-- Rotor de ≈ 34 kg, ≈ 760 J d'énergie cinétique à 250 tr/min (estimation) : **zone d'exclusion** d'un
+- Rotor de ≈ 34 kg, ≈ 750 J d'énergie cinétique à 250 tr/min (estimation) : **zone d'exclusion** d'un
   rayon de 5 m (rubalise) pendant tous les essais en rotation, au sol comme sur le toit.
 - **Jamais d'intervention sur le rotor s'il n'est pas immobilisé** : frein électrique serré **et** frein
   à disque serré **et** goupille de blocage en place.
@@ -626,6 +630,7 @@ peuvent déjà exister sur le site. Coût réel : **À compléter**.
 
 | Vent moyen à hauteur du rotor | Énergie par an | Valeur au prix du réseau (≈ 50 FDJ/kWh) | Dont la nuit (si vent égal jour/nuit) |
 |---|---|---|---|
+| 3 m/s (défavorable) | ≈ 19 kWh | ≈ 950 FDJ ≈ 5 USD | ≈ 9 kWh |
 | 4 m/s | ≈ 50 kWh | ≈ 2 500 FDJ ≈ 14 USD | ≈ 25 kWh |
 | 5 m/s | ≈ 98 kWh | ≈ 4 900 FDJ ≈ 27 USD | ≈ 49 kWh |
 | 6 m/s | ≈ 154 kWh | ≈ 7 700 FDJ ≈ 43 USD | ≈ 77 kWh |
@@ -639,7 +644,7 @@ des toits est faible et turbulent. Le projet doit donc être jugé sur :
 
 - la **mesure du gisement** sur un toit de Djibouti (donnée rare, utile pour tout projet futur) ;
 - la **comparaison honnête** avec le solaire : à budget égal, combien de kWh produit un panneau
-  (≈ 0,4-0,5 kWh/jour pour 100 W) et combien l'éolienne ;
+  (≈ 0,4 kWh/jour pour 100 W, estimation) et combien l'éolienne ;
 - la **réduction de batterie** possible : chaque kWh produit la nuit est un kWh que la batterie n'a pas
   à stocker. Avec une LiFePO4 à ≈ 250-400 USD le kWh (estimation), l'énergie éolienne de nuit **régulière**
   vaut plus que son prix au réseau ; mais le vent n'est pas garanti chaque nuit : le gain réel sur la
@@ -687,6 +692,7 @@ Pièces d'usure à avoir en réserve : courroie, 2 roulements, rivets, coupelles
 | Date | Avancée |
 |---|---|
 | 11/12/2026 | Dossier de conception rédigé (README, calculs, matériel, fabrication, essais). Rien de commandé, rien de fabriqué, aucun essai. |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (puissance, Rayleigh/Weibull, efforts, mât, haubans : tout confirmé) ; couple côté générateur 1,3 → 1,2 N·m ; batterie 150 → 160 Wh/jour (même valeur que calculs.md) ; coefficient des haubans 4,5 → 4 ; énergie cinétique 760 → 750 J ; plage de Cp harmonisée (0,15-0,25) ; panneau 100 W ≈ 0,4 kWh/jour ; scénario défavorable 3 m/s, limite de Betz chiffrée et part du temps au-dessus de 10 m/s ajoutés ; lest de l'essai au sol : poussée de 1 100 N = rafale de 35 m/s (et non 25) ; fiches d'essais avec statut « à faire » ; point ouvert signalé sur les hauteurs du mât (calculs.md, section 6). Aucun code dans ce dossier : aucune compilation ni test. |
 | À compléter | Choix du toit et accord des services techniques |
 | À compléter | Station de vent en service (J1) |
 

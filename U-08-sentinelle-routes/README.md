@@ -109,14 +109,14 @@ Toutes les valeurs visées sont des **objectifs** à confirmer par les essais.
 | # | Exigence | Valeur visée | Vérification |
 |---|---|---|---|
 | X1 | Détecter un choc violent | 100 % des chocs du chariot d'essai au-dessus du seuil (ΔV ≥ 2,5 m/s) ; ≥ 95 % des enregistrements de crash-tests publics rejoués | T7, T0 |
-| X2 | Ne pas confondre avec un nid-de-poule, un dos d'âne, un freinage | **0 fausse alerte confirmée** sur ≥ 300 km de roulage réel (avec ≥ 50 dos d'âne et pistes) ; taux rapporté pour 1 000 km | T8, T9 |
+| X2 | Ne pas confondre avec un nid-de-poule, un dos d'âne, un freinage | **0 fausse alerte confirmée** sur ≥ 300 km de roulage réel (avec ≥ 50 dos d'âne et pistes) ; taux rapporté pour 1 000 km. Attention : 0 événement sur 300 km prouve seulement un taux < 1 par 100 km à 95 % (règle de trois : 3 / 300) ; plus de kilomètres = preuve plus solide | T8, T9 |
 | X3 | Transmettre la position GPS | Écart ≤ 10 m avec un point connu (95 % des mesures) ; position valide en ≤ 60 s après la mise sous tension | T5 |
 | X4 | Portée entre deux bornes (antennes à 3 m) | Distance où ≥ 95 % des messages passent : **objectif ≥ 5 km** sur route dégagée | T3 |
 | X5 | Portée véhicule → borne | ≥ 2,5 km (la moitié de l'espacement des bornes) | T4 |
 | X6 | Relais sans réseau téléphonique | 100 messages sur 100 arrivent **une seule fois** à la passerelle à travers 2 relais, sans boucle | T10 |
 | X7 | Délai choc → réception du SMS | ≤ 60 s dans 90 % des essais, compte à rebours d'annulation de 15 s compris (2 relais) | T11 |
 | X8 | Annulation par l'occupant | Bouton « annuler » pendant 15 s ; message « annulé » si l'alerte est déjà partie | T16 |
-| X9 | Coupure de l'alimentation du véhicule pendant le choc | Le boîtier continue ≥ 60 s et envoie au moins 3 fois l'alerte | T14 |
+| X9 | Coupure de l'alimentation du véhicule pendant le choc | Le boîtier continue ≥ 150 s et envoie l'alerte au moins 3 fois (à 0, 60 et 120 s) | T14 |
 | X10 | Autonomie solaire des bornes | Consommation ≤ 2 Wh/jour ; ≥ 5 jours sans soleil ; batterie jamais sous 50 % sur 7 jours d'essai réel | T12 |
 | X11 | Climat | Batterie ≤ 45 °C pendant la charge (boîtier blanc + pare-soleil) ; boîtiers IP65 ; 1 mois dehors sans panne | T13, T15 |
 | X12 | Messages authentiques | Un message forgé (mauvaise signature) est rejeté par les relais et la passerelle | T17 |
@@ -181,8 +181,8 @@ Règle de départ (seuils à régler par les essais, voir `docs/calculs.md`) :
 ### 2) Connaître la position
 
 Le module GPS reste allumé tant que le véhicule roule et garde la dernière position valide. Une petite
-pile de sauvegarde sur le module permet un démarrage rapide (« démarrage à chaud », quelques secondes)
-au lieu d'environ 30 s à froid.
+pile de sauvegarde sur le module permet un démarrage rapide (« démarrage à chaud », ≈ 1 s selon la fiche
+technique, tant que les données des satellites ont moins de ≈ 4 h) au lieu d'environ 30 s à froid.
 
 ### 3) Transmettre sans réseau : LoRa et le relais de borne en borne
 
@@ -212,7 +212,7 @@ numéros enregistrés dans un fichier de configuration non publié. Exemple de S
 ### 5) L'énergie
 
 - **Boîtier véhicule :** alimenté par le véhicule (12 V ou 24 V) ; un **supercondensateur** prend le
-  relais si le câble est arraché pendant l'accident (≈ 3 min d'autonomie estimée).
+  relais si le câble est arraché pendant l'accident (≈ 3,7 min d'autonomie, estimation).
 - **Bornes :** panneau solaire 3 W + batterie **LiFePO4** 6 Ah ; la radio écoute en permanence
   (≈ 11 mA), le microcontrôleur dort entre deux messages.
 
@@ -254,15 +254,15 @@ sont des estimations.**
 | Temps d'émission d'un message de 32 octets | Formule Semtech, SF10, 125 kHz, CR 4/5 | ≈ 0,45 s (SF7 : ≈ 0,07 s ; SF12 : ≈ 1,8 s) |
 | Messages possibles par heure (1 % du temps) | 36 s / 0,45 s | ≈ 80 messages/h par appareil |
 | Bilan de liaison borne-borne | PIRE 16 dBm + antenne 5 dBi − câble 1 dB + sensibilité 132 dB | ≈ 152 dB d'affaiblissement admissible |
-| Portée borne-borne, antennes à 3 m | modèle à deux rayons, marge 15 dB | ≈ 8 km (théorique) → espacement prévu **5 km** |
-| Portée véhicule → borne | antenne à 1,5 m, dans l'habitacle (−8 dB) | ≈ 3,5 km (≈ 5,6 km avec antenne de toit) |
+| Portée borne-borne, antennes à 3 m | modèle à deux rayons, marge 15 dB | ≈ 8,0 km (théorique) → espacement prévu **5 km** |
+| Portée véhicule → borne | antenne à 1,5 m, dans l'habitacle (−8 dB) | ≈ 3,6 km (≈ 5,6 km avec antenne de toit) |
 | Horizon radio, antennes à 3 m | d = 4,12 (√h₁ + √h₂) km | ≈ 14 km |
-| Délai choc → SMS (2 relais) | 15 s compte à rebours + ≈ 1 s par saut + ≈ 10 s pour le SMS | ≈ 30 s (≤ 60 s visés avec répétitions) |
+| Délai choc → SMS (2 relais, 3 sauts) | 0,15 + 15 s compte à rebours + 0,45 s d'envoi + 3 × ≈ 1 s par saut + ≈ 10 s pour le SMS | ≈ 29 s (≈ 40 s si des messages sont répétés ; ≤ 60 s visés) |
 | Consommation d'une borne | ≈ 13 mA sous 3,3 V, rendement 90 %, marge ×1,7 | ≈ 2 Wh/jour (valeur de conception) |
 | Batterie de borne | LiFePO4 3,2 V × 6 Ah × 80 % | ≈ 15 Wh → ≈ 7,7 jours sans soleil |
 | Panneau de borne | 2 Wh / (5 h × 0,55) = 0,73 W | **3 W** retenu (poussière, chaleur, recharge rapide) |
 | Autonomie du supercondensateur (véhicule) | ½ × 10 F × (5,0² − 2,0²) × 85 % / 0,4 W | ≈ 220 s ≈ 3,7 min |
-| Consommation du boîtier véhicule | ≈ 120 mA sous 5 V, convertisseur 85 % | ≈ 0,7 W pris au véhicule (≈ 60 mA sous 12 V) |
+| Consommation du boîtier véhicule | ≈ 120 mA sous 3,3 V ≈ 0,4 W ; chaîne de convertisseurs ≈ 77 % → ≈ 0,52 W ; valeur de conception 0,7 W | ≈ 0,5 à 0,7 W pris au véhicule (≈ 45 à 60 mA sous 12 V) |
 
 ## 7. Matériel (nomenclature)
 
@@ -277,7 +277,8 @@ Prix : **estimations** en ligne fin 2026, hors port et douane ; 1 USD ≈ 177,7 
 | Mise au point | 2 modules INA219 (mesure de consommation), chariot d'essai, mousse, câbles | 1 lot | ≈ 20 $ | À commander / fablab |
 | Carte SIM et crédit SMS de la passerelle | — | 1 | À compléter | À demander |
 
-**Budget total estimé : ≈ 450 à 520 $ (≈ 80 000 à 92 000 FDJ)**, 10 % de pièces de rechange compris.
+**Budget total estimé : ≈ 450 à 520 $ (≈ 80 000 à 92 000 FDJ)** : somme des lignes ci-dessus ≈ 455 $
+(95 + 2 × 115 + 110 + 20), ≈ 500 $ avec 10 % de pièces de rechange, le haut de la fourchette couvrant les écarts de prix.
 **Budget réel : à compléter.** **Fournisseurs à Djibouti : à compléter** (aucun contacté).
 
 **Outillage :** fer à souder, multimètre (avec calibre mA), imprimante 3D (PETG), perceuse et forets
@@ -346,6 +347,9 @@ détection de choc (sature à 16 g), PLA, module SIM800L (2G), modules LoRa 433 
                      pont diviseur 100 k / 100 k → GPIO35 (tension batterie)
 ```
 
+- Vérifier que la tension **à vide** du panneau « 6 V » (souvent 7 à 8 V) ne dépasse pas la tension d'entrée
+  maximale du chargeur LiFePO4 choisi (certains modules s'arrêtent à 6 V) : à contrôler à l'achat
+  (`docs/materiel.md`). Courant de charge maximal ≈ 3 W / 6 V = 0,5 A, soit ≈ 0,08 C pour 6 Ah : sans danger.
 - La carte ESP32 est alimentée **par sa broche 3V3** (on contourne son régulateur et sa LED
   d'alimentation, qui gaspillent de l'énergie). Une carte ESP32 « basse consommation » est préférable
   (voir `docs/materiel.md`).
@@ -475,6 +479,13 @@ est perdu).
 | TinyGSM (ou commandes AT directes) | Module 4G | LGPL-3.0 |
 | mbedTLS (inclus dans l'ESP32) | HMAC-SHA256 | Apache-2.0 |
 
+### Signature des messages
+
+La signature (4 octets d'un HMAC-SHA256) ne couvre que les champs que les bornes **ne modifient pas** : les
+champs « sauts » et « rang » changent à chaque relais et sont donc **exclus** du calcul. Un numéro de message
+croissant par boîtier permet de refuser les anciens messages rejoués. 4 octets = 1 chance sur 2³² de
+deviner une signature : suffisant pour un prototype (à réexaminer avant un vrai déploiement).
+
 ### Configuration
 
 - `parametres.h` (publié) : seuils de détection, fréquence, SF, rang de la borne, délais.
@@ -532,7 +543,7 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). Aucun essai
 | T11 | **Délai choc → réception** | 20 alertes, heures GPS / passerelle | ≤ 60 s dans 90 % des cas | À faire |
 | T12 | Autonomie solaire | INA219 24 h + 7 jours dehors | ≤ 2 Wh/j ; batterie ≥ 50 % | À faire |
 | T13 | Température dans la borne | Sonde, plein soleil, été | Batterie ≤ 45 °C en charge | À faire |
-| T14 | Coupure d'alimentation véhicule | Débrancher pendant l'alerte | ≥ 60 s de marche, ≥ 3 envois | À faire |
+| T14 | Coupure d'alimentation véhicule | Débrancher pendant l'alerte | ≥ 150 s de marche, ≥ 3 envois (0, 60, 120 s) | À faire |
 | T15 | Endurance 1 mois dehors | Bornes sur site | Aucune panne, état reçu toutes les 6 h | À faire |
 | T16 | Annulation | Bouton pendant / après le compte à rebours | Pas d'envoi / message « annulé » reçu | À faire |
 | T17 | Message forgé | Signature fausse | Rejeté partout | À faire |
@@ -566,13 +577,14 @@ série, estimation), ≈ 115 $ la borne, ≈ 110 $ la passerelle.
 **Coût d'utilisation :**
 - **Bornes :** énergie solaire, 0 FDJ d'électricité ; batterie LiFePO4 à remplacer tous les ≈ 5 ans
   (estimation, plus tôt si elle chauffe).
-- **Boîtier véhicule :** ≈ 0,7 W pendant la conduite ; pour 8 h/jour, ≈ 2 kWh/an pris à l'alternateur
-  (négligeable).
+- **Boîtier véhicule :** ≈ 0,7 W (valeur de conception) pendant la conduite ; pour 8 h/jour, ≈ 2 kWh/an
+  (0,7 × 8 × 365) pris à l'alternateur (négligeable).
 - **Passerelle sur secteur :** ≈ 0,2 W en moyenne → ≈ 1,75 kWh/an × 0,28 $ ≈ 0,5 $/an ≈ **90 FDJ/an**
   (estimation) + abonnement SIM et SMS (**à compléter**).
 
 **Exemple de déploiement (estimation, à refaire avec les vraies mesures de portée) :** une zone sans
-réseau de 50 km → bornes tous les 5 km → 11 bornes ≈ 1 270 $ (≈ 225 000 FDJ) + 1 passerelle ≈ 110 $.
+réseau de 50 km, passerelle à une extrémité, bornes tous les 5 km (à 5, 10, … 50 km) → 10 bornes ≈
+1 150 $ + 1 passerelle ≈ 110 $, soit ≈ 1 260 $ (≈ 224 000 FDJ).
 
 **Service rendu :** réduire le délai d'alerte de « jusqu'au passage d'un autre véhicule » à moins d'une
 minute (objectif, essai T11). L'effet réel sur les secours dépend de leur organisation : **à étudier
@@ -597,8 +609,8 @@ ou un autre véhicule équipé passe à portée (étape 12 du plan).
 
 ## 16. Résultats et conclusion
 
-**À compléter** après les essais. À remplir : distance de portée mesurée (T3, T4) comparée aux ≈ 8 km
-et ≈ 3,5 km estimés ; taux de détection et de fausses alertes (T0, T7 à T9) ; délai mesuré (T11) ;
+**À compléter** après les essais. À remplir : distance de portée mesurée (T3, T4) comparée aux ≈ 8,0 km
+et ≈ 3,6 km estimés ; taux de détection et de fausses alertes (T0, T7 à T9) ; délai mesuré (T11) ;
 consommation réelle des bornes (T12) comparée aux ≈ 2 Wh/jour ; ce qui marche, ce qui ne marche pas,
 améliorations.
 
@@ -606,7 +618,8 @@ améliorations.
 
 | Date | Avancée |
 |---|---|
-| 19/12/2026 | Dossier complet rédigé à partir de la fiche du dossier de présentation : cahier des charges, calculs, nomenclature, plan, fiches d'essais. Aucun matériel commandé, aucun essai fait. |
+| 19 décembre 2026 | Dossier complet rédigé à partir de la fiche du dossier de présentation : cahier des charges, calculs, nomenclature, plan, fiches d'essais. Aucun matériel commandé, aucun essai fait. |
+| 19 décembre 2026 | Relu et corrigé : fichiers manquants créés (`CLAUDE.md`, `docs/materiel.md`, `docs/fabrication.md`, `docs/essais.md`) ; calculs refaits avec python3 ; portée véhicule → borne 3,5 → 3,6 km et borne → borne 7,9 → 8,0 km (3,56 et 7,98 km) ; courant de charge 0,5 A = 0,08 C (et non « ≤ 0,5 C » avec la mauvaise comparaison) ; consommation véhicule : 120 mA sous 3,3 V (≈ 0,4 W) et non sous 5 V, chaîne de convertisseurs ≈ 77 % → 0,52 W (0,7 W gardé comme valeur de conception) ; exemple de déploiement 50 km : 10 bornes (et non 11) ≈ 1 260 $ ; exigence X9/T14 rendue cohérente avec la répétition toutes les 60 s (≥ 150 s, 3 envois à 0, 60, 120 s ; supercondensateur ≈ 220 s) ; pire cas du délai (≈ 40 s) corrigé ; signature : champs sauts/rang exclus ; remarque statistique sur « 0 fausse alerte sur 300 km » ; vérification de la tension à vide du panneau ; budget détaillé ligne par ligne ; chariot d'essai : durée d'arrêt nécessaire pour atteindre 4 g. Aucun code à vérifier (aucun programme). |
 | À compléter | — |
 
 ## 18. Références et licences

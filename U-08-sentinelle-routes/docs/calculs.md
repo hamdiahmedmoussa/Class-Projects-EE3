@@ -55,7 +55,8 @@ détectant un choc dès ≈ 10-15 km/h. Ces seuils sont **à régler** avec T0, 
 
 ### 1.5 Erreur due au décalage du capteur
 
-La fiche technique de l'ADXL375 indique un décalage du zéro qui peut atteindre quelques centaines de mg.
+Le décalage du zéro de l'ADXL375 est grossier (capteur ± 200 g) : l'ordre de grandeur de quelques centaines de mg
+est supposé ici, **valeur exacte à relever dans la fiche technique et à mesurer (T6)**.
 Intégré sur 150 ms, un décalage de 0,4 g donne :
 
 ```
@@ -86,7 +87,7 @@ La calibration (`calibrerVerticale()`) est refaite à chaque arrêt long et gard
 |---|---|---|
 | Précision horizontale | ≈ 2,5 m (CEP) | Exigence X3 : ≤ 10 m à 95 % (marge) |
 | Démarrage à froid | ≈ 27 à 30 s | GPS laissé allumé pendant toute la conduite |
-| Démarrage à chaud | ≈ 1 s | Pile de sauvegarde du module conservée |
+| Démarrage à chaud | ≈ 1 s | Pile de sauvegarde conservée ; valable seulement si les données des satellites ont moins de ≈ 4 h, sinon ≈ 30 s |
 | Consommation | ≈ 40 à 50 mA sous 3,3 V | Compté dans le bilan du véhicule |
 | Résolution du message | entier en 10⁻⁷ degré | 10⁻⁷ × 111 km ≈ 1,1 cm : largement suffisant |
 
@@ -108,7 +109,7 @@ Affaiblissement admissible (dB) = PIRE (dBm) + G_réception (dBi) − pertes câ
 ```
 
 Sensibilité du SX1276 à 125 kHz (fiche technique, typique) : SF7 ≈ −123 dBm, SF9 ≈ −129 dBm,
-**SF10 ≈ −132 dBm**, SF12 ≈ −136 dBm.
+**SF10 ≈ −132 dBm**, SF12 ≈ −136 à −137 dBm.
 
 | Liaison | PIRE | G_r | Pertes | Sensibilité (SF10) | Admissible | Marge retenue | Pour la propagation |
 |---|---|---|---|---|---|---|---|
@@ -139,13 +140,13 @@ PL (dB) ≈ 40·log10(d) − 20·log10(h₁) − 20·log10(h₂)        (d, h₁
 
 | Liaison | h₁ | h₂ | Admissible | Calcul | Portée estimée |
 |---|---|---|---|---|---|
-| Borne → borne | 3 m | 3 m | 137 dB | 40·log d = 137 + 9,54 + 9,54 = 156,1 | **≈ 7,9 km** |
+| Borne → borne | 3 m | 3 m | 137 dB | 40·log d = 137 + 9,54 + 9,54 = 156,1 | **≈ 8,0 km** |
 | Borne → borne, mâts de 6 m | 6 m | 6 m | 137 dB | 40·log d = 137 + 31,1 = 168,1 | ≈ 15,9 km (limité ensuite par l'horizon) |
-| Voiture (antenne intérieure) → borne | 1,5 m | 3 m | 129 dB | 40·log d = 129 + 3,5 + 9,5 = 142,1 | **≈ 3,5 km** |
+| Voiture (antenne intérieure) → borne | 1,5 m | 3 m | 129 dB | 40·log d = 129 + 3,5 + 9,5 = 142,1 | **≈ 3,6 km** |
 | Voiture (antenne de toit) → borne | 1,5 m | 3 m | 137 dB | 40·log d = 150,1 | ≈ 5,6 km |
 | Camion (antenne en cabine, ≈ 4 m) → borne | 4 m | 3 m | 129 dB | 40·log d = 129 + 12,0 + 9,5 = 150,6 | ≈ 5,8 km |
 
-**Décision :** espacement **prévu de 5 km** entre bornes (marge par rapport aux ≈ 7,9 km), soit
+**Décision :** espacement **prévu de 5 km** entre bornes (marge par rapport aux ≈ 8,0 km), soit
 ≤ 2,5 km entre un véhicule et la borne la plus proche (couvert même avec l'antenne intérieure).
 **L'essai T3 décide** : si la portée mesurée à 95 % est plus faible, on rapproche les bornes, on monte
 les antennes, ou on passe à SF11/SF12.
@@ -202,7 +203,8 @@ préambule de 8 symboles, DE = 1 seulement pour SF11 et SF12.
 
 ```
 2 relais (3 sauts) : 0,15 + 15 + 0,45 + 3 × 1 + 10 ≈ 29 s
-Pire cas raisonnable (2 répétitions perdues par saut, SMS lent) : ≈ 15 + 3 × 3 + 15 + ... ≈ 45 à 60 s
+Pire cas raisonnable (≈ 3 s par saut au lieu de 1 s, SMS lent de 15 s) :
+   0,15 + 15 + 0,45 + 3 × 3 + 15 ≈ 40 s     (marge restante jusqu'aux 60 s de l'exigence X7 : ≈ 20 s)
 ```
 
 Objectif X7 : **≤ 60 s dans 90 % des essais**. Mesure (T11) : heure GPS du choc enregistrée par le
@@ -248,7 +250,8 @@ rendement de charge ≈ −20 %).
 P_panneau minimale = 2 Wh / (5 h × 0,55) ≈ 0,73 W        → choix : 3 W (≈ ×4)
 Énergie produite par jour avec 3 W : 3 × 5 × 0,55 ≈ 8,25 Wh
 Excédent ≈ 6,25 Wh/jour → batterie vide rechargée en ≈ 15,4 / 6,25 ≈ 2,5 jours
-Courant de charge max : 3 W / 6 V ≈ 0,5 A ≤ 0,5 C de la batterie (6 Ah) : sans danger
+Courant de charge max : 3 W / 6 V ≈ 0,5 A ≈ 0,08 C pour une batterie de 6 Ah (limite usuelle LiFePO4 : ≈ 0,5 C à 1 C) : sans danger
+Attention : la tension à vide d'un panneau « 6 V » est plus haute (≈ 7 à 8 V) : elle doit rester sous la limite d'entrée du chargeur
 ```
 
 ### 6.4 Température
@@ -275,8 +278,9 @@ comprise dans la marge du panneau.
 | **Total** | **≈ 100 à 120 mA → ≈ 0,4 W** |
 
 ```
-Côté 5,3 V (abaisseur-élévateur ≈ 90 %) : ≈ 0,45 W ; côté 12 V (LM2596 ≈ 85 %) : ≈ 0,53 à 0,7 W
-→ ≈ 45 à 60 mA sous 12 V ; ≈ 25 à 30 mA sous 24 V
+Côté 5,3 V (abaisseur-élévateur ≈ 90 %) : 0,4 / 0,9 ≈ 0,45 W ; côté 12 V (LM2596 ≈ 85 %) : 0,45 / 0,85 ≈ 0,52 W
+→ ≈ 0,52 / 12 ≈ 45 mA sous 12 V ; ≈ 22 mA sous 24 V
+Valeur de conception : 0,7 W (marge ×1,35 : LED, buzzer, supercondensateur en charge) → ≈ 60 mA sous 12 V, ≈ 30 mA sous 24 V
 ```
 
 Moteur coupé : après 10 min, mise en veille (GPS en veille, ESP32 en sommeil, réveil par
@@ -288,7 +292,8 @@ l'accéléromètre) pour ne pas vider la batterie du véhicule (60 mA × 24 h �
 E_utile = ½ · C · (V₁² − V₂²) = ½ × 10 F × (5,0² − 2,0²) = 105 J
 (V₁ ≈ 5,0 V après la diode ; V₂ ≈ 2,0 V : tension minimale d'entrée de l'abaisseur-élévateur, à vérifier)
 Avec un rendement de 85 % : ≈ 89 J
-Autonomie à 0,4 W : 89 / 0,4 ≈ 220 s ≈ 3,7 min          (exigence X9 : ≥ 60 s)
+Autonomie à 0,4 W : 89 / 0,4 ≈ 220 s ≈ 3,7 min          (exigence X9 : ≥ 150 s, marge ×1,5 seulement : la capacité baisse avec l'âge et la chaleur ;
+coupure du GPS après l'envoi possible pour gagner du temps)
 Pointe d'émission (120 mA à 20 dBm pendant 0,45 s) : couverte sans difficulté
 Charge par 4,7 Ω : constante de temps τ = R·C ≈ 47 s → charge à 99 % en ≈ 5τ ≈ 4 min
 Courant d'appel au démarrage : 5,3 V / 4,7 Ω ≈ 1,1 A (≤ limite du LM2596) ; résistance 2 W
@@ -297,8 +302,10 @@ Courant d'appel au démarrage : 5,3 V / 4,7 Ω ≈ 1,1 A (≤ limite du LM2596) 
 ### 7.3 Protection de l'entrée
 
 - Fusible 1 A (courant normal ≈ 60 mA + charge du supercondensateur ≈ 1,1 A pendant quelques secondes
-  côté 5 V, soit ≈ 0,6 A côté 12 V) : prendre un fusible **temporisé**.
-- Diode TVS SMBJ36A : protège des surtensions du réseau 24 V des camions ; LM2596HV jusqu'à 60 V.
+  côté 5,3 V, soit ≈ 1,1 × 5,3 / (12 × 0,85) ≈ 0,6 A côté 12 V) : prendre un fusible **temporisé**.
+- Diode TVS SMBJ36A : protège des surtensions du réseau 24 V des camions (début de conduction vers 40 V,
+  tension d'écrêtage ≈ 58 V pour une forte pointe) ; LM2596HV jusqu'à 60 V : **marge faible** en cas de
+  « load dump » violent, à confirmer sur les fiches techniques.
 - Diode Schottky SS34 (3 A, 40 V) : protège d'une inversion de polarité.
 - Pont diviseur 100 kΩ / 10 kΩ pour mesurer l'entrée : 36 V → 3,27 V sur l'ADC (limite 3,3 V) ;
   ajouter une diode Zener 3,3 V de protection sur la broche.
@@ -320,13 +327,33 @@ Courant d'appel au démarrage : 5,3 V / 4,7 Ω ≈ 1,1 A (≤ limite du LM2596) 
 
 ---
 
-## 9. À vérifier par les essais
+## 9. Chariot d'essai de choc (T7)
+
+Pour reproduire un ΔV donné, le chariot est lâché d'une rampe. Sans frottement, la vitesse en bas vaut
+`v = √(2·g·h)` donc `h = v² / (2g)` ; le frottement oblige à monter un peu plus haut (réglage par essais).
+
+| ΔV visé (vitesse à l'impact) | Hauteur sans frottement |
+|---|---|
+| 1 m/s | ≈ 5 cm |
+| 2,5 m/s | ≈ 32 cm |
+| 4 m/s | ≈ 82 cm |
+
+**Point important :** pour que la règle « ΔV ≥ 2,5 m/s **et** pic ≥ 4 g » puisse se déclencher, la butée doit
+arrêter le chariot **assez vite**. Accélération moyenne ≈ ΔV / durée d'arrêt : pour 2,5 m/s, un arrêt en 50 ms
+donne ≈ 50 m/s² ≈ 5,1 g (pic plus élevé), un arrêt en 100 ms seulement ≈ 2,5 g : **pas de déclenchement
+malgré un ΔV suffisant**. Distance d'arrêt ≈ ΔV × durée / 2 ≈ 6 cm pour 50 ms. La mousse est donc choisie
+assez ferme ; un rebond augmente le ΔV (jusqu'à (1 + e) × v). Un vrai choc de voiture à 10-15 km/h dure
+de l'ordre de quelques dizaines de ms : à vérifier avec les enregistrements publics (T0).
+
+---
+
+## 10. À vérifier par les essais
 
 | Valeur estimée | Essai qui la remplace |
 |---|---|
 | Seuils de détection (2,5 m/s, 4 g, 150 ms) | T0, T7, T8, T9 |
-| Portée borne-borne ≈ 7,9 km (3 m) | T3 |
-| Portée véhicule-borne ≈ 3,5 km | T4 |
+| Portée borne-borne ≈ 8,0 km (3 m) | T3 |
+| Portée véhicule-borne ≈ 3,6 km | T4 |
 | Délai ≈ 30 s | T11 |
 | Consommation borne ≈ 13 mA / 2 Wh par jour | T12 |
 | Température dans la borne | T13 |

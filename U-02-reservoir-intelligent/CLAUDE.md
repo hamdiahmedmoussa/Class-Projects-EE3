@@ -13,7 +13,7 @@ niveau (ultrasons ou pression), ESP32 + relais, capteur de débit. Mesures : **l
 fuites détectées, heures de marche à vide évitées**. Faisabilité « élevée ». Vigilance : étanchéité des
 capteurs, surtensions.
 
-## Statut (11/12/2026)
+## Statut (relu et corrigé le 19/12/2026 ; voir journal du README)
 
 Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
 aucun programme écrit.** Tous les chiffres sont des estimations.
@@ -32,7 +32,7 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
 - **Sécurité câblée** : 5 V → flotteur haut → flotteur bas → VCC du module relais. La pompe s'arrête même
   si l'ESP32 plante. Hystérésis logicielle 80 % / 90 % ; anti-cycle 10 min.
 - **Surtensions** : sectionneur DC, fusible 15 A, TVS **5KP24A** (vérifier Voc < 24 V en E3).
-- **Fuites** : bilan V_pompé − V_distribué − ΔV_réservoir (≈ 5 L/h en 1 h, ≈ 1 L/h sur la nuit, pompe
+- **Fuites** : bilan V_pompé − V_distribué − ΔV_réservoir (alerte si > 4 L perdus : 5 L/h en ≈ 48 min, 1 L/h sur la nuit, pompe
   arrêtée) + débit distribué jamais nul la nuit (≥ 1 L/min seulement).
 - **Marche à vide évitée** : comparée à une minuterie 8 h-16 h.
 - Réservoir fermé, moustiquaires (*Anopheles stephensi*), **PETG** pour toutes les pièces imprimées.
@@ -48,7 +48,7 @@ DS18B20 4 ; batterie 36 (pont 100 k / 22 k) ; buzzer 13 ; bouton 16.
 ## Programme (pas encore écrit)
 
 Architecture et liste des fonctions : README, rubrique 10. Logique pure (`pompe.h`, `fuite.h`) testable
-sur PC avec g++. Sécurité web : recopier `commun/securite.h` du dépôt `engineering-project` (mot de passe
+sur PC avec g++. Sécurité web : recopier `commun/securite.h` du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie` (non vérifié ; mot de passe
 Digest, refus de compiler avec les mots de passe d'exemple, en-tête anti-CSRF) ; `config.h` non publié.
 Commencer par Wokwi (HC-SR04, boutons, interrupteurs, potentiomètre, DS1307).
 

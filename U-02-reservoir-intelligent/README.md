@@ -101,10 +101,10 @@ détecter les fuites et afficher le niveau et la consommation sur téléphone.
 | X1 | Pompage aux heures de soleil, sans batterie ni onduleur pour la pompe | Panneau → pompe en direct, la pompe démarre seule quand le soleil suffit | E4, E8 |
 | X2 | Mesure du niveau | Précision ≤ ± 1 cm (≈ ± 2,6 L sur le réservoir de 200 L), toutes les 10 s | E1, E10 |
 | X3 | Arrêt avant débordement | Arrêt logiciel à 90 % ; **arrêt câblé** par flotteur haut même si l'ESP32 est en panne ; zéro débordement en essai | E5 |
-| X4 | Arrêt avant marche à vide | Coupure en moins de 10 s si la cuve d'aspiration est vide ou si le débit pompé reste nul | E5 |
+| X4 | Arrêt avant marche à vide | Cuve d'aspiration vide (flotteur bas) : coupure câblée immédiate (< 2 s). Débit pompé nul : arrêt logiciel après 10 s de débit nul, donc **≤ 12 s** au total | E5 |
 | X5 | Détection de fuite | Fuite de **5 L/h** détectée en moins de 1 h ; **1 L/h** en une nuit ; moins d'une fausse alerte par semaine | E6 |
 | X6 | Mesure de l'énergie et de l'eau | Énergie de la pompe à ± 3 % ; volumes à ± 5 % après étalonnage | E2, E3 |
-| X7 | Indicateur principal | Litres pompés par kWh, calculés chaque jour (estimation : 10 000 à 22 000 L/kWh à 5 m) | E4, E8 |
+| X7 | Indicateur principal | Litres pompés par kWh, calculés chaque jour (estimation : 11 000 à 22 000 L/kWh à 5 m) | E4, E8 |
 | X8 | Affichage sur téléphone | Niveau, litres, kWh, alarmes ; page protégée par mot de passe ; mise à jour ≤ 10 s | E7 |
 | X9 | Électronique autonome la nuit | ≥ 3 jours sans soleil (petite batterie de l'électronique seulement) | E8 |
 | X10 | Tenue au climat | Fonctionne 7 jours au soleil sans panne ; boîtier ≤ 60 °C à l'intérieur | E8, E9 |
@@ -134,12 +134,12 @@ L'énergie pour monter un volume V d'eau d'une hauteur H est :
 E = ρ · g · V · H        ρ = 1000 kg/m³, g = 9,81 m/s²
 ```
 
-Pour 1 m³ monté de 1 m : E = 9 810 J ≈ **2,7 Wh**. C'est peu : le réservoir ne stocke pas « beaucoup
+Pour 1 m³ monté de 1 m : E = 9 810 J ≈ **2,7 Wh** (9 810 / 3 600 = 2,725 Wh). C'est peu : le réservoir ne stocke pas « beaucoup
 d'énergie », il stocke **le service rendu** (de l'eau déjà montée, disponible sous pression). C'est
 exactement ce qu'aurait fait la batterie : faire tourner la pompe la nuit.
 
 La pression au robinet vient de la hauteur d'eau : p = ρ · g · h. Avec un réservoir dont le fond est à
-3,5 m au-dessus du robinet : p ≈ 0,34 bar. Suffisant pour un robinet ou un remplissage, pas pour une
+3 m au-dessus du robinet : p ≈ 0,29 bar (≈ 0,38 bar réservoir plein). Suffisant pour un robinet ou un remplissage, pas pour une
 machine à laver (≈ 1 bar, soit 10 m).
 
 ### Pompe en couplage direct
@@ -219,13 +219,13 @@ Détail, hypothèses et formules : [`docs/calculs.md`](docs/calculs.md). Résum�
 | Point de fonctionnement visé de la pompe | ≈ 15 L/min à 5 m, ≈ 50 W électriques (à lire sur la courbe du fabricant) |
 | Rendement fil-à-eau d'une petite pompe DC | 15 à 30 % (25 % retenu) |
 | Énergie électrique pour 1 m³ à 5 m | ≈ 55 Wh/m³ (45 à 90 Wh/m³ selon le rendement) |
-| **Litres pompés par kWh à 5 m** | **≈ 18 000 L/kWh** (11 000 à 22 000) |
+| **Litres pompés par kWh à 5 m** | **≈ 18 300 L/kWh** (11 000 à 22 000) |
 | Temps de remplissage du réservoir de 200 L | ≈ 13 min en plein soleil |
 | Capacité de pompage d'un jour de soleil | ≈ 5 à 7 m³/jour à 5 m (bien plus que les 200 L du démonstrateur) |
 | Énergie « stockée » dans 200 L montés à 3,9 m | ≈ 2,1 Wh (voir rubrique 4 : on stocke le service, pas l'énergie) |
 | Résolution du niveau | 1 cm ≈ 2,6 L (réservoir Ø ≈ 0,58 m) |
 | Erreur sans correction de température (20 → 40 °C) | ≈ 3,5 % de la distance (≈ 3,5 cm sur 1 m) : **correction obligatoire** |
-| Seuil de fuite | ≈ 5 L/h sur 1 h ; ≈ 1 L/h sur une nuit de 6 h |
+| Seuil de fuite | alerte si > 4 L perdus : 5 L/h en ≈ 48 min ; 1 L/h (6 L) sur une nuit de 6 h en ≈ 4 h |
 | Consommation de l'électronique | ≈ 0,7 W, soit ≈ 17 Wh/jour |
 | Autonomie de l'électronique sans soleil | ≈ 3,5 jours (LiFePO4 77 Wh, 80 % utilisables) |
 | Chute de tension, câble de 10 m (aller-retour 20 m), 5 A | 4 mm² : ≈ 0,5 V (≈ 3 %) ; 2,5 mm² : ≈ 0,8 V (≈ 4 %) |
@@ -247,7 +247,8 @@ Nomenclature complète (référence, caractéristiques, rôle, prix, statut, mat
 | **Avec 15 % d'imprévus** | | **≈ 693 USD ≈ 123 200 FDJ** |
 | Budget réel | | **À compléter** (factures) |
 
-Prix en ligne courants convertis à 1 USD ≈ 177,7 FDJ, **port et douane non compris**. Le support du
+Prix en ligne courants convertis à 1 USD ≈ 177,7 FDJ (les FDJ sont arrondis ; 603 USD × 177,7 ≈ 107 150, arrondi
+à 107 200), **port et douane non compris**. Le support du
 réservoir (≈ 100 USD) est le poste le plus incertain : il peut être nul si l'université fournit un
 emplacement en hauteur déjà construit (**À compléter**).
 
@@ -345,8 +346,9 @@ Procédure complète, réglages et contrôles : [`docs/fabrication.md`](docs/fab
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Il le sera à l'arrivée des capteurs, en commençant par une version
-de simulation sur Wokwi. Voici l'architecture prévue.
+**Aucun programme n'est encore écrit** (pas de dossier `firmware/` ni de `tests/` : rien à compiler, aucun test
+Python ou C++ à lancer ; aucune compilation ESP32 ni simulation Wokwi n'a eu lieu). Il sera écrit à l'arrivée
+des capteurs, en commençant par une version de simulation sur Wokwi. Voici l'architecture prévue.
 
 ### Architecture
 
@@ -374,7 +376,8 @@ ARRET_NUIT ──(tension à vide du panneau > seuil)──► ESSAI_DEMARRAGE �
 
 La logique « pure » (machine à états, détection de fuite, conversions) sera écrite dans des fichiers `.h`
 sans dépendance au matériel, pour être **testée sur ordinateur** avec `g++`, comme dans les projets
-`station-meteo` et `coupure-clim` du dépôt `engineering-project` du coordinateur.
+`station-meteo` et `coupure-clim` du dépôt `hamdiahmedmoussa/Engineering-Project` (branche
+`claude/projets-ingenierie`, non consulté ici).
 
 ### Fichiers prévus
 
@@ -461,12 +464,12 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md).
 | E1 | Capteur de niveau | Seau + règle, 10 hauteurs, à 25 °C et à ≥ 40 °C | Écart ≤ ± 1 cm après correction | À faire |
 | E2 | Étalonnage des débitmètres | 10 L au seau gradué, 3 débits | Écart ≤ ± 5 % après étalonnage | À faire |
 | E3 | Mesure électrique | INA226 comparé au multimètre | Écart ≤ ± 3 % ; Voc mesurée < 24 V | À faire |
-| E4 | Pompe sur panneau en direct | Journée complète : P, débit, HMT | Courbe débit-puissance ; litres/kWh mesurés | À faire |
-| E5 | Sécurités | Flotteur haut ESP32 débranché ; flotteur bas ; débit nul | Arrêt en < 10 s, zéro débordement | À faire |
-| E6 | Détection de fuite | Fuites étalonnées de 1, 2 et 5 L/h ; 72 h sans fuite | Détection dans les délais ; < 1 fausse alerte/semaine | À faire |
+| E4 | Pompe sur panneau en direct | Journée complète : P, débit, HMT | Journée enregistrée sans trou ; courbe débit-puissance ; litres/kWh mesurés et comparés à l'estimation | À faire |
+| E5 | Sécurités | Flotteur haut ESP32 débranché ; flotteur bas ; débit nul | Flotteurs : arrêt < 2 s ; débit nul : arrêt ≤ 12 s ; zéro débordement | À faire |
+| E6 | Détection de fuite | Fuites étalonnées de 1, 2 et 5 L/h ; 72 h sans fuite ; fuite après compteur | 5 L/h en < 1 h ; 1 L/h en une nuit ; < 1 fausse alerte/semaine | À faire |
 | E7 | Page téléphone | Affichage, mot de passe, commandes | Mise à jour ≤ 10 s ; refus sans mot de passe | À faire |
-| E8 | Endurance | 7 jours (puis 30) au soleil | Aucune panne ; bilans quotidiens complets ; autonomie nuit OK | À faire |
-| E9 | Chaleur et surtensions | Température du boîtier, Voc à midi et au matin | Boîtier ≤ 60 °C ; Voc < tension max de la pompe | À faire |
+| E8 | Endurance | 7 jours (puis 30) au soleil | Aucune panne ni redémarrage inexpliqué ; bilans complets ; batterie jamais sous la coupure basse | À faire |
+| E9 | Chaleur et surtensions | Température du boîtier et de la batterie, Voc à midi et au matin | Boîtier ≤ 60 °C ; batterie ≤ 45 °C en charge ; Voc < tension max de la pompe | À faire |
 | E10 | Étalonnage du volume | Remplissage par seaux de 10 L | Table hauteur → litres, écart ≤ 2 % | À faire |
 
 ## 13. Sécurité
@@ -489,7 +492,8 @@ charge lourde en hauteur et travail au soleil**. Règles à respecter :
 ### Électricité
 
 - Panneau en plein soleil = toujours sous tension : **couvrir le panneau** (carton, bâche) ou ouvrir le
-  sectionneur avant de toucher aux câbles.
+  sectionneur avant de toucher aux câbles. **Ne jamais débrancher un connecteur MC4 pompe en marche** :
+  en courant continu, la coupure fait un arc ; ouvrir d'abord le sectionneur.
 - Batterie LiFePO4 : un court-circuit fait passer des centaines d'ampères (fils qui fondent, brûlures).
   **Fusible au plus près de la batterie**, outils isolés, bornes protégées.
 - LiFePO4 : ne pas la charger au-dessus de ≈ 45 °C (limite courante des fabricants, à vérifier sur la
@@ -523,14 +527,14 @@ charge lourde en hauteur et travail au soleil**. Règles à respecter :
 
 - Énergie de la pompe : **gratuite** (solaire), ≈ 0,3 à 0,4 kWh par jour de pompage.
 - Électronique : ≈ 17 Wh/jour, fournis par son propre petit panneau.
-- Pour comparer : la même eau pompée avec le réseau coûterait peu par mètre cube (≈ 55 Wh/m³ à 5 m, soit
-  ≈ 2,7 FDJ/m³ à 50 FDJ/kWh). **L'économie principale n'est pas là** : elle vient des pertes évitées.
+- Pour comparer : la même eau pompée avec le réseau et une pompe AC (rendement ≈ 40 %) coûterait peu par
+  mètre cube (≈ 34 Wh/m³ à 5 m, soit ≈ 1,7 FDJ/m³ à 50 FDJ/kWh ; voir `docs/calculs.md`, paragraphe 17). **L'économie principale n'est pas là** : elle vient des pertes évitées.
 
 ### Ce que le contrôle fait économiser (exemples, estimations)
 
 | Situation courante | Perte par an sans contrôle | Valeur |
 |---|---|---|
-| Pompe de 0,75 kW du réseau oubliée 1 h par jour (réservoir plein ou marche à vide) | ≈ 274 kWh | ≈ 13 600 FDJ/an, plus l'usure de la pompe |
+| Pompe de 0,75 kW du réseau oubliée 1 h par jour (réservoir plein ou marche à vide) | ≈ 274 kWh | ≈ 13 700 FDJ/an, plus l'usure de la pompe |
 | Débordement de 15 min par jour avec une pompe de 3 m³/h | ≈ 270 m³ d'eau | Prix de l'eau : **À compléter** |
 | Fuite de chasse d'eau de 5 L/h jamais détectée | ≈ 44 m³ d'eau | Prix de l'eau : **À compléter** |
 
@@ -544,8 +548,9 @@ pression reste faible (≈ 0,1 bar par mètre).
 
 ### À grande échelle à Djibouti
 
-Beaucoup de maisons et de bâtiments ont déjà une citerne sur le toit et une pompe. Ajouter ce contrôle
-(≈ 60 USD d'électronique) à une installation existante supprime la marche à vide et les débordements, et
+Pour une maison ou un bâtiment qui a déjà une citerne en hauteur et une pompe (fréquence à Djibouti :
+**À compléter**), ajouter ce contrôle
+(≈ 60 USD d'électronique) supprime la marche à vide et les débordements, et
 signale les fuites. Avec une pompe solaire, la citerne devient en plus la « batterie » de l'installation.
 Les chiffres d'impact réels (nombre de foyers équipés, prix de l'eau) sont **À compléter**.
 
@@ -567,7 +572,7 @@ Les chiffres d'impact réels (nombre de foyers équipés, prix de l'eau) sont **
 
 **À compléter** après les essais. À remplir :
 
-- Litres pompés par kWh mesurés (comparés à l'estimation de ≈ 18 000 L/kWh à 5 m).
+- Litres pompés par kWh mesurés (comparés à l'estimation de ≈ 18 300 L/kWh à 5 m).
 - Fuites détectées (taille, délai), fausses alertes.
 - Heures de marche à vide évitées (par rapport à une minuterie simple).
 - Ce qui marche, ce qui ne marche pas, écart entre estimations et mesures.
@@ -579,6 +584,7 @@ Les chiffres d'impact réels (nombre de foyers équipés, prix de l'eau) sont **
 | Date | Avancée |
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
+| 19 décembre 2026 | Relu et corrigé : (1) seuils de fuite : 5 L/h donnait exactement 5 L en 1 h et 1 L/h exactement 6 L en 6 h, soit le seuil lui-même (jamais détecté) → seuil unique de 4 L ; (2) pression au robinet : 3,5 m → 3 m (support de 3 m), soit 0,29 bar (0,38 bar plein) ; (3) dilatation de l'eau : 0,03 % → 0,3 % (0,6 L sur 200 L) ; (4) économie « minuterie » 13 600 → 13 700 FDJ/an ; (5) X4 : « < 10 s » incompatible avec une temporisation de 10 s → flotteur < 2 s, débit nul ≤ 12 s ; (6) X7 aligné sur 11 000 à 22 000 L/kWh, valeur centrale 18 300 partout ; coût réseau aligné sur calculs.md (34 Wh/m³, η 40 %) ; (7) ajouts : note sur le volume réel de la citerne « 200 L » (≈ 238 L), courant d'appel du relais, consigne « pas de débrancher un MC4 en charge » ; (8) critères d'essais README et `docs/essais.md` alignés, statut « à faire » sur chaque fiche ; (9) dépôt d'origine du code précisé. Formules et ordres de grandeur refaits avec Python : le reste est juste. Aucun code, donc aucun test lancé. |
 | À compléter | Avis des encadrants sur le dossier et sur l'emplacement du réservoir |
 | À compléter | Commande du matériel |
 
@@ -606,5 +612,6 @@ Fiches techniques : ESP32 (Espressif), INA226 (Texas Instruments), DS3231 et DS1
 Maxim), JSN-SR04T, YF-S201, SSD1306, diode TVS 5KP24A, batterie LiFePO4 et régulateur retenus.
 
 Code : le futur programme reprendra la méthode de sécurité de `commun/securite.h` du dépôt
-`engineering-project` du coordinateur (même auteur, à recopier et vérifier au moment de l'écriture).
+`hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie` (dépôt du coordinateur ; fichier
+**non vérifié ici**, à recopier et tester au moment de l'écriture).
 Licences des bibliothèques Arduino (rubrique 10) : à noter au moment de leur installation.

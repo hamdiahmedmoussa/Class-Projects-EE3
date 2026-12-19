@@ -1,11 +1,12 @@
 # Fiches d'essais du projet U-02
 
 Remplir une fiche par essai : date, montage, mesures, ce qui a marché, ce qui n'a pas marché.
-Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible. **Aucun essai n'est encore fait.**
+Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible. **Aucun essai n'est encore fait** (aucun programme n'existe non plus : pas de test de code lancé).
 Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place de la mesure.
 
 ## E0 : simulation Wokwi
 
+- **Statut : à faire**
 - **But :** vérifier la logique avant d'avoir le matériel.
 - **Montage :** HC-SR04 (niveau), boutons (impulsions de débit), interrupteurs (flotteurs), potentiomètre
   (puissance du panneau), DS1307, module relais.
@@ -18,6 +19,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E1 : capteur de niveau
 
+- **Statut : à faire**
 - **But :** précision du JSN-SR04T avec la correction de température.
 - **Montage :** sonde dans sa bride au-dessus d'un seau ou du bidon haut ; règle graduée ; DS18B20 à côté.
 - **Méthode :** 10 hauteurs d'eau différentes, 20 lectures chacune ; une série le matin (≈ 25 °C), une à
@@ -33,6 +35,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E2 : étalonnage des débitmètres
 
+- **Statut : à faire**
 - **But :** trouver le facteur K (impulsions par litre) de chaque débitmètre.
 - **Méthode :** faire passer 10 L mesurés au seau gradué (ou pesés : 1 kg ≈ 1 L), à 3 débits (≈ 3, 8 et
   15 L/min) ; noter les impulsions ; 3 répétitions.
@@ -48,6 +51,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E3 : mesure électrique
 
+- **Statut : à faire**
 - **But :** vérifier l'INA226 et la tension à vide du panneau.
 - **Méthode :** comparer tension, courant et puissance de l'INA226 à un multimètre (courant en série sur
   le +), à 3 niveaux de soleil. Mesurer Voc le matin tôt et à midi.
@@ -62,6 +66,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E4 : pompe sur panneau en couplage direct
 
+- **Statut : à faire**
 - **But :** courbe de fonctionnement réelle de la pompe et **litres pompés par kWh**.
 - **Montage :** banc (HMT ≈ 2 m) puis démonstrateur (HMT ≈ 5 m). Mesurer la hauteur réelle au mètre.
 - **Méthode :** une journée complète, mesures toutes les minutes (P, V, I, débit) ; noter l'heure de
@@ -76,22 +81,23 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 | Puissance maximale (W) | | | ≈ 50 |
 | Litres pompés dans la journée | | | — |
 | kWh consommés par la pompe | | | 0,3-0,4 |
-| **Litres par kWh** | | | ≈ 18 000 (à 5 m) |
+| **Litres par kWh** | | | ≈ 18 300 (à 5 m) |
 | Rendement fil-à-eau η | | | 15-30 % |
 
-- **Critère de réussite :** journée complète enregistrée sans trou ; litres/kWh calculés et comparés à
-  l'estimation (expliquer l'écart).
+- **Critère de réussite :** journée complète enregistrée sans trou ; courbe débit-puissance tracée ; litres/kWh
+  calculés et comparés à l'estimation (expliquer l'écart).
 - **Conclusion :**
 
 ## E5 : sécurités (débordement et marche à vide)
 
+- **Statut : à faire**
 - **But :** prouver que la pompe s'arrête toujours à temps.
 - **Méthode :**
   1. Remplissage normal : arrêt logiciel à 90 % ?
   2. Seuil logiciel réglé volontairement trop haut (ou ESP32 **débranché** et relais forcé) : le flotteur
      haut coupe-t-il seul ?
   3. Flotteur bas soulevé puis abaissé à la main (pompe en marche) : arrêt ?
-  4. Vanne de refoulement fermée (débit nul, pompe en marche) : arrêt logiciel en < 10 s ? (essai **court**)
+  4. Vanne de refoulement fermée (débit nul, pompe en marche) : arrêt logiciel ≤ 12 s ? (essai **court**)
   5. 10 démarrages/arrêts : l'anti-cycle de 10 min est-il respecté ?
 
 | Test | Temps d'arrêt mesuré (s) | Débordement ? | Résultat |
@@ -102,13 +108,14 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 | 4 | | | |
 | 5 | | | |
 
-- **Critère de réussite :** arrêt en < 10 s dans tous les cas ; **zéro débordement** ; jamais de marche à
-  sec de plus de 10 s.
+- **Critère de réussite :** tests 2 et 3 (flotteurs) : arrêt en < 2 s ; test 4 (débit nul) : arrêt après 10 s
+  de débit nul, soit ≤ 12 s au total ; **zéro débordement** ; jamais de marche à sec de plus de 12 s.
 - **Conclusion :**
 
 ## E6 : détection de fuite
 
-- **But :** vérifier les seuils de `calculs.md` (paragraphe 10).
+- **Statut : à faire**
+- **But :** vérifier les seuils de `calculs.md` (paragraphe 10 : alerte si plus de 4 L perdus).
 - **Méthode :** créer des fuites **étalonnées** (petit robinet ou goutteur réglable sur le réservoir,
   débit vérifié à l'éprouvette et au chronomètre) de 1, 2 et 5 L/h, pompe arrêtée ; puis 72 h **sans**
   fuite pour compter les fausses alertes ; puis une fuite après le compteur ≥ 1 L/min la nuit.
@@ -127,6 +134,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E7 : page téléphone
 
+- **Statut : à faire**
 - **Méthode :** se connecter au Wi-Fi de l'ESP32 avec 2 téléphones ; vérifier l'affichage (niveau, litres,
   puissance, état, alarmes) ; mesurer le délai de mise à jour ; essayer une commande sans mot de passe et
   sans l'en-tête de la page.
@@ -137,6 +145,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E8 : endurance
 
+- **Statut : à faire**
 - **Méthode :** 7 jours de fonctionnement automatique (puis 30 si possible), boucle fermée avec un débit de
   distribution réglé ; lire les bilans quotidiens.
 
@@ -144,12 +153,13 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 |---|---|---|---|---|---|---|---|
 | 1 | | | | | | | |
 
-- **Critère de réussite :** aucune panne ni redémarrage inexpliqué ; bilans complets ; batterie jamais
-  sous la coupure basse tension.
+- **Critère de réussite :** aucune panne ni redémarrage inexpliqué ; bilans quotidiens complets ; batterie
+  jamais sous la coupure basse tension (autonomie de nuit suffisante).
 - **Conclusion :**
 
 ## E9 : chaleur et surtensions
 
+- **Statut : à faire**
 - **Méthode :** température dans le boîtier (DS18B20 supplémentaire ou thermomètre) toutes les heures un
   jour chaud ; température de la batterie ; Voc au lever du soleil et à midi ; aspect de la TVS et des
   connecteurs après E8.
@@ -159,6 +169,7 @@ Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place
 
 ## E10 : étalonnage du volume du réservoir
 
+- **Statut : à faire**
 - **Méthode :** réservoir vide, verser des seaux de 10 L mesurés ; après chaque seau, noter la hauteur
   donnée par le capteur (moyenne de 20 lectures).
 

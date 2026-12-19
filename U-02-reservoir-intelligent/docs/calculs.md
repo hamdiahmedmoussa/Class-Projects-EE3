@@ -141,8 +141,8 @@ citerne de 1 m³ (prix : **À compléter**), qui dure plus de 10 ans à l'abri d
 p = ρ · g · h        1 m d'eau ≈ 0,098 bar
 ```
 
-Robinet 3,5 m sous le fond du réservoir : p ≈ 1000 × 9,81 × 3,5 ≈ 34 300 Pa ≈ **0,34 bar** (réservoir
-presque vide) ; ≈ 0,43 bar réservoir plein (+ 0,9 m). Suffisant pour un robinet ; une machine à laver ou
+Robinet au sol, 3 m sous le fond du réservoir : p ≈ 1000 × 9,81 × 3 ≈ 29 400 Pa ≈ **0,29 bar** (réservoir
+presque vide) ; ≈ 0,38 bar réservoir plein (3,9 m). Suffisant pour un robinet ; une machine à laver ou
 un chauffe-eau demande souvent ≥ 1 bar (10 m).
 
 ## 8. Mesure du niveau par ultrasons
@@ -156,7 +156,9 @@ hauteur d'eau h = H_capteur − d
   l'erreur est de ≈ **3,5 cm** (≈ 9 L). La sonde DS18B20 placée près du capteur sert à cette correction.
   (L'air au-dessus de l'eau n'a pas partout la même température : l'erreur restante est à mesurer, E1.)
 - JSN-SR04T : zone morte ≈ 20-25 cm. Le capteur est placé **≥ 25 cm au-dessus du niveau maximal**.
-- Section du réservoir : A = π × 0,29² ≈ 0,264 m² → **1 cm ≈ 2,64 L**.
+- Section du réservoir : A = π × 0,29² ≈ 0,264 m² → **1 cm ≈ 2,64 L**. (Ø 0,58 m × 0,9 m donne un volume total
+  de ≈ 238 L : la citerne « 200 L » du commerce a un volume utile nominal plus petit que son volume total ;
+  les 200 L et la hauteur d'eau réels viennent de la table d'étalonnage E10.)
 - Précision visée après médiane de 7 mesures : ± 0,5 cm (≈ ± 1,3 L). **À vérifier (E1).**
 - Les réservoirs du commerce ne sont pas parfaitement cylindriques (nervures, fond bombé) : on remplace le
   calcul par une **table d'étalonnage** hauteur → litres, faite en versant des seaux de 10 L (E10).
@@ -179,19 +181,22 @@ Fuite (L) = V_pompé − V_distribué − ΔV_réservoir        sur une fenêtre
 ```
 
 L'incertitude vient surtout du niveau : ± 1,3 L par lecture, donc ≈ ± 2,6 L sur une différence de deux
-lectures, plus ± 5 % des volumes comptés. Seuils retenus (estimations, à régler en E6) :
+lectures, plus ± 5 % des volumes comptés. Le seuil doit être **inférieur** au volume perdu par la fuite visée
+(sinon elle n'est jamais détectée : 5 L/h donne exactement 5 L en 1 h) et **supérieur** au bruit. Seuils
+retenus (estimations, à régler en E6) :
 
 | Fenêtre | Seuil d'alerte | Fuite détectable |
 |---|---|---|
-| 1 h, pompe arrêtée | ΔV inexpliqué > 5 L | ≈ 5 L/h |
-| Nuit (1 h - 7 h), pompe arrêtée, aucun débit distribué | Baisse > 6 L (≈ 2,3 cm) | ≈ 1 L/h |
+| Fenêtre glissante de 1 h, pompe arrêtée | ΔV inexpliqué > 4 L (≈ 1,5 cm) | 5 L/h : seuil atteint après ≈ 48 min (≈ 1 L/h : jamais sur 1 h) |
+| Nuit (1 h - 7 h = 6 h), pompe arrêtée, aucun débit distribué | Baisse > 4 L (≈ 1,5 cm) | ≈ 1 L/h : 6 L perdus, seuil atteint après ≈ 4 h |
 | 5 min | Baisse > 20 L inexpliquée | Rupture de tuyau : alarme immédiate |
 
 Pendant le pompage, l'incertitude du débitmètre n°1 (± 5 % de 15 L/min = ± 0,75 L/min) masque les petites
 fuites : le bilan fin ne se fait que pompe arrêtée.
 
-L'évaporation est négligeable dans un réservoir **fermé** ; la dilatation de l'eau aussi (≈ 0,03 % pour
-+ 10 °C, soit 0,06 L sur 200 L).
+L'évaporation est négligeable dans un réservoir **fermé**. La dilatation de l'eau est faible mais pas nulle :
+≈ 0,3 % pour + 10 °C (masse volumique 997,05 → 994,03 kg/m³ entre 25 et 35 °C), soit ≈ 0,6 L sur 200 L.
+C'est bien inférieur aux seuils d'alerte ci-dessous (4 L), mais à garder en tête dans la table E6.
 
 ### Méthode 2 : débit permanent (fuite après le compteur : robinet, chasse d'eau)
 
@@ -209,7 +214,7 @@ Temps évité = temps, dans la plage 8 h - 16 h, où la pompe est arrêtée par 
 ```
 
 Énergie évitée (pour une pompe du réseau de puissance P) = P × temps évité. Exemple : pompe de 0,75 kW,
-1 h évitée par jour → 0,75 × 365 ≈ 274 kWh/an ≈ 274 × 50 ≈ **13 600 FDJ/an**.
+1 h évitée par jour → 0,75 × 365 ≈ 274 kWh/an ≈ 274 × 50 ≈ **13 700 FDJ/an**.
 
 ## 12. Électronique : consommation et batterie
 
@@ -253,7 +258,9 @@ Panneau à 10 m du boîtier (20 m aller-retour), I = 5 A :
 
 - Pompe ≈ 3 à 6 A sous 12-22 V DC. Les relais coupent moins bien le continu que l'alternatif (arc) : on
   prend un relais de **30 A** pour une bonne marge, et on évite les marches/arrêts fréquents (anti-cycle de
-  10 min).
+  10 min). Le contrôleur d'une pompe sans balais a des condensateurs : au démarrage, l'appel de courant est
+  bref mais plus fort que le courant normal (valeur à mesurer en E3/E4, estimation : quelques fois In). Si le
+  contact colle ou noircit, passer au démarrage progressif par MOSFET (amélioration prévue).
 - Bobine 5 V d'un relais 30 A : ≈ 70 à 90 mA. Les flotteurs (contact sec, ≈ 0,5 A max, à vérifier sur la
   fiche) supportent ce courant.
 
@@ -282,7 +289,7 @@ Panneau à 10 m du boîtier (20 m aller-retour), I = 5 A :
 | Débit à HMT, plein soleil | ≈ 15 L/min | À compléter | E4 |
 | Puissance électrique de la pompe | ≈ 50 W | À compléter | E3, E4 |
 | Rendement fil-à-eau | 15-30 % | À compléter | E4 |
-| Litres par kWh | ≈ 18 000 | À compléter | E4, E8 |
+| Litres par kWh | ≈ 18 300 | À compléter | E4, E8 |
 | Énergie pompe par jour | 0,3-0,4 kWh | À compléter | E8 |
 | Voc maximale | 22-23 V | À compléter | E3, E9 |
 | Précision du niveau | ± 0,5 à 1 cm | À compléter | E1 |

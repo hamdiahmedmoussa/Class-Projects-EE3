@@ -88,7 +88,7 @@ outillage). Chaque article prêté est retiré du budget. **À compléter.**
 | 42 | Extincteur **CO₂ 2 kg** | 1 | Adapté aux feux d'origine électrique | Sécurité incendie (peut-être déjà disponible : à vérifier) | ≈ 40 USD | À commander | à compléter |
 | 43 | Couverture anti-feu | 1 | | Étouffer un début de feu, protéger une personne | ≈ 10 USD | À commander | à compléter |
 | 44 | Thermomètre infrarouge | 1 | Plage jusqu'à ≥ 550 °C, émissivité réglable | Température de la paroi extérieure et des sorties | ≈ 20 USD | À commander | à compléter |
-| 45 | Peson électronique 40 kg | 1 | ± 10 g | Masse du sable et du réservoir | ≈ 8 USD | À commander | à compléter |
+| 45 | Peson électronique 40 kg | 1 | ± 10 g | Masse du sable (≈ 20 kg) et des pièces ; le réservoir rempli (≈ 45-50 kg) dépasse sa portée | ≈ 8 USD | À commander | à compléter |
 | 46 | Balance de cuisine 5 kg | 1 | ± 1 g | Masse volumique, humidité, capacité thermique du sable | ≈ 8 USD | À commander | à compléter |
 | 47 | Bouteille isotherme inox (thermos) 1 L | 1 | Large goulot | Calorimètre pour l'essai E2 | ≈ 8 USD | À commander | à compléter |
 | 48 | Ruban de balisage, panneaux « CHAUD - NE PAS TOUCHER » | 1 lot | | Interdire l'approche pendant et après les essais | ≈ 5 USD | À commander | à compléter |
@@ -99,7 +99,7 @@ outillage). Chaque article prêté est retiré du budget. **À compléter.**
 | N° | Pièce | Qté | Caractéristiques utiles | Rôle | Prix estimé | Statut | Prix payé |
 |---|---|---|---|---|---|---|---|
 | 49 | Alimentation de laboratoire 0-30 V / 0-10 A | 1 | Limitation de courant réglable, affichage U et I | Essais contrôlés E3 à E9 | ≈ 70 USD | À demander (prêt) ou à commander | à compléter |
-| 50 | Panneau solaire ≈ 330 Wc (60 cellules, U_mp ≈ 32 V, I_mp ≈ 10 A, U_co ≈ 38-40 V) + câbles MC4 | 1 | Relever l'étiquette du panneau reçu : la longueur du fil Kanthal en dépend (`calculs.md`, §4) | Charge solaire directe, essai E10 | ≈ 110 USD | À demander (prêt) ou à commander | à compléter |
+| 50 | Panneau solaire ≈ 330 Wc (60 cellules, U_mp ≈ 32 V, I_mp ≈ 10 A, U_co ≈ 38-40 V) + câbles MC4 | 1 | Relever l'étiquette du panneau reçu : la longueur du fil Kanthal en dépend (`calculs.md`, §3.4) | Charge solaire directe, essai E10 | ≈ 110 USD | À demander (prêt) ou à commander | à compléter |
 
 ## Budget récapitulatif (estimation)
 
@@ -154,7 +154,7 @@ existent déjà à l'université (à vérifier).
 | INA219 (26 V max) / INA226 (36 V max) sur le panneau | La tension à vide d'un panneau (≈ 38-45 V) les détruit |
 | Relais automobile, interrupteur pour courant alternatif | Ne coupent pas sûrement un courant continu de 10 A sous 30-40 V : l'arc ne s'éteint pas |
 | Fusibles de voiture (lame) | Limités à 32 V continu |
-| Régulateur de charge / batterie entre le panneau et le fil | Inutile : le fil est branché directement sur le panneau (`calculs.md`, §4) |
+| Régulateur de charge / batterie entre le panneau et le fil | Inutile : le fil est branché directement sur le panneau (`calculs.md`, §3.4) |
 | Ventilateur de PC | Ne fournit que quelques dizaines de pascals : aucun débit à travers 4 m de tube de 10 mm |
 | Eau ou huile comme fluide de restitution | L'eau se transforme en vapeur sous pression dans un tube à 300 °C ; l'huile chaude est inflammable |
 | **PLA** pour toute pièce imprimée | Ramollit vers 55-60 °C : il se déforme déjà au soleil de Djibouti. PETG au minimum, et jamais sur le réservoir |

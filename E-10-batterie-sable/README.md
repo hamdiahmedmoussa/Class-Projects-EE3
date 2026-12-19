@@ -9,7 +9,7 @@ Tous les chiffres de ce rapport sont des **estimations** tant qu'un essai ne les
 Les rubriques qui dépendent d'informations de l'équipe portent la mention **« À compléter »**.
 
 > **Important :** le cœur de la batterie monte à **300 °C, voire 400 °C**, et le fil chauffant à plus de
-> **600 °C**. Une fois chargée, elle reste brûlante **plus de 24 heures**, même quand on ne voit rien.
+> **600 °C** (estimation : ≈ 600-800 °C). Une fois chargée, elle reste brûlante **plus de 24 heures**, même quand on ne voit rien.
 > **Aucun essai au-dessus de 150 °C sans la présence d'un encadrant, jamais de chauffe sans surveillance,
 > jamais de récipient fermé hermétiquement, extincteur à portée de main** (rubrique 13).
 
@@ -47,7 +47,7 @@ Les rubriques qui dépendent d'informations de l'équipe portent la mention **«
 | Points de vigilance (dossier) | **Isolation thermique** ; **sécurité liée aux hautes températures** |
 | Date de début | À compléter |
 | Date visée de fin | À compléter (dates de présentation et de soutenance) |
-| Budget estimé | ≈ 540 USD ≈ 96 000 FDJ si l'alimentation de laboratoire et le panneau solaire sont prêtés par l'université ; ≈ 720 USD ≈ 128 000 FDJ si tout est acheté. Ajouter ≈ 15 % d'imprévus. Frais de port et de douane non compris (rubrique 7) |
+| Budget estimé | ≈ 687 USD ≈ 122 000 FDJ si l'alimentation de laboratoire et le panneau solaire sont prêtés par l'université ; ≈ 867 USD ≈ 154 000 FDJ si tout est acheté. Ajouter ≈ 15 % d'imprévus. Frais de port et de douane non compris (rubrique 7) |
 | Budget réel | À compléter (factures) |
 
 | Phase | Contenu | Statut |
@@ -117,20 +117,20 @@ de cuisson ou de procédé.
 | N° | Exigence | Valeur visée | Comment on la vérifie |
 |---|---|---|---|
 | X1 | Température atteinte au cœur du sable | **≥ 300 °C** (bonus : 400 °C) | Essais E6, E7 (E11 pour 400 °C) |
-| X2 | Durée de charge de 35 °C à 300 °C | ≤ 8 h avec un circuit de ≈ 300 W (≈ 6 h estimées) | Essai E7 |
+| X2 | Durée de charge de 35 °C à 300 °C | ≤ 8 h avec un circuit de ≈ 300 W (≈ 6,3 h estimées, ≈ 7 h avec les écarts de température dans le sable) | Essai E7 |
 | X3 | Pertes thermiques mesurées | Coefficient de pertes `UA` (W/K) et pertes par heure à 150, 250 et 300 °C, à ± 15 % près ; estimation ≈ 120 W à 300 °C | Essais E6, E7, E8 |
-| X4 | Durée de conservation | Après 12 h sans soutirage, cœur **≥ 120 °C** (estimation ≈ 125 °C) | Essai E8 |
+| X4 | Durée de conservation | Après 12 h sans soutirage, cœur **≥ 120 °C** (estimation ≈ 127 °C : marge faible) | Essai E8 |
 | X5 | Restitution à la demande | Air en sortie **≥ 150 °C pendant ≥ 1 h**, puissance restituée mesurée | Essai E9 |
 | X6 | Bilan énergétique | Énergie fournie = énergie stockée + pertes + énergie restituée, à ± 15 % près | Essais E7, E10 |
-| X7 | Charge solaire | Charge par un panneau solaire sans onduleur, sur une journée | Essai E10 |
+| X7 | Charge solaire | Charge par un panneau solaire sans onduleur, sur une journée ; la température atteinte et l'énergie stockée sont **mesurées** (estimation : ≈ 180-200 °C avec un panneau, rubrique 14) | Essai E10 |
 | X8 | Paroi extérieure | **≤ 60 °C** partout quand le cœur est à 300 °C (hors sorties de tube, protégées) | Essai E7 (thermomètre infrarouge) |
 | X9 | Sécurité | Coupure logicielle **et** coupure matérielle indépendante ; arrêt d'urgence manuel ; aucune pression possible | Essais E0, S0, E5 |
 | X10 | Mesures | Températures enregistrées toutes les 10 s pendant ≥ 36 h sans trou | Essai E8 (fichier CSV) |
 
 **Contraintes :**
 
-- **Budget** : ≈ 540 à 720 USD estimés (rubrique 7) ; budget disponible : à compléter.
-- **Taille et masse** : ≈ Ø 50 cm × 55 cm et ≈ 40 kg une fois rempli (estimation) : se déplace à deux,
+- **Budget** : ≈ 687 à 867 USD estimés (rubrique 7) ; budget disponible : à compléter.
+- **Taille et masse** : ≈ Ø 50 cm × 55 cm et ≈ 45-50 kg une fois rempli (estimation : sable 20 kg, marmite 3 kg, isolants ≈ 8 kg, enveloppe ≈ 10-15 kg, pieds) : se déplace à deux,
   **à froid uniquement**.
 - **Climat** : air ambiant de 25 à 45 °C ; poussière ; air salin (corrosion de l'enveloppe et des
   bornes) ; humidité de l'air la nuit en bord de mer (le sable froid reprend de l'humidité).
@@ -163,7 +163,7 @@ de cuisson ou de procédé.
 3. **Restitution.** Un ventilateur pousse de l'air ambiant dans un tube de cuivre enroulé en spirale dans
    le sable. L'air se réchauffe en traversant le tube et ressort chaud. En réglant la vitesse du
    ventilateur, on règle la puissance et la température de l'air.
-4. **Mesure.** Six thermocouples dans le sable, sur le fil chauffant et dans l'air de sortie, des sondes
+4. **Mesure.** Six thermocouples (T1 à T6) dans le sable, sur le fil chauffant et dans l'air de sortie, des sondes
    pour l'air ambiant et la paroi, et un wattmètre continu sont lus par un ESP32 qui enregistre tout
    toutes les 10 secondes.
 
@@ -209,7 +209,7 @@ de cuisson ou de procédé.
 | Température maximale | 150 °C ; 300 °C ; 400 °C ; 600 °C | Chaleur utile, tenue des matériaux, sécurité | **300 °C** comme objectif, **400 °C** au maximum en bonus. Au-delà : marmite, cuivre et bornes souffrent, et le risque augmente sans gain utile pour la démonstration |
 | Façon de chauffer | Résistance de four tubulaire au centre ; cartouches chauffantes ; air chaud soufflé ; **fil Kanthal dans des perles céramique réparti en couches** | Répartition de la chaleur, température du fil, simplicité | **Fil Kanthal en perles réparti en 4 couches.** Le sable conduit mal : une résistance unique au centre serait à plus de 1 000 °C pour 300 W (calcul dans `docs/calculs.md`). Le fil réparti chauffe peu par mètre (≈ 130 W/m) |
 | Source d'électricité | Réseau 230 V direct ; alimentation de laboratoire 30 V / 10 A ; panneau solaire direct | Sécurité, mesure, lien avec le solaire | **Très basse tension continue (< 60 V)** : alimentation de laboratoire pour les essais contrôlés, **panneau solaire en direct** (sans onduleur ni batterie) pour la démonstration. Pas de 230 V dans le sable |
-| Nombre de circuits | 1 circuit ; 2 circuits identiques | Puissance, souplesse | **2 circuits identiques A et B (≈ 2,95 Ω chacun)**. Un seul suffit (≈ 300 W) ; les deux ensemble, sur deux sources, donnent ≈ 600 W et divisent par plus de deux la durée de charge |
+| Nombre de circuits | 1 circuit ; 2 circuits identiques | Puissance, souplesse | **2 circuits identiques A et B (≈ 2,95 Ω chacun)**. Un seul suffit (≈ 300 W) ; les deux ensemble, sur deux sources, donnent ≈ 560 W (2 × 280 W) et divisent par plus de deux la durée de charge (≈ 2,7 h au lieu de ≈ 6,3 h pour 300 °C) |
 | Restitution | Air soufflé dans le sable en vrac ; **air dans un tube enterré** ; eau dans un serpentin | Propreté, sécurité, mesure | **Air dans un tube de cuivre en spirale.** Pas de poussière soufflée, pas de vapeur sous pression (l'eau dans un tube à 300 °C ferait exploser le tube) |
 | Ventilateur | Ventilateur axial de PC ; soufflante radiale 12 V ; soufflante brushless haute pression | Pression disponible face aux pertes de charge du tube (≈ 1 kPa) | **Soufflante brushless 12 V à haute pression (type WS7040, ≈ 4 kPa)**. Un ventilateur de PC ne donne que quelques dizaines de pascals |
 | Récipient intérieur | Seau galvanisé ; fût de récupération ; **marmite en inox ≈ 20 L** ; caisson soudé | Tenue à 400 °C, disponibilité, pas de fumées | **Marmite en inox** : facile à trouver, sans soudure, ne dégage rien. Le galvanisé est refusé (le zinc dégage des fumées toxiques et fond à 419 °C) |
@@ -241,11 +241,11 @@ Détail de chaque calcul, avec les hypothèses : [`docs/calculs.md`](docs/calcul
 |---|---|---|
 | Marmite inox | Ø intérieur ≈ 28 cm, hauteur ≈ 30 cm | ≈ 18 L |
 | Sable | ≈ 13 L, masse volumique apparente ≈ 1 550 kg/m³ | **≈ 20 kg** (hauteur ≈ 21 cm) ; à peser |
-| Capacité thermique | Sable 20 × 800 + marmite 3 × 500 + tube et perles ≈ 850 J/K | **C ≈ 18 kJ/K** |
-| Chaleur stockée de 35 à 150 °C | `C · ΔT` = 18 000 × 115 | ≈ 2,1 MJ ≈ **0,58 kWh** |
-| de 35 à 250 °C | 18 000 × 215 | ≈ 3,9 MJ ≈ **1,08 kWh** |
-| de 35 à 300 °C | 18 000 × 265 | ≈ 4,8 MJ ≈ **1,33 kWh** |
-| de 35 à 400 °C | 18 000 × 365 | ≈ 6,6 MJ ≈ **1,83 kWh** |
+| Capacité thermique | Sable 20 × 800 + marmite 3 × 500 + tube ≈ 500 + perles, fil, cage ≈ 350 J/K | **C ≈ 18,35 kJ/K** |
+| Chaleur stockée de 35 à 150 °C | `C · ΔT` = 18 350 × 115 | ≈ 2,1 MJ ≈ **0,59 kWh** |
+| de 35 à 250 °C | 18 350 × 215 | ≈ 3,9 MJ ≈ **1,10 kWh** |
+| de 35 à 300 °C | 18 350 × 265 | ≈ 4,9 MJ ≈ **1,35 kWh** |
+| de 35 à 400 °C | 18 350 × 365 | ≈ 6,7 MJ ≈ **1,86 kWh** |
 
 ### Isolation et pertes
 
@@ -256,8 +256,8 @@ Détail de chaque calcul, avec les hypothèses : [`docs/calculs.md`](docs/calcul
 | Ponts thermiques (sorties de fil, de tube, de sondes) | + 30 % | — |
 | **Coefficient de pertes** | `UA ≈ (1/4,5 + 1/8,1) × 1,3` | **UA ≈ 0,45 W/K** (fourchette 0,3 à 0,7) |
 | Pertes par heure à 150 / 250 / 300 / 400 °C | `UA · (T − 35)` | ≈ 52 / 97 / **120** / 164 Wh par heure |
-| Constante de temps | `τ = C / UA` | **τ ≈ 11 h** (le réservoir perd ≈ 9 % par heure de la chaleur au-dessus de l'ambiante) |
-| Après 12 h depuis 300 °C | `35 + 265 · e^(−12/11)` | **≈ 125 °C** au cœur |
+| Constante de temps | `τ = C / UA` = 18 350 / 0,45 | **τ ≈ 11,3 h** (le réservoir perd ≈ 9 % par heure de la chaleur au-dessus de l'ambiante) |
+| Après 12 h depuis 300 °C | `35 + 265 · e^(−12/11,3)` | **≈ 127 °C** au cœur (modèle à une seule température) |
 | Paroi extérieure à 300 °C | 120 W sur ≈ 1,25 m², `h ≈ 10 W/(m²·K)` | ≈ 10 K au-dessus de l'air (≈ 45 °C), à l'ombre |
 
 ### Chauffage
@@ -266,11 +266,11 @@ Détail de chaque calcul, avec les hypothèses : [`docs/calculs.md`](docs/calcul
 |---|---|---|
 | Résistance d'un circuit | Kanthal A1 Ø 1,2 mm (1,28 Ω/m), 2,3 m | **≈ 2,95 Ω** |
 | Alimentation de laboratoire 30 V / 10 A | `P = U²/R` limitée à 10 A | ≈ **295 W** (10 A) |
-| Panneau ≈ 330 Wc (U_mp ≈ 32 V, I_mp ≈ 10 A, à vérifier) | point de fonctionnement sur la résistance | ≈ 300 W en plein soleil (≈ 90-95 % de la puissance maximale) |
+| Panneau ≈ 330 Wc (U_mp ≈ 32 V, I_mp ≈ 10 A, à vérifier) | point de fonctionnement sur la résistance | ≈ 300 W en plein soleil (≈ 90-95 % de la puissance maximale) ; **beaucoup moins quand le soleil baisse** (≈ 130 W à 60 % de soleil, ≈ 14 W à 20 %, simulation) |
 | Charge linéique et surfacique du fil | 300 W / 2,3 m ; 300 W / (π · d · L) | ≈ 130 W/m ; ≈ 3,5 W/cm² (fil à ≈ 600-800 °C, admissible pour le Kanthal A1 jusqu'à 1 400 °C) |
-| Durée de charge 35 → 300 °C, 1 circuit (≈ 280 W) | `t = τ · ln[(P/UA)/(P/UA − ΔT)]` | **≈ 6,2 h** (150 °C : 2,3 h ; 250 °C : 4,7 h ; 400 °C : 9,8 h) |
-| Même chose, 2 circuits (≈ 600 W) | idem | ≈ 2,5 h (400 °C : ≈ 3,6 h) |
-| Énergie électrique pour une charge à 300 °C (1 circuit) | 280 W × 6,2 h | ≈ 1,7 kWh |
+| Durée de charge 35 → 300 °C, 1 circuit (≈ 280 W utiles) | `t = τ · ln[(P/UA)/(P/UA − ΔT)]` | **≈ 6,3 h** (150 °C : 2,3 h ; 250 °C : 4,8 h ; 400 °C : 10,0 h) ; ≈ 10-20 % de plus en réalité |
+| Même chose, 2 circuits (≈ 560 W) | idem | ≈ 2,7 h (400 °C : ≈ 3,9 h) |
+| Énergie électrique pour une charge à 300 °C (1 circuit) | 280 W × 6,3 h | ≈ 1,75 kWh (dont ≈ 1,35 stocké, ≈ 0,4 perdu) |
 
 ### Restitution par l'air
 
@@ -279,9 +279,9 @@ Détail de chaque calcul, avec les hypothèses : [`docs/calculs.md`](docs/calcul
 | Tube | Cuivre recuit Ø 12 mm (intérieur ≈ 10,4 mm), ≈ 4,2 m dont ≈ 3,6 m dans le sable | Surface d'échange ≈ 0,14 m² |
 | Débit d'air nominal | ≈ 0,75 L/s ≈ 2,7 m³/h (≈ 0,9 g/s) | Vitesse ≈ 9 m/s à froid |
 | Pertes de charge | `ΔP = f · (L/D) · ρv²/2`, `f ≈ 0,036` | ≈ 0,7 à 0,9 kPa : soufflante haute pression nécessaire |
-| Efficacité de l'échangeur au départ | `NTU ≈ 2,8` → `ε = 1 − e^(−NTU)` | ≈ 0,94 : l'air sort presque à la température du sable qui touche le tube |
-| Puissance au départ (sable à 300 °C) | `ṁ · c_p · ε · (300 − 35)` | ≈ 200-230 W, puis décroissante (le sable près du tube s'appauvrit ; la chaleur du centre arrive lentement) |
-| Chaleur récupérable de 300 à 100 °C | `C · 200 K` | ≈ 1,0 kWh au plus ; la part réellement récupérée sera **mesurée** (essai E9) |
+| Efficacité de l'échangeur au départ | `NTU ≈ 3` → `ε = 1 − e^(−NTU)` | ≈ 0,95 : l'air sort presque à la température du sable qui touche le tube |
+| Puissance au départ (sable à 300 °C) | `ṁ · c_p · ε · (300 − 35)` = 0,87 × 0,95 × 265 | ≈ 220 W (air de sortie ≈ 285 °C), puis décroissante (le sable près du tube s'appauvrit ; la chaleur du centre arrive lentement) |
+| Chaleur récupérable de 300 à 100 °C | `C · 200 K` = 18 350 × 200 | ≈ 1,0 kWh au plus ; la part réellement récupérée sera **mesurée** (essai E9) |
 
 ### Bilan d'énergie de l'électronique
 
@@ -297,16 +297,16 @@ et douane. **Rien n'est commandé.** Les fournisseurs à Djibouti sont à compl�
 
 | Poste | Contenu principal | Prix estimé |
 |---|---|---|
-| Électronique et mesure | ESP32, 6 MAX31855 + 6 thermocouples K gainés inox, 3 DS18B20, PZEM-017 + shunt 50 A + MAX485, lecteur microSD | ≈ 125 USD |
-| Puissance et sécurité électrique | 2 relais statiques DC-DC + dissipateurs, contacteur continu, thermostat REX-C100 + thermocouple, interrupteur-sectionneur continu, fusibles gPV 15 A, câbles | ≈ 95 USD |
-| Chauffage | Fil Kanthal A1 Ø 1,2 mm (10 m), ≈ 400 perles céramique, 2 borniers céramique, fil haute température | ≈ 45 USD |
-| Restitution | Tube cuivre recuit Ø 12 mm (5 m), soufflante brushless 12 V type WS7040, alimentation 12 V, module MOSFET, anémomètre à hélice | ≈ 60 USD |
-| Réservoir et isolation | Marmite inox ≈ 20 L, enveloppe métallique ≈ Ø 50 cm, couverture AES, laine de roche, tiges filetées inox, peinture haute température, sable | ≈ 140 USD |
-| Sécurité et outils de mesure | Gants EN 407, lunettes, masques FFP2, extincteur CO₂ 2 kg, thermomètre infrarouge (≥ 550 °C), peson 40 kg | ≈ 95 USD |
-| **Total (alimentation et panneau prêtés)** | | **≈ 540 USD ≈ 96 000 FDJ** |
-| Alimentation de laboratoire 30 V / 10 A (si à acheter) | | ≈ 70 USD |
-| Panneau solaire ≈ 330 Wc + câbles MC4 (si à acheter) | | ≈ 110 USD |
-| **Total (tout acheté)** | | **≈ 720 USD ≈ 128 000 FDJ** |
+| Électronique et mesure | ESP32, 7 MAX31855 (6 + 1 de rechange) + 7 thermocouples K gainés inox, 4 DS18B20, PZEM-017 + shunt 50 A, 2 MAX485, lecteur microSD, boîtier IP54 | ≈ 142 USD |
+| Puissance et sécurité électrique | 2 relais statiques DC-DC + dissipateurs, contacteur continu, thermostat REX-C100 + thermocouple, interrupteur-sectionneur continu, fusibles gPV 15 A, câbles, boutons marche / arrêt | ≈ 129 USD |
+| Chauffage | Fil Kanthal A1 Ø 1,2 mm (10 m), ≈ 500 perles céramique, borniers céramique | ≈ 41 USD |
+| Restitution | Tube cuivre recuit Ø 12 mm (5 m), soufflante brushless 12 V type WS7040, alimentation 12 V / 3 A, module MOSFET, raccords, filtre (anémomètre optionnel : + 20 USD) | ≈ 78 USD |
+| Réservoir et isolation | Marmite inox ≈ 20 L, enveloppe métallique ≈ Ø 50 cm, couverture AES, laine de roche, tiges filetées inox, peinture haute température, sable | ≈ 162 USD |
+| Sécurité et outils de mesure | Gants EN 407, lunettes, masques FFP2, extincteur CO₂ 2 kg, couverture anti-feu, thermomètre infrarouge (≥ 550 °C), peson 40 kg, balance, thermos | ≈ 135 USD |
+| **Total (alimentation et panneau prêtés)** | | **≈ 687 USD ≈ 122 000 FDJ** |
+| Alimentation de laboratoire 30 V / 10 A (≈ 70 USD) et panneau solaire ≈ 330 Wc + câbles MC4 (≈ 110 USD), si à acheter | | ≈ 180 USD |
+| **Total (tout acheté)** | | **≈ 867 USD ≈ 154 000 FDJ** |
+| Imprévus conseillés (+ 15 %) | | ≈ 100 à 130 USD |
 | Budget réel | Factures | À compléter |
 
 **Outillage nécessaire** : fer à souder, multimètre (avec mesure de faible résistance), pince à sertir,
@@ -328,7 +328,7 @@ chaudes, sable de plage non lavé.
 |---|---|---|---|
 | Alimentation de laboratoire 30 V / 10 A (branchée sur 230 V) | 0-30 V continu | ≤ 10 A | Essais contrôlés (E3 à E9) sur le circuit A |
 | Panneau solaire ≈ 330 Wc (caractéristiques à relever sur l'étiquette) | U_mp ≈ 32 V, U_co ≈ 38-40 V (à vérifier) | I_mp ≈ 10 A | Démonstration solaire (E10) ; un second panneau pour le circuit B (bonus) |
-| Alimentation 12 V / 2 A | 12 V | ≤ 1,5 A | Soufflante, bobine du contacteur ; régulateur 5 V (ou USB) pour l'ESP32 |
+| Alimentation 12 V / 3 A | 12 V | ≤ 1,5 A | Soufflante, bobine du contacteur ; régulateur 5 V (ou USB) pour l'ESP32 |
 | Secteur 230 V | 230 V | — | Alimentation de laboratoire et thermostat REX-C100 **uniquement**, hors du réservoir |
 
 **Panneau à 72 cellules** (U_mp ≈ 37-40 V) : la résistance de 2,95 Ω le ferait travailler loin de son
@@ -378,7 +378,7 @@ et le même arrêt d'urgence s'il est utilisé.
 | GPIO 13 | CS de T2 : mi-rayon (r ≈ 7 cm), mi-hauteur | |
 | GPIO 14 | CS de T3 : près de la paroi (r ≈ 12,5 cm), mi-hauteur | |
 | GPIO 25 | CS de T4 : haut du sable, centre (h ≈ 19 cm) | |
-| GPIO 26 | CS de T5 : sur une perle du fil chauffant (couche 2) | Sécurité du fil |
+| GPIO 26 | CS de T5 : sur une perle du fil chauffant (couche 2 pour le circuit B ; **couche 1 si seul le circuit A est utilisé**, pour qu'elle touche un fil sous tension : `docs/fabrication.md`, étape 5) | Sécurité du fil |
 | GPIO 27 | CS de T6 : air en sortie du tube | |
 | GPIO 5 | CS de la carte microSD | Broche de démarrage, tirée au niveau haut : correcte pour un CS |
 | GPIO 32 | Bus 1-Wire : 3 × DS18B20 (air ambiant, air d'entrée, paroi extérieure) | Résistance de tirage 4,7 kΩ vers 3,3 V |
@@ -386,14 +386,14 @@ et le même arrêt d'urgence s'il est utilisé.
 | GPIO 33 | DE + RE du MAX485 | Sens de la liaison |
 | GPIO 22 | Commande du relais statique, circuit A | Via le module ou directement si le relais accepte 3 V |
 | GPIO 21 | Commande du relais statique, circuit B | |
-| GPIO 15 | PWM de la soufflante | Broche de démarrage : vérifier que la soufflante ne démarre pas au boot ; sinon prendre GPIO 2 |
+| GPIO 15 | PWM de la soufflante | Broche de démarrage : vérifier que la soufflante ne démarre pas au boot ; sinon ajouter un tirage vers le bas (10 kΩ) sur l'entrée du module MOSFET (GPIO 2 est pris par la LED) |
 | GPIO 34 | Tachymètre de la soufflante (entrée seule) | Tirage externe 10 kΩ vers 3,3 V |
 | GPIO 35 | Bouton « arrêt logiciel » (entrée seule) | Tirage externe 10 kΩ, appui = 0 |
 | GPIO 2 | LED d'alarme (LED de la carte) | |
 | GPIO 36 (VP) | Contact auxiliaire du contacteur (lecture : contacteur fermé ou non) | Via un pont diviseur 12 V → 3,3 V |
 
-Le thermostat REX-C100 et son thermocouple (T7, sur une perle de la couche 3) **ne passent pas par
-l'ESP32** : c'est voulu.
+Le thermostat REX-C100 et son thermocouple (T7, sur une perle de la couche 3, circuit A) **ne passent pas
+par l'ESP32** : c'est voulu (6 MAX31855 pour T1 à T6 ; T7 se lit sur l'afficheur du REX-C100).
 
 ## 9. Fabrication et mécanique
 
@@ -429,7 +429,7 @@ l'ESP32** : c'est voulu.
    ressort ; les deux extrémités sortent par le couvercle.
 5. **Placer les thermocouples** aux positions T1 à T7 (tenus par du fil inox sur la cage).
 6. **Remplir le sable** couche par couche en vérifiant à chaque couche : fil et tube écartés d'au moins
-   2 cm, résistance de chaque circuit (≈ 2,95 Ω), isolement fil / marmite (> 1 MΩ).
+   2 cm, résistance de chaque circuit (≈ 2,95 Ω le fil, ≈ 3,1 Ω avec les queues froides), isolement fil / marmite (> 1 MΩ).
 7. **Isoler** : fond (AES + laine de roche), tour (2 couches d'AES 25 mm + laine de roche), couvercle.
    Masque FFP2, gants, manches longues pendant la pose.
 8. **Enveloppe** : tôle d'acier ou fût de récupération non galvanisé, peinte (blanc ou aluminium) contre
@@ -547,8 +547,8 @@ pour une équipe disponible quelques heures par semaine ; dates réelles à comp
 | 10 | **Cycle solaire complet** : charge par panneau le jour, restitution le soir, bilan énergétique ; démonstration | **E10** | 2 semaines | E9, panneau solaire |
 | 11 | Bonus : 400 °C avec 2 circuits ; comparaison sable de plage lavé / sable d'oued / basalte concassé ; isolation portée à 15 cm | **E11**, **E12** | 3 semaines | E10 |
 
-Total estimé ≈ 18 à 22 semaines hors bonus. Les étapes 0 et 2 peuvent avancer **en parallèle** avec
-l'attente du matériel.
+Total estimé ≈ 17 à 19 semaines hors bonus (somme des durées ci-dessus), hors délai de livraison ; moins si
+les étapes 0 et 2 avancent **en parallèle** avec l'attente du matériel.
 
 Jalons proposés : fin de l'étape 4 = **premier sable chaud mesuré** ; fin de l'étape 8 = **réponse à la
 question du dossier** (durée de conservation, pertes par heure) ; fin de l'étape 10 = **démonstration
@@ -562,14 +562,14 @@ solaire jour / nuit**. Dates : à compléter.
 | E0 | Étalonnage et coupures | Thermocouples dans la glace fondante (0 °C) et l'eau bouillante (≈ 100 °C) ; PZEM contre multimètre ; REX-C100 et arrêt d'urgence testés sur une charge factice | Écarts ≤ 2 °C après correction ; puissance ± 3 % ; les deux coupures ouvrent le circuit | À faire |
 | E1 | Préparation et caractérisation du sable | Tamisage, lavage, séchage ; pesée avant / après séchage ; masse d'un litre | Humidité ≤ 0,5 % après séchage ; masse volumique ≈ 1 450-1 650 kg/m³ | À faire |
 | E2 | Capacité thermique du sable | Méthode des mélanges : sable chaud versé dans de l'eau d'un thermos | `c` mesuré (≈ 750-850 J/(kg·K) attendu), 3 mesures concordantes à ± 10 % | À faire |
-| E3 | Fil chauffant à l'air libre | Résistance à froid ; 5 min à 10 V puis 20 V sur support céramique ; couleur du fil | R ≈ 2,95 Ω ± 5 % ; perles intactes ; aucun échauffement des bornes | À faire |
+| E3 | Fil chauffant à l'air libre | Résistance à froid ; 5 min à 10 V puis 20 V sur support céramique ; couleur du fil | R du fil seul ≈ 2,95 Ω ± 5 % (≈ 3,1 Ω avec les queues froides) ; perles intactes ; aucun échauffement des bornes | À faire |
 | E4 | Petite maquette à 150 °C | 3 kg de sable, 1 boucle, alimentation de labo à puissance réduite | 150 °C atteints ; capacité thermique apparente cohérente avec E2 à ± 20 % | À faire |
-| E5 | Contrôles à froid du réservoir | Résistances, isolement fil / marmite, continuité des thermocouples, débit d'air à froid | 2 × 2,95 Ω ; > 1 MΩ ; 7 thermocouples lus ; air sort du tube | À faire |
+| E5 | Contrôles à froid du réservoir | Résistances, isolement fil / marmite, continuité des thermocouples, débit d'air à froid | 2 × ≈ 3,1 Ω (queues comprises) ; > 1 MΩ ; T1 à T6 lus par l'ESP32, T7 sur l'afficheur du REX-C100 ; air sort du tube | À faire |
 | E6 | Paliers 150 °C puis 250 °C | Charge, maintien 1 h (puissance moyenne = pertes), refroidissement 2 h | Pertes ≈ 52 W et ≈ 97 W (estimation) ; aucune fumée après la 1re chauffe | À faire |
 | E7 | Palier 300 °C | Charge depuis l'ambiante avec 1 circuit ; maintien 1 h ; paroi au thermomètre infrarouge | ≥ 300 °C en ≤ 8 h ; pertes ≈ 120 W ; paroi ≤ 60 °C ; bilan à ± 15 % | À faire |
 | E8 | Conservation 12-24 h | Refroidissement libre, tube bouché, enregistrement continu | `τ` et `UA` mesurés ; T1 ≥ 120 °C après 12 h | À faire |
-| E9 | Restitution par l'air | Débit étalonné (anémomètre) ; air de sortie et d'entrée ; 1 L d'eau dans une casserole sur la sortie d'air (démonstration) | Air ≥ 150 °C pendant ≥ 1 h ; énergie restituée mesurée | À faire |
-| E10 | Cycle solaire jour / nuit | Panneau en direct sur un circuit ; charge de 9 h à 16 h ; restitution le soir | Température atteinte, énergie solaire stockée, énergie restituée, rendement global | À faire |
+| E9 | Restitution par l'air | Débit étalonné (méthode du sac, anémomètre en option) ; air de sortie et d'entrée ; 1 L d'eau dans une casserole sur la sortie d'air (démonstration) | Air ≥ 150 °C pendant ≥ 1 h ; énergie restituée mesurée | À faire |
+| E10 | Cycle solaire jour / nuit | Panneau en direct sur un circuit (puis sur deux circuits avec deux panneaux, si disponibles) ; charge de 9 h à 16 h ; restitution le soir | Température atteinte (estimation ≈ 180-200 °C avec un panneau), énergie solaire stockée, énergie restituée, rendement global | À faire |
 | E11 | Bonus : 400 °C | 2 circuits sur 2 sources ; encadrant présent | 400 °C sans défaut ; pertes à 400 °C | À faire |
 | E12 | Bonus : comparaison des matériaux | Même protocole (E2 + refroidissement) avec 2 ou 3 sables ou un basalte | Tableau `c`, masse volumique, `τ` par matériau | À faire |
 
@@ -608,12 +608,12 @@ jusqu'à ≈ 280 °C), incendie, brûlures, courant continu de 10 A, fibres isol
 | Fibres (AES, laine de roche) | Masque FFP2, gants, manches longues, découpe dehors ; fibres AES bio-solubles (pas de fibre céramique réfractaire) ; isolant enfermé dans l'enveloppe |
 | Poussière de silice (tamisage du sable sec) | Tamiser humide ou dehors, masque FFP2 |
 | Fumées de la première chauffe (liant de la laine de roche, huiles) | Première chauffe dehors, rester au vent |
-| Soulèvement | ≈ 40 kg : à deux, à froid, avec les poignées de l'enveloppe |
+| Soulèvement | ≈ 45-50 kg : à deux, à froid, avec les poignées de l'enveloppe |
 
 ### Liste de contrôle avant chaque essai chaud
 
 - [ ] Encadrant présent (si T > 150 °C) ; extincteur et gants sur place ; zone dégagée et balisée.
-- [ ] Isolement fil / marmite > 1 MΩ ; résistance de chaque circuit ≈ 2,95 Ω.
+- [ ] Isolement fil / marmite > 1 MΩ ; résistance de chaque circuit ≈ 3,1 Ω (queues froides comprises ; valeur relevée à la fabrication).
 - [ ] Tous les thermocouples lus, valeurs cohérentes à froid.
 - [ ] REX-C100 réglé (650 °C) et testé : l'ouverture du contacteur coupe bien le courant.
 - [ ] Arrêt d'urgence testé ; bouton d'arrêt logiciel testé.
@@ -624,30 +624,35 @@ jusqu'à ≈ 280 °C), incendie, brûlures, courant continu de 10 A, fibres isol
 
 ### Coût de fabrication
 
-≈ 540 USD ≈ 96 000 FDJ (estimation, matériel de laboratoire prêté) à ≈ 720 USD ≈ 128 000 FDJ (tout
+≈ 687 USD ≈ 122 000 FDJ (estimation, matériel de laboratoire prêté) à ≈ 867 USD ≈ 154 000 FDJ (tout
 acheté), + ≈ 15 % d'imprévus. Réel : à compléter.
 
 ### Coût d'utilisation (estimation)
 
-- Une charge à 300 °C demande ≈ **1,7 kWh** d'électricité (1 circuit, ≈ 6 h).
-- **Sur le réseau** : 1,7 × 0,28 ≈ 0,48 USD ≈ **85 FDJ par charge**. Si l'on récupère ≈ 0,6 kWh de
-  chaleur utile (rendement global ≈ 35 %, à mesurer), la chaleur coûte ≈ 0,8 USD par kWh : **chauffer une
+- Une charge à 300 °C demande ≈ **1,75 kWh** d'électricité (1 circuit, ≈ 6,3 h).
+- **Sur le réseau** : 1,75 × 0,28 ≈ 0,49 USD ≈ **87 FDJ par charge**. Si l'on récupère ≈ 0,6 kWh de
+  chaleur utile (rendement global ≈ 34 %, à mesurer), la chaleur coûte ≈ 0,8 USD par kWh : **chauffer une
   batterie de sable avec le réseau n'a aucun intérêt économique à Djibouti.**
 - **Avec le surplus solaire** : l'énergie est gratuite une fois le panneau payé. Un panneau ≈ 330 Wc
-  produit de l'ordre de 1,6 à 1,8 kWh par jour à Djibouti (estimation à partir de ≈ 5,5-6 kWh/m²/jour,
-  à vérifier) : de quoi charger la batterie à ≈ 250-300 °C en une journée.
+  produit au plus de l'ordre de 1,4 à 1,8 kWh par jour à Djibouti (estimation à partir de
+  ≈ 5,5-6 kWh/m²/jour, à vérifier). **Mais branché directement sur une résistance fixe, il en donne
+  moins** : la puissance baisse plus vite que le soleil (rubrique 6). Une simulation simple (journée de
+  11 h, 5,75 kWh/m², modèle de panneau à une diode, estimation) donne ≈ 1,2-1,3 kWh par jour, soit
+  **≈ 180-200 °C en fin de première journée** et un plafond d'environ 220 °C après plusieurs jours avec un
+  seul panneau. Atteindre 300 °C avec le soleil demande **deux panneaux** (un par circuit, ≈ 2,6 kWh par
+  jour, jamais en série) ou un réglage de la résistance : à vérifier à l'essai E10 (`docs/calculs.md`, §3.4).
 
 ### Service rendu et impact
 
 - **Ce que le prototype prouvera** : combien de temps un sable local garde sa chaleur et combien on en
   récupère, avec des **mesures**.
-- **Cuisson du soir (exemple chiffré, estimation)** : charge terminée à 16 h à 300 °C ; à 19 h, le cœur
+- **Cuisson du soir (exemple chiffré, estimation, avec une charge à 300 °C sur alimentation de laboratoire ou deux panneaux)** : charge terminée à 16 h à 300 °C ; à 19 h, le cœur
   est encore vers 235 °C ; la chaleur disponible au-dessus de 100 °C vaut ≈ 0,7 kWh. Faire bouillir 1 L
   d'eau (de 35 à 100 °C) demande ≈ 0,08 kWh sans pertes. À ≈ 150 W de restitution, cela prend ≈ 30 min.
   **Le prototype est donc trop petit pour une famille, mais suffisant pour démontrer le principe.**
 - **À grande échelle** : les pertes viennent de la surface, le stockage vient du volume. Une batterie
   10 fois plus grande dans chaque direction stocke 1 000 fois plus et perd seulement ≈ 100 fois plus
-  (même isolant) : la constante de temps passe de ≈ 11 h à plusieurs jours. Une batterie de quelques
+  (même isolant) : la constante de temps passe de ≈ 11 h à plus de 4 jours. Une batterie de quelques
   mètres cubes chargée par des panneaux pourrait fournir de la chaleur la nuit à une cantine, une
   boulangerie, un séchoir (poisson, produits agricoles) ou un réseau d'eau chaude. Le sable ne contient
   ni lithium ni plomb, ne vieillit pas avec la chaleur et se trouve sur place.
@@ -692,7 +697,8 @@ de suivi ; four de cuisson isolé alimenté par l'air chaud.
 | Date | Avancée |
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
-| 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : budget recalculé d'après `docs/materiel.md` (≈ 687 / 867 USD au lieu de ≈ 540 / 720 : le tableau du README était périmé) ; capacité thermique `C` = 18,35 kJ/K partout (énergies stockées 0,59 / 1,10 / 1,35 / 1,86 kWh) ; τ ≈ 11,3 h, 127 °C après 12 h, durées de charge 2,3 / 4,8 / 6,3 / 10,0 h alignées sur `calculs.md` ; 2 circuits ≈ 560 W (2 × 280) au lieu de ≈ 600 W ; NTU ≈ 3 partout ; **charge solaire directe corrigée** (résistance fixe sur panneau : ≈ 1,2-1,3 kWh/jour et ≈ 180-200 °C avec un panneau, pas 250-300 °C) ; masse remplie ≈ 45-50 kg ; incohérences de thermocouples (6 lus par l'ESP32 + T7 sur le REX-C100), débit par méthode du sac, alimentation 12 V / 3 A, renvois `calculs.md` §3.4 ; fichiers manquants créés (`CLAUDE.md`, `docs/essais.md`, `docs/photos/.gitkeep`) |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

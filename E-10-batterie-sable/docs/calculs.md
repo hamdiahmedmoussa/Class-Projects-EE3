@@ -46,14 +46,14 @@ sous le couvercle).
 L'isolant chaud stocke aussi un peu de chaleur (environ 5 % de plus, négligé ici : il explique une partie
 de l'écart qu'on mesurera).
 
-**Chaleur stockée** `Q = C · (T − T_air)` :
+**Chaleur stockée** `Q = C · (T − T_air)` avec C = 18 350 J/K (1 kWh = 3,6 MJ) :
 
 | Température du sable | ΔT | Q | Q en kWh |
 |---|---|---|---|
-| 150 °C | 115 K | 2,1 MJ | **≈ 0,58 kWh** |
-| 250 °C | 215 K | 3,9 MJ | **≈ 1,08 kWh** |
-| 300 °C | 265 K | 4,9 MJ | **≈ 1,33 kWh** (calculé avec 18 kJ/K : 4,8 MJ) |
-| 400 °C | 365 K | 6,6 MJ | **≈ 1,83 kWh** |
+| 150 °C | 115 K | 2,1 MJ | **≈ 0,59 kWh** |
+| 250 °C | 215 K | 3,9 MJ | **≈ 1,10 kWh** |
+| 300 °C | 265 K | 4,9 MJ | **≈ 1,35 kWh** |
+| 400 °C | 365 K | 6,7 MJ | **≈ 1,86 kWh** |
 
 Comparaison : 20 kg d'eau chauffés de 35 à 95 °C stockent 20 × 4 186 × 60 ≈ 5,0 MJ ≈ 1,4 kWh. Le sable
 fait aussi bien **grâce à sa température plus élevée**, sans pression ni ébullition.
@@ -189,15 +189,40 @@ du panneau. La puissance est maximale si `R ≈ R_opt = U_mp / I_mp`.
 - Panneau 72 cellules (`U_mp ≈ 37-40 V`, `I_mp ≈ 9-10 A`) : `R_opt ≈ 3,8-4,4 Ω`. Avec 2,95 Ω le panneau
   travaille côté « courant », loin de son point optimal (≈ 80 %). Allonger le circuit à ≈ 3,0-3,4 m de
   fil. **À décider quand le panneau sera connu.**
-- Quand le soleil baisse, le courant `I_mp` baisse presque proportionnellement : la puissance suit le
-  soleil, ce qui est voulu (on stocke le surplus).
+- **Attention, quand le soleil baisse** : le courant du panneau baisse proportionnellement au soleil, mais
+  la résistance, elle, ne change pas : la tension tombe aussi (`U = R · I`) et la puissance `R · I²` baisse
+  **comme le carré** du soleil, pas proportionnellement. Simulation (modèle de panneau à une diode, 60
+  cellules, 330 Wc, résistance 3,1 Ω ; estimation) :
+
+  | Soleil (% de 1 000 W/m²) | 100 % | 80 % | 60 % | 40 % | 20 % |
+  |---|---|---|---|---|---|
+  | Puissance sur la résistance | ≈ 294 W | ≈ 225 W | ≈ 129 W | ≈ 57 W | ≈ 14 W |
+  | Puissance maximale du panneau | ≈ 296 W | ≈ 239 W | ≈ 180 W | ≈ 120 W | ≈ 59 W |
+
+  Un régulateur MPPT éviterait cette perte, mais il est écarté (rubrique 5) : on accepte de perdre le matin
+  et le soir, et on le **mesure** à l'essai E10.
 - **Sécurité** : `U_co` d'un seul panneau ≈ 38-48 V, sous la limite de 60 V continu de la très basse
   tension. **Jamais deux panneaux en série.**
 
 **Énergie solaire par jour** : un panneau de 330 Wc reçoit l'équivalent de ≈ 5,5-6 heures de plein soleil
 par jour à Djibouti (≈ 5,5-6 kWh/m²/jour, à vérifier sur le Global Solar Atlas). Avec les pertes de
 température des cellules (les panneaux perdent ≈ 0,4 %/°C au-dessus de 25 °C) et le fonctionnement sans
-régulateur : ≈ 330 × 5,75 × 0,75 à 0,9 ≈ **1,4 à 1,8 kWh par jour** (estimation).
+régulateur : ≈ 330 × 5,75 × 0,75 à 0,9 ≈ **1,4 à 1,7 kWh par jour au point de puissance maximale**
+(estimation).
+
+**Énergie réellement transmise à la résistance** (simulation simple : journée de 11 h, profil en demi-sinus,
+5,75 kWh/m², température de cellule = air 35 °C + 31 K par kW/m², pertes `UA` = 0,45 W/K ; estimation) :
+
+| Cas | Énergie à la résistance par jour | Température du sable en fin de journée |
+|---|---|---|
+| 1 panneau, résistance 3,1 Ω, 1er jour | ≈ 1,2-1,3 kWh (contre ≈ 1,75 kWh au point de puissance maximale) | **≈ 180-200 °C** (départ à 35 °C) |
+| 1 panneau, plusieurs jours de suite | idem | plafond ≈ 215-220 °C (la nuit, le sable perd ≈ 130 °C) |
+| 2 panneaux, un par circuit (jamais en série) | ≈ 2,6 kWh | ≈ 360 °C sans régulation : la consigne de 300 °C coupe |
+
+**Conclusion** : avec **un seul** panneau de 330 Wc branché sur une résistance fixe, la batterie **n'atteint
+pas 300 °C en une journée** (il faudrait ≈ 1,75 kWh à 280 W constants). Pour la démonstration solaire (E10) :
+soit deux panneaux, soit un panneau complété par l'alimentation de laboratoire, soit plusieurs jours de
+suite avec un seul panneau en acceptant ≈ 200-220 °C. Le résultat réel sera **mesuré**.
 
 ### 3.5 Charge du fil (vérification de sa température)
 
@@ -210,7 +235,10 @@ régulateur : ≈ 330 × 5,75 × 0,75 à 0,9 ≈ **1,4 à 1,8 kWh par jour** (es
   Le Kanthal A1 tient 1 400 °C : marge confortable. C'est ce que surveille T5 (sur une perle) et le
   thermostat REX-C100 (T7). Seuils : ESP32 à 700 °C sur T5, REX-C100 à 650 °C sur T7 (T7 est placé
   sur une perle de la couche 3, plus au cœur ; les deux réglages seront ajustés après l'essai E6 en
-  regardant l'écart réel entre perles et sable).
+  regardant l'écart réel entre perles et sable). **Point de vigilance :** ces seuils sont proches de
+  l'estimation du fil à 300 °C (≈ 600-700 °C) : un déclenchement **intempestif** est possible (sans
+  danger : il faut réappuyer sur « marche »). On ne les relève qu'après mesure de l'écart perle / sable
+  en E6, et jamais au-delà de ≈ 900 °C (les perles céramique tiennent ≥ 1 000 °C).
 
 ### 3.6 Durée de charge
 
@@ -221,20 +249,20 @@ Durée pour atteindre `T` : **`t = τ · ln[ (P/UA) / (P/UA − (T − T_air)) ]
 Un circuit, `P ≈ 280 W`, `UA = 0,45 W/K` → `P/UA ≈ 622 K` (température maximale théorique au-dessus de
 l'air si on chauffait sans fin, ≈ 657 °C) ; `τ = 11,3 h`.
 
-| Cible | ΔT | Durée, 1 circuit (≈ 280 W) | Durée, 2 circuits (≈ 600 W, `P/UA ≈ 1 333 K`) |
+| Cible | ΔT | Durée, 1 circuit (≈ 280 W) | Durée, 2 circuits (≈ 560 W = 2 × 280 W, `P/UA ≈ 1 244 K`) |
 |---|---|---|---|
-| 150 °C | 115 K | 11,3 × ln(622/507) ≈ **2,3 h** | ≈ 1,0 h |
-| 250 °C | 215 K | 11,3 × ln(622/407) ≈ **4,8 h** | ≈ 2,0 h |
-| 300 °C | 265 K | 11,3 × ln(622/357) ≈ **6,3 h** | ≈ 2,5 h |
-| 400 °C | 365 K | 11,3 × ln(622/257) ≈ **10,0 h** | ≈ 3,6 h |
+| 150 °C | 115 K | 11,3 × ln(622/507) ≈ **2,3 h** | ≈ 1,1 h |
+| 250 °C | 215 K | 11,3 × ln(622/407) ≈ **4,8 h** | ≈ 2,1 h |
+| 300 °C | 265 K | 11,3 × ln(622/357) ≈ **6,3 h** | ≈ 2,7 h |
+| 400 °C | 365 K | 11,3 × ln(622/257) ≈ **10,0 h** | ≈ 3,9 h |
 
 Attention : ce modèle suppose un sable de température uniforme. En réalité le sable près du fil sera plus
 chaud que la moyenne, et le bord plus froid : on arrête la charge sur la consigne de **T1 (cœur)**, mais on
 calcule l'énergie stockée avec la **température moyenne** (§6). La durée réelle sera un peu plus longue
 (estimation : + 10 à 20 %).
 
-**Énergie électrique d'une charge à 300 °C** (1 circuit) : ≈ 280 W × 6,3 h ≈ **1,7-1,8 kWh**, dont
-≈ 1,33 kWh stockés et ≈ 0,4 kWh perdus pendant la charge.
+**Énergie électrique d'une charge à 300 °C** (1 circuit) : ≈ 280 W × 6,3 h ≈ **1,75 kWh**, dont
+≈ 1,35 kWh stockés et ≈ 0,4 kWh perdus pendant la charge.
 
 ## 4. Restitution par l'air
 
@@ -266,13 +294,13 @@ coudes et les raccords (estimation). Un ventilateur de PC (≈ 20-50 Pa) ne fait
 - Côté sable (conduction du sable vers le tube, sur ≈ 3 cm autour du tube) :
   `R' = ln(30/6) / (2π × 0,3) ≈ 0,85 K·m/W` → pour 3,6 m : ≈ 0,24 K/W → conductance ≈ 4,2 W/K.
 - Conductance totale : `1 / (1/6,8 + 1/4,2) ≈ 2,6 W/K`.
-- **NTU** = 2,6 / 0,87 ≈ **3** (2,8 retenu dans le README) → efficacité `ε = 1 − e^(−NTU) ≈ 0,94-0,95`.
+- **NTU** = 2,6 / 0,87 ≈ **3** → efficacité `ε = 1 − e^(−3) ≈ 0,95`.
 
 ### 4.4 Puissance restituée
 
 `P_air = ε · ṁ · c_p · (T_sable − T_entrée)` :
-- sable à 300 °C au contact du tube : 0,94 × 0,87 × 265 ≈ **215 W** ; air de sortie ≈ 35 + 0,94 × 265
-  ≈ **284 °C** (d'où le risque de brûlure signalé en rubrique 13) ;
+- sable à 300 °C au contact du tube : 0,95 × 0,87 × 265 ≈ **220 W** ; air de sortie ≈ 35 + 0,95 × 265
+  ≈ **285 °C** (d'où le risque de brûlure signalé en rubrique 13) ;
 - la puissance **baisse** ensuite : le sable proche du tube se refroidit plus vite que la chaleur du centre
   n'arrive (diffusion lente, §3.1). Le tube est à r ≈ 11,5 cm, près de la paroi : il « voit » surtout la
   zone extérieure ;
@@ -297,7 +325,7 @@ réduisent un peu le débit : on vérifie au tachymètre que la vitesse de la so
 | Poste | Formule | Valeur estimée |
 |---|---|---|
 | Électricité fournie (charge 35 → 300 °C) | mesurée par le PZEM-017 | ≈ 1,75 kWh |
-| Chaleur stockée en fin de charge | `C · (T_moy − T_air)` | ≈ 1,33 kWh |
+| Chaleur stockée en fin de charge | `C · (T_moy − T_air)` | ≈ 1,35 kWh |
 | Pertes pendant la charge | différence | ≈ 0,4 kWh |
 | Pertes entre la fin de charge (16 h) et la restitution (19 h) | `C · (300 − 238)` | ≈ 0,3 kWh |
 | Chaleur restituée de 19 h à ≈ 22 h | mesurée (`Σ P_air · Δt`) | ≈ 0,5-0,7 kWh |

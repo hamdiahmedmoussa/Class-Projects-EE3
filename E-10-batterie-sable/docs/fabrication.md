@@ -117,7 +117,7 @@ baisse pas par rapport au tube droit, méthode du sac).
 Les thermocouples sont **à jonction isolée** (sinon le MAX31855 voit un court-circuit avec la marmite
 reliée à la terre). Étiqueter chaque câble (T1 à T7) aux deux bouts.
 
-**Contrôle :** les 7 thermocouples lisent la température ambiante à ± 2 °C (essai E0 fait avant).
+**Contrôle :** T1 à T6 lisent la température ambiante à ± 2 °C par l'ESP32, T7 sur l'afficheur du REX-C100 (essai E0 fait avant).
 
 ## Étape 6 : remplir le sable
 
@@ -126,7 +126,7 @@ reliée à la terre). Étiqueter chaque câble (T1 à T7) aux deux bouts.
 2. Après chaque couche de fil recouverte : refaire la mesure de résistance et d'isolement.
 3. Peser le sable versé (peson) : noter la masse exacte, elle sert à calculer `C`.
 
-**Contrôle :** masse notée ; 2 × ≈ 2,95 Ω ; isolement > 1 MΩ ; 7 thermocouples lus.
+**Contrôle :** masse notée ; 2 × ≈ 2,95 Ω (fil seul ; ≈ 3,1 Ω avec les queues) ; isolement > 1 MΩ ; T1 à T6 lus, T7 sur le REX-C100.
 
 ## Étape 7 : isoler
 
@@ -175,7 +175,7 @@ elle est écrasée) ; l'isolant ne doit jamais être mouillé.
 5. Serrer toutes les cosses ; marquer chaque vis au feutre (on voit si elle se desserre).
 
 **Boîtier électronique** (IP54 ou PETG, à ≥ 1 m du réservoir, à l'ombre) : ESP32 sur plaque à souder,
-7 modules MAX31855 (un connecteur de thermocouple par module, pas de rallonge en fil de cuivre : utiliser
+6 modules MAX31855 (+ 1 de rechange ; un connecteur de thermocouple par module, pas de rallonge en fil de cuivre : utiliser
 du câble de compensation type K si une rallonge est nécessaire), module microSD, MAX485, convertisseur
 12 → 5 V, transistors de commande des relais statiques, bouton d'arrêt logiciel, LED d'alarme.
 Câblage selon le tableau des broches du `README.md` (rubrique 8). Impression : PETG, buse 240 °C, plateau
@@ -205,4 +205,4 @@ Câblage selon le tableau des broches du `README.md` (rubrique 8). Impression : 
 | Consigne du REX-C100 | 650 °C | à compléter |
 | Seuil logiciel T5 | 700 °C | à compléter |
 | Diamètre extérieur et hauteur de l'enveloppe | ≈ 50 × 55 cm | à compléter |
-| Masse totale du réservoir rempli | ≈ 40 kg | à compléter |
+| Masse totale du réservoir rempli | ≈ 45-50 kg | à compléter |

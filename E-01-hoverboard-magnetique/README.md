@@ -110,8 +110,8 @@ la courbe de portance en fonction de la vitesse.
 | X3 | Hauteur de lévitation de la planche | ≥ 3 mm (« quelques millimètres ») | E6, E7 |
 | X4 | Masse de la planche complète | ≤ 1,2 kg (estimation actuelle ≈ 1,1 kg) | Pesée |
 | X5 | Stabilité | Pas de contact avec la plaque pendant 30 s ; rotation propre (lacet) < 30°/s | E6, E7 |
-| X6 | Puissance consommée | Mesurée à chaque point de la courbe (estimation pour la planche : ≈ 250 W sur l'arène en aluminium, ≈ 160 W sur du cuivre) | E3, E5, E7 |
-| X7 | Autonomie de la planche | Mesurée ; estimation avec une LiPo 3S 2 200 mAh : ≈ 4,5 min sur aluminium, ≈ 7 min sur cuivre | E7 |
+| X6 | Puissance consommée | Mesurée à chaque point de la courbe (estimation pour la planche : ≈ 240 W sur l'arène en aluminium, ≈ 150 W sur du cuivre) | E3, E5, E7 |
+| X7 | Autonomie de la planche | Mesurée ; estimation avec une LiPo 3S 2 200 mAh : ≈ 5 min sur aluminium, ≈ 8 min sur cuivre | E7 |
 | X8 | Vitesse de rotation | **≤ 6 000 tr/min** en service (limite logicielle) ; rotor éprouvé à la vitesse maximale à vide | E1, E2 |
 | X9 | Températures | Plaque < 60 °C, aimants < 60 °C, moteurs < 80 °C | E4 |
 | X10 | Sécurité | Coupure en < 0,5 s par bouton, par perte de liaison et par le coupe-batterie | E1, E7 |
@@ -168,14 +168,24 @@ puissance perdue            P   = F_D · v = F_L · w
 - `F_0` est la répulsion maximale (plaque parfaite) ; elle dépend des aimants et de la hauteur.
 - `μ0 = 4π × 10⁻⁷ H/m` ; cuivre `σ ≈ 5,8 × 10⁷ S/m` ; aluminium pur (1050) `σ ≈ 3,5 × 10⁷ S/m`.
 - Cuivre de 3 mm : `w ≈ 9 m/s` ; aluminium 1050 de 3 mm : `w ≈ 15 m/s`.
-- **Résultat clé :** quand `v` est grand devant `w`, la puissance pour porter un poids `F_L` vaut
-  `P ≈ F_L × w`, **quelle que soit la vitesse**. Pour porter 12 N sur du cuivre de 3 mm, il faut donc au
-  moins ≈ 110 W dissipés dans la plaque (estimation).
+- **Résultat clé :** dans ce modèle, `P = F_L × w` exactement : la puissance pour porter un poids `F_L`
+  est **la même à toutes les vitesses**. Pour porter 12 N sur du cuivre de 3 mm, il faut donc
+  ≈ 110 W dissipés dans la plaque (estimation).
 - La force diminue vite avec la hauteur : `F_0 ∝ e^(−2·k·g)` avec `k = 2π/λ` (λ = longueur d'une paire
   de pôles, ≈ 63 mm ici) et `g` l'entrefer. Monter de 3 mm divise la force par ≈ 1,8.
 
 Ces formules sont une **approximation** (plaque infinie, aimant ponctuel, épaisseur faible devant la
 profondeur de pénétration). Le banc de mesure (E3) dira à quel point elles collent à la réalité.
+
+### Lévitation et théorème d'Earnshaw
+
+Le théorème d'Earnshaw dit qu'avec des aimants permanents **fixes**, on ne peut pas obtenir un équilibre
+stable dans les trois directions. Ici le rotor **tourne** et des courants induits circulent dans la plaque :
+le système est dissipatif et alimenté par le moteur, donc le théorème ne s'applique pas. La stabilité
+**verticale** vient de ce que la portance baisse quand on monte (raideur ≈ 1 200 N/m par rotor, estimation) ;
+le **roulis** est tenu par l'écartement des rotors. En revanche, la position **horizontale** et le **lacet**
+ne sont pas stabilisés par la physique : butées de l'arène et régulation par gyroscope (détail :
+[`docs/calculs.md`](docs/calculs.md), paragraphe 4).
 
 ### Pourquoi deux rotors contrarotatifs
 
@@ -252,9 +262,17 @@ sont des estimations**, à remplacer par les mesures des essais.
 | Cuivre 3 mm (w ≈ 9,2 m/s) | 17 % | 46 % | 66 % | 77 % | 84 % | 88 % |
 | Aluminium 3 mm (w ≈ 15,2 m/s) | 7 % | 23 % | 41 % | 55 % | 66 % | 73 % |
 
-`F_0` à 3 mm de hauteur est estimé entre ≈ 15 et 30 N par rotor (un calcul idéal donne ≈ 48 N, mais
+`F_0` à 3 mm de hauteur est estimé entre ≈ 15 et 30 N par rotor (un calcul idéal donne ≈ 45 N, mais
 les bords de l'anneau d'aimants réduisent fortement la force). Il faut ≥ 6 N par rotor : la marge
 semble confortable, **l'essai E3 le confirmera ou non**.
+
+### Masse portée et hauteur d'équilibre (estimations)
+
+Masse portée = portance ÷ g. Avec 10 à 20 N par rotor (aluminium, 5 000 tr/min, 3 mm), deux rotors portent
+≈ 2,0 à 4,0 kg (cuivre : ≈ 2,6 à 5,1 kg), donc une charge utile de ≈ 0,9 à 2,9 kg en plus de la planche. La planche
+de ≈ 1,15 kg n'a besoin que de ≈ 5,6 N par rotor : elle flotte donc **plus haut que 3 mm** (≈ 6 à 9 mm sur
+aluminium). Chaque kilogramme de plus coûte ≈ 150 W dans la plaque d'aluminium (≈ 90 W sur cuivre). Tableau
+complet : [`docs/calculs.md`](docs/calculs.md), paragraphe 4. À confirmer en E3 et E6.
 
 ### Bilan de masse et de puissance de la planche
 
@@ -262,10 +280,10 @@ semble confortable, **l'essai E3 le confirmera ou non**.
 |---|---|
 | Masse totale | ≈ 1,1 kg (2 rotors 370 g, 2 moteurs 200 g, batterie 185 g, ESC 70 g, châssis 150 g, protections 80 g, électronique 40 g, câbles 50 g) |
 | Poids à porter | ≈ 11 à 12 N, soit ≈ 6 N par rotor |
-| Puissance perdue dans la plaque (`P ≈ F_L · w`) | cuivre ≈ 105 W ; aluminium ≈ 170 W |
-| Puissance électrique (moteurs + ESC ≈ 75 %, + 10 W) | cuivre ≈ 160 W ; aluminium ≈ 250 W |
-| Courant batterie 3S (11,1 V) | cuivre ≈ 14 A ; aluminium ≈ 23 A |
-| Autonomie (2 200 mAh, 80 % utilisés) | cuivre ≈ 7 min ; aluminium ≈ 4,5 min |
+| Puissance perdue dans la plaque (`P = F_L · w`) | cuivre ≈ 103 W ; aluminium ≈ 170 W |
+| Puissance électrique (moteurs + ESC ≈ 75 %, + 10 W) | cuivre ≈ 150 W ; aluminium ≈ 240 W |
+| Courant batterie 3S (11,1 V) | cuivre ≈ 13 A ; aluminium ≈ 21 A |
+| Autonomie (2 200 mAh, 80 % utilisés) | cuivre ≈ 8 min ; aluminium ≈ 5 min |
 | Couple par rotor à 5 000 tr/min | ≈ 0,1 à 0,15 N·m |
 
 ### Marges de sécurité mécaniques
@@ -315,7 +333,7 @@ Nomenclature complète (caractéristiques, prix estimés, matériel à éviter) 
 | Montage | Source | Tension | Courant |
 |---|---|---|---|
 | Banc (phases 1-2) | Alimentation à découpage 12 V / 30 A (360 W) | 12 V | ≤ 25 A |
-| Planche (phases 3-5) | LiPo 3S 2 200 mAh ≥ 30C | 11,1 V nominal (12,6 V plein, 9,9 V vide) | ≈ 14 à 25 A |
+| Planche (phases 3-5) | LiPo 3S 2 200 mAh ≥ 30C | 11,1 V nominal (12,6 V plein, 9,9 V vide) | ≈ 13 à 25 A |
 | ESP32 et capteurs | Régulateur 5 V (MP1584 ou équivalent) depuis la source principale, ou USB du PC sur le banc | 5 V → 3,3 V | < 0,3 A |
 
 ### Chaîne de puissance (dans l'ordre)
@@ -523,7 +541,7 @@ dossier (fixation des aimants, carter, batterie).
 
 - **Pédagogique :** une démonstration qui se pèse (portance en newtons, puissance en watts) des lois de
   Faraday et de Lenz, réutilisable chaque année en cours et lors des portes ouvertes.
-- **Honnêteté sur l'efficacité :** la planche consomme ≈ 145 à 230 W par kilogramme porté (estimation).
+- **Honnêteté sur l'efficacité :** la planche consomme ≈ 130 à 210 W par kilogramme porté (estimation).
   Une roue fait beaucoup mieux : la lévitation par induction n'est **pas** une solution de transport à
   petite échelle. Elle n'a d'intérêt qu'à grande vitesse (trains maglev), là où `v` devient très grand
   devant `w` et où l'absence de frottement compte.
@@ -562,6 +580,7 @@ télémétrie de vitesse par l'ESC (DShot) au lieu du capteur infrarouge.
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 11/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits (python3). F_0 idéal 48 → ≈ 45 N (B_s = 0,156 T) et valeurs à 5, 8, 20 mm ; puissance électrique 160/250 W → ≈ 150/240 W, courants ≈ 13/21 A, autonomie 7/4,5 min → ≈ 8/5 min (README et `calculs.md` alignés) ; `P = F_L·w` est exact (pas seulement pour v ≫ w) ; ajout du théorème d'Earnshaw, de la masse portée, de la hauteur d'équilibre (≈ 6 à 9 mm) et de la force entre aimants. Aucun code dans ce projet : rien à compiler ni à tester |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

@@ -39,7 +39,7 @@ programme écrit.** Tous les chiffres sont des estimations.
 - **Énergie** : banc sur alimentation 12 V / 30 A ; planche sur **LiPo 3S 2 200 mAh**. Coupe-batterie,
   fusible 40 A, XT60 d'armement, masse commune.
 - **Planche** ≈ 1,15 kg, 300 × 140 mm, entraxe des rotors 150 mm, **batterie en bas** (stabilité en roulis).
-  Puissance estimée ≈ 250 W sur aluminium (≈ 4,5 min d'autonomie), ≈ 160 W sur cuivre (≈ 7 min).
+  Puissance estimée ≈ 240 W sur aluminium (≈ 5 min d'autonomie), ≈ 150 W sur cuivre (≈ 8 min). Hauteur d'équilibre estimée ≈ 6 à 9 mm ; Earnshaw : stabilité verticale et roulis oui, horizontale et lacet non (calculs.md).
 - **Mesures** : balance 5 kg (plaque sur entretoise bois ≥ 100 mm, **fil horizontal** contre la rotation
   de la plaque), HX711, TCRT5000 + tachymètre laser, **INA226 + shunt 50 A / 75 mV** (pas l'INA219),
   VL6180X (pastille mate), DS18B20, MPU-6050 (lacet).

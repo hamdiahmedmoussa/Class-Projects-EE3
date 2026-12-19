@@ -82,11 +82,12 @@ v   = 2π · N / 60 · r                      vitesse des aimants
 C'est la **courbe théorique** à superposer à la courbe mesurée en E3 (en divisant les mesures par la
 portance obtenue à 6 000 tr/min pour comparer les formes).
 
-### Conséquence importante : la puissance ne dépend presque pas de la vitesse
+### Conséquence importante : la puissance pour porter un poids ne dépend pas de la vitesse
 
-Quand `v ≫ w`, `P ≈ F_L · w`. Pour porter une masse donnée, il faut donc **au moins** `m·g·w` watts dans
-la plaque, quelle que soit la vitesse. Tourner plus vite augmente la portance disponible mais ne réduit
-pas cette puissance minimale. Pour la réduire il faut **diminuer w** : meilleur conducteur (cuivre) ou
+Dans ce modèle, `P = F_D · v = F_L · w` est **exact** (pas seulement pour `v ≫ w`). Pour porter un poids
+donné `m·g`, la plaque dissipe donc `m·g·w` watts, à n'importe quelle vitesse. Tourner plus vite augmente
+la portance disponible (ou permet de lever plus haut, donc avec un `F_0` plus faible) mais ne réduit
+pas cette puissance. Pour la réduire il faut **diminuer w** : meilleur conducteur (cuivre) ou
 plaque plus épaisse (jusqu'à ≈ δ).
 
 ## 4. Estimation de F_0 (portance maximale d'un rotor)
@@ -103,7 +104,7 @@ B_s ≈ (Br / 2) × (4/π) × sin(π·a / λ) × (1 − e^(−k·e))
 avec `a` = largeur d'un aimant dans le sens de la rotation (10 mm) et `e` = épaisseur (5 mm).
 
 ```
-B_s ≈ 0,65 × 1,27 × sin(0,5) × (1 − e^(−0,5)) ≈ 0,65 × 1,27 × 0,48 × 0,39 ≈ 0,16 T
+B_s ≈ 0,65 × 1,27 × sin(0,5) × (1 − e^(−0,5)) ≈ 0,65 × 1,27 × 0,48 × 0,39 ≈ 0,156 T
 ```
 
 Le champ décroît ensuite comme `e^(−k·z)` : il est divisé par e (≈ 2,7) tous les 1/k = 10 mm.
@@ -120,9 +121,9 @@ p = B_s² · e^(−2·k·g) / μ0
 À h = 3 mm (g ≈ 3,8 mm) : `e^(−2 × 100 × 0,0038) ≈ 0,47`
 
 ```
-p ≈ 0,16² × 0,47 / 1,257e-6 ≈ 9 600 Pa
+p ≈ 0,156² × 0,47 / 1,257e-6 ≈ 9 000 Pa
 Surface de l'anneau d'aimants : 0,020 m × 0,251 m ≈ 5,0 × 10⁻³ m²
-F_0 idéal ≈ 9 600 × 5,0e-3 ≈ 48 N
+F_0 idéal ≈ 9 000 × 5,0e-3 ≈ 45 N
 ```
 
 Ce calcul suppose une bande d'aimants infiniment large ; ici l'anneau ne fait que 20 mm de large pour
@@ -130,10 +131,10 @@ une longueur d'onde de 63 mm, et le champ « fuit » par les bords. On retient :
 
 | Hauteur h | F_0 idéal | **F_0 réaliste (estimation)** |
 |---|---|---|
-| 3 mm | ≈ 48 N | **≈ 15 à 30 N** |
-| 5 mm | ≈ 32 N | ≈ 10 à 20 N |
-| 8 mm | ≈ 18 N | ≈ 6 à 11 N |
-| 20 mm | ≈ 1,6 N | ≈ 0,5 à 1 N |
+| 3 mm | ≈ 45 N | **≈ 15 à 30 N** |
+| 5 mm | ≈ 30 N | ≈ 10 à 20 N |
+| 8 mm | ≈ 17 N | ≈ 6 à 11 N |
+| 20 mm | ≈ 1,5 N | ≈ 0,5 à 1 N |
 
 ### Portance attendue à 3 mm
 
@@ -153,6 +154,76 @@ Si E3 donne moins de 6 N à 3 mm, les leviers sont, dans l'ordre : fer arrière,
   En pratique moins (acier saturé, fuites). Inconvénients : + ≈ 100 g par rotor, attire les outils.
 - **Halbach** (16 aimants, l'aimantation tourne de 90° d'un aimant à l'autre) : champ concentré du côté
   de la plaque, presque nul côté moteur. Gain attendu important mais à mesurer ; montage délicat.
+
+### Masse portée et hauteur d'équilibre (estimations)
+
+Un rotor qui donne une portance `F_L` porte une masse `m = F_L / g` (g = 9,81 m/s²). Avec `F_0` à 3 mm
+de 15 à 30 N et le facteur de vitesse du paragraphe 3 :
+
+| Plaque, vitesse, hauteur 3 mm | Portance par rotor | Masse portée par 2 rotors | Charge utile (planche = 1,145 kg) | Masse avec marge 1,5 |
+|---|---|---|---|---|
+| Aluminium, 5 000 tr/min | ≈ 10 à 20 N | ≈ 2,0 à 4,0 kg | ≈ 0,9 à 2,9 kg | ≈ 1,3 à 2,7 kg |
+| Aluminium, 6 000 tr/min | ≈ 11 à 22 N | ≈ 2,2 à 4,5 kg | ≈ 1,1 à 3,3 kg | ≈ 1,5 à 3,0 kg |
+| Cuivre, 5 000 tr/min | ≈ 13 à 25 N | ≈ 2,6 à 5,1 kg | ≈ 1,4 à 4,0 kg | ≈ 1,7 à 3,4 kg |
+
+- La planche (≈ 1,15 kg, soit ≈ 5,6 N par rotor) est donc **plus légère que la capacité** : elle ne se
+  pose pas à 3 mm mais **plus haut**, là où la portance égale le poids.
+- **Hauteur d'équilibre** : `F(h) = F(3 mm) · e^(−2·k·(h − 3 mm))`, donc `h = 3 mm + ln(F(3 mm) / P_rotor) / (2k)`.
+  Pour 5,6 N par rotor sur aluminium à 5 000 tr/min : **h ≈ 6 à 9 mm** ; sur cuivre : ≈ 7 à 10 mm.
+  Avec une charge utile qui porte à 9 N par rotor : h ≈ 3,5 à 7 mm sur aluminium.
+- Chaque kilogramme de plus coûte `m·g·w` ≈ 9,8 × 15,2 ≈ **150 W** de plus sur aluminium (≈ 90 W sur cuivre)
+  dans la plaque : la charge utile est limitée par la **puissance et la chaleur** avant de l'être par la portance.
+- À vérifier en E3 (portance sur la balance) puis E6 (hauteur réelle de la planche guidée).
+
+### Force entre deux aimants (pour la sécurité de la manipulation)
+
+Ordre de grandeur de la force d'adhérence d'un bloc N42 20 × 10 × 5 mm (face polaire 20 × 10 mm = 2 × 10⁻⁴ m²,
+champ de contact ≈ 0,4 à 0,5 T) :
+
+```
+F ≈ B² · A / (2 · μ0) ≈ 0,45² × 2e-4 / (2 × 1,257e-6) ≈ 16 N      (≈ 1,6 kg, fourchette ≈ 10 à 25 N)
+```
+
+C'est assez pour pincer un doigt et pour qu'un aimant éclate en se collant à un autre ; elle chute
+vite avec la distance (quelques millimètres suffisent à la diviser par 3 à 5). D'où les cales en bois
+et la règle « un aimant à la fois » (rubrique 13 du README). Valeur à confirmer au dynamomètre.
+
+### Théorème d'Earnshaw : pourquoi cette lévitation est possible
+
+**Énoncé (en termes simples) :** avec des aimants permanents et du fer seuls, dans des champs
+**statiques**, un objet ne peut pas rester en équilibre **stable** dans les trois directions (Earnshaw,
+1842, appliqué au magnétisme). Mathématiquement, l'énergie d'un aimant dans un champ statique n'a pas de
+minimum isolé en dehors des matériaux : le champ `B` vérifie `∇²(B²) ≥ 0`, donc `B²` n'a pas de maximum
+local, et un aimant (qui cherche un champ plus fort) finit toujours par s'échapper dans une direction.
+Un aimant posé sur un autre aimant « tient » en hauteur mais bascule ou glisse sur le côté.
+
+**Les échappatoires connues :** matériaux diamagnétiques (graphite, bismuth, supraconducteurs),
+asservissement actif (capteur + électroaimant), effet gyroscopique (toupie « Levitron »), et
+**courants induits dans un conducteur en mouvement relatif** : c'est le cas de ce projet.
+
+**Pourquoi le projet n'est pas interdit :**
+
+1. Le théorème suppose des champs **statiques** et sans courant induit. Ici le rotor **tourne** : la plaque
+   voit un champ variable, des courants de Foucault y circulent et la plaque dissipe de la puissance
+   (`P = F_L · w`, ≈ 100 à 170 W). Le système est **dissipatif** et alimenté en énergie par le moteur :
+   Earnshaw ne s'y applique pas (c'est la même raison pour laquelle les maglev à induction lévitent).
+2. **Stabilité verticale** : la portance décroît quand la hauteur augmente (`F ∝ e^(−2·k·g)`). Si la planche
+   descend, la force augmente ; si elle monte, elle diminue : raideur `k_z = 2·k·F ≈ 1 200 N/m` par rotor
+   (paragraphe « Raideur verticale »). Cet équilibre existe **seulement tant que le rotor tourne** assez vite.
+3. **Stabilité en roulis et tangage** : assurée par la distance entre les points d'appui (paragraphe 9),
+   à condition que le centre de gravité soit bas.
+4. **Ce qui n'est PAS stabilisé :** le **déplacement horizontal**. Au-dessus d'une plaque uniforme, la force
+   horizontale est nulle : la planche est en équilibre **indifférent** et dérive au moindre choc. Près d'un bord, la
+   portance chute et la planche peut s'incliner. Le **lacet** (rotation sur place) n'a pas de raideur non plus, et
+   les couples des deux rotors ne s'annulent que si les vitesses sont égales. D'où les **butées de l'arène**
+   et la **régulation du lacet** par gyroscope (phase 4) : on ne compte pas sur la physique pour ces trois mouvements.
+5. **En dessous d'une vitesse minimale**, le modèle donne `F_L < F_D` (v < w ≈ 9 à 15 m/s, soit
+   2 200 à 3 600 tr/min) : la plaque freine plus qu'elle ne porte, et la planche retombe en frottant. La lévitation
+   n'existe qu'au-dessus de cette vitesse : **elle n'est pas passive**, d'où la coupure de sécurité (la planche
+   se pose quand le rotor ralentit).
+
+Conclusion : le projet ne viole pas Earnshaw, mais la stabilité complète n'est **pas garantie** : verticale et
+roulis oui (estimation), horizontale et lacet non. À observer en E6 et E7.
 
 ### Raideur verticale et oscillations
 
@@ -215,8 +286,8 @@ diverses (air brassé par les rotors, roulements, électronique) :
 
 | | Planche sur cuivre | Planche sur aluminium |
 |---|---|---|
-| Puissance électrique | 103 / 0,75 + 10 ≈ **150 à 160 W** | 170 / 0,75 + 10 ≈ **240 à 250 W** |
-| Courant à 11,1 V | ≈ 14 A | ≈ 22 A |
+| Puissance électrique | 103 / 0,75 + 10 ≈ **147 W (≈ 150 W)** | 170 / 0,75 + 10 ≈ **237 W (≈ 240 W)** |
+| Courant à 11,1 V | ≈ 13 A | ≈ 21 A |
 
 ### Couple et courant d'un moteur (à 5 000 tr/min, ω ≈ 524 rad/s)
 
@@ -339,10 +410,10 @@ plaque conduit moins bien : `w` augmente, la portance baisse et la puissance mon
 
 | | Cuivre | Aluminium |
 |---|---|---|
-| Courant moyen | ≈ 14 A | ≈ 22 A |
-| Régime de décharge (2,2 Ah) | ≈ 6,5 C | ≈ 10 C (LiPo 30C : large marge) |
+| Courant moyen | ≈ 13 A | ≈ 21 A |
+| Régime de décharge (2,2 Ah) | ≈ 6 C | ≈ 10 C (LiPo 30C : large marge) |
 | Capacité utilisée (80 %) | 1,76 Ah | 1,76 Ah |
-| **Autonomie** | **≈ 7 min** | **≈ 4,5 min** |
+| **Autonomie** (1,76 Ah ÷ courant) | **≈ 8 min** | **≈ 5 min** |
 
 Coupure logicielle à 3,5 V par élément (10,5 V) ; ne jamais descendre sous 3,3 V.
 
@@ -372,4 +443,4 @@ couple de 0,1 à 0,2 N·m) sans fausser la mesure verticale.
 | Échauffement plaque alu banc | ≈ 12 °C/min | E4 | |
 | Masse de la planche | ≈ 1,15 kg | Pesée | |
 | Hauteur de lévitation de la planche | ≥ 3 mm | E6 | |
-| Autonomie sur aluminium | ≈ 4,5 min | E7 | |
+| Autonomie sur aluminium | ≈ 5 min | E7 | |

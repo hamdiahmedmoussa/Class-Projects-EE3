@@ -3,6 +3,22 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 19 décembre 2026 · Dossiers complets des projets
+
+- **Modèle A-Z** : `MODELE_PROJET.md` (18 rubriques + `CLAUDE.md`, `docs/materiel|calculs|fabrication|essais`, `photos/`). Les 28 dossiers le suivent ; U-08 et E-10 ont été complétés (fichiers manquants créés).
+- Les projets ont été **rédigés à partir du dossier de présentation**. Les équipes ne sont pas dans le dépôt (liste chez le coordinateur).
+- **Code repris** du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie` : U-03 ← labo-ot, U-05 ← coupure-clim, U-09 ← suivi-solaire, U-10 ← compteur-energie, E-02 ← bras-gestes, E-06 ← drone-gestes.
+- **Relecture** de U-01 à U-08, U-10, E-01, E-05 à E-10 (P-00, U-09, E-02 à E-04 déjà relus, non modifiés). Aucun essai, achat ni compilation ESP32 n'a eu lieu ; les fiches d'essais sont « à faire ».
+- **Vérifications de code faites ici** (19/12/2026) : U-03 : 13 tests Python réussis + test C++ hôte réussi ; U-05 : tests C++ hôte réussis (16 assert + 4 static_assert) ; U-10 : tests C++ hôte réussis (7 assert + 4 static_assert) ; E-06 : 15 tests réussis via Bun avec un module de remplacement de vitest (pas npm). Compilation ESP32 non vérifiée ici.
+- **Principales corrections** :
+  - U-03 : puissance de la résistance de défaut ≈ 23-26 W (pas 30 W) ; fusible temporisé ne protège pas la résistance ; 6 INA219 au lieu de 5.
+  - U-04 : LiFePO4 12,4 V = presque vide, alimentation réseau portée à ≈ 13,3 V ; puissance réelle de la clim ; sécurité fluide frigorigène.
+  - U-02 : seuils de fuite (4 L) ; U-06 : incohérences de mât à résoudre par un plan coté.
+  - U-08 : portées 8,0 km / 3,6 km, délais X9/T14 ; U-10 : consommation du boîtier, k_U, « compilation du 11/12 » retirée (non consignée) ; U-05 : idem, et défaut de `estLaNuit()` si début = fin.
+  - E-01 : forces et puissances recalculées, Earnshaw ajouté ; E-05 : SD de l'IR2184 et alimentation 12 V des drivers, rendements recalculés ; E-07 : énergie de charge ≈ 1,9 kJ, rendement aller-retour ≈ 20 %, vitesse d'éclatement ; E-08 : lunettes teinte 10 minimum (pas 5), Beale, puissance électrique 0,15-1,3 W ; E-09 : puissance des vagues de mer réelles, câble corrigé, sécurité mer ; E-10 : charge solaire ≈ 180-220 °C avec un panneau (pas 250-300 °C), budget ≈ 687 USD.
+  - U-01 : règle de la pression de vapeur ; U-07 : volumes d'XPS et glace.
+- **« À compléter » par les équipes (communs à presque tous)** : dates, budget disponible et qui paie, matériel du fablab (imprimante 3D PETG, atelier), fournisseurs et prix réels à Djibouti, autorisations de lieu d'essai, numéros d'urgence, plans et photos, licence du code d'origine, validation des règles de sécurité par les encadrants. Spécifiques : plan coté du mât (U-06), compilation ESP32 à refaire et consigner (U-05, U-10, U-03), frigoriste et attestation (U-04, U-07), tarif électricité EdD (U-10), réglementation radio 863-870 MHz (U-08), réglementation drones (E-06), table des marées (E-09), confirmation de la fiche de l'IR2184 (E-05).
+
 ## 11 décembre 2026 (suite) · Gant de commande (E-02)
 
 Détail complet : `E-02-bras-main/docs/gant.md`.

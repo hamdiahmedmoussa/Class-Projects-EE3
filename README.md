@@ -10,29 +10,29 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 
 | Code | Projet | Dossier | État |
 |---|---|---|---|
-| **P-00** | Robot autonome à hydrogène vert (projet principal, plan sur 3 ans) | — | À venir |
+| **P-00** | Robot autonome à hydrogène vert (projet principal, plan sur 3 ans) | [`P-00-robot-hydrogene/`](P-00-robot-hydrogene/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | **I. Projets utiles pour Djibouti** | | | |
-| U-01 | Eau par le soleil, la mer et l'air (dessalement + eau atmosphérique) | — | Conception en cours |
-| U-02 | Réservoir intelligent | — | À venir |
-| U-03 | Ville qui se répare seule (sécurité réseau) | — | Conception en cours |
-| U-04 | Climatiseur solaire / hybride | — | À venir |
-| U-05 | Coupure de la clim quand la salle est vide | — | À venir |
-| U-06 | Éolienne de toit | — | À venir |
-| U-07 | Réfrigérateur à vaccins sans batterie | — | À venir |
-| U-08 | Sentinelle des routes isolées | — | À venir |
-| U-09 | Panneaux solaires sous le climat de Djibouti (banc PV) | — | À venir |
-| U-10 | Compteur qui prédit la facture | — | À venir |
+| U-01 | Eau par le soleil, la mer et l'air (dessalement + eau atmosphérique) | [`U-01-eau-solaire/`](U-01-eau-solaire/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-02 | Réservoir intelligent | [`U-02-reservoir-intelligent/`](U-02-reservoir-intelligent/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-03 | Ville qui se répare seule (sécurité réseau) | [`U-03-ville-autoreparatrice/`](U-03-ville-autoreparatrice/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-04 | Climatiseur solaire / hybride | [`U-04-clim-solaire-hybride/`](U-04-clim-solaire-hybride/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-05 | Coupure de la clim quand la salle est vide | [`U-05-coupure-clim/`](U-05-coupure-clim/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-06 | Éolienne de toit | [`U-06-eolienne-toit/`](U-06-eolienne-toit/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-07 | Réfrigérateur à vaccins sans batterie | [`U-07-frigo-vaccins/`](U-07-frigo-vaccins/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-08 | Sentinelle des routes isolées | [`U-08-sentinelle-routes/`](U-08-sentinelle-routes/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-09 | Panneaux solaires sous le climat de Djibouti (banc PV) | [`U-09-banc-pv/`](U-09-banc-pv/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-10 | Compteur qui prédit la facture | [`U-10-compteur-facture/`](U-10-compteur-facture/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | **II. Exploration scientifique** | | | |
-| E-01 | Hoverboard magnétique | — | À venir |
+| E-01 | Hoverboard magnétique | [`E-01-hoverboard-magnetique/`](E-01-hoverboard-magnetique/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | **E-02** | **Bras et main robotiques** | [`E-02-bras-main/`](E-02-bras-main/) | **Phase 1 (main) : code testé sur Wokwi, matériel en commande ; gant conçu (code compilé, pas essayé)** |
-| E-03 | Main bionique | — | À venir |
-| E-04 | Bobine Tesla musicale | — | À venir |
-| E-05 | Route qui recharge | — | À venir |
-| E-06 | Drone piloté par les doigts | — | Conception en cours |
-| E-07 | Volant d'inertie | — | À venir |
-| E-08 | Moteur Stirling solaire | — | À venir |
-| E-09 | Énergie des vagues | — | À venir |
-| E-10 | Batterie de sable | — | À venir |
+| E-03 | Main bionique | [`E-03-main-bionique/`](E-03-main-bionique/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-04 | Bobine Tesla musicale | [`E-04-bobine-tesla/`](E-04-bobine-tesla/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-05 | Route qui recharge | [`E-05-route-recharge/`](E-05-route-recharge/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-06 | Drone piloté par les doigts | [`E-06-drone-doigts/`](E-06-drone-doigts/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-07 | Volant d'inertie | [`E-07-volant-inertie/`](E-07-volant-inertie/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-08 | Moteur Stirling solaire | [`E-08-stirling-solaire/`](E-08-stirling-solaire/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-09 | Énergie des vagues | [`E-09-energie-vagues/`](E-09-energie-vagues/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-10 | Batterie de sable | [`E-10-batterie-sable/`](E-10-batterie-sable/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 
 Objectif : au moins 11 projets réalisés d'ici la fin du cursus.
 

@@ -30,8 +30,9 @@ programme écrit.** Tous les chiffres sont des estimations.
   parallèle. Raison : courant de bobine **constant ≈ 1,9 A** avec ou sans véhicule. La série-série
   donnerait ≈ 25 A sans récepteur à 12 V : **refusée** pour la piste, gardée pour une comparaison à ≤ 6 V.
 - **Onduleur** : un demi-pont par bobine, **IR2184** + 2 **IRFZ44N**, bus **15 V** (6 V pour les premiers
-  essais), même signal 100 kHz pour tous, chaque bobine activée par sa broche **SD** (10 kΩ vers la masse
-  → tout éteint au démarrage). SD sur GPIO 4, 13, 14, 16, 17, 18, 19, 23.
+  essais), même signal 100 kHz pour tous, chaque bobine activée par sa broche **SD** (**active au niveau haut** :
+  10 kΩ vers le 3,3 V → tout éteint au démarrage ; SD = 0 allume ; *corrigé le 19/12/2026*). Drivers
+  alimentés par une **source 12 V séparée** (l'IR2184 demande ≥ 10 V ; le bus peut valoir 6 V). SD sur GPIO 4, 13, 14, 16, 17, 18, 19, 23.
 - **Détection** : capteur Hall (DRV5023, ou A3144 alimenté en 5 V) au centre de chaque bobine, sortie
   tirée à 3,3 V ; GPIO 34, 35, 36, 39, 32, 33, 26, 27. **Aimant 40 mm devant le centre** du récepteur :
   capteur `i` → allumer `i`, éteindre `i − 1`. Une seule bobine à la fois ; extinction après 0,5 s sans passage.
@@ -44,10 +45,11 @@ programme écrit.** Tous les chiffres sont des estimations.
   bobine coulissant gradué (décalage) et cales (distance). **Pas de LiPo.**
 - **Piste** : contreplaqué 1 200 × 250 mm, 8 bobines encastrées, couvercle acrylique 2 mm, distance
   nominale **10 mm** entre bobines. Aucun métal ferreux à moins de 5 cm. PETG partout.
-- **Estimations clés** : k ≈ 0,46 à 10 mm (modèle filaire, surestimé de 10-20 %) ; ≈ 5 W reçus ;
-  η DC-DC ≈ 75 % en théorie, **50-65 % attendus** ; recharge arrêtée au-delà de ≈ ± 17 mm de décalage ;
-  ≈ 4,7 J reçus contre ≈ 7,6 J consommés par passage à 0,3 m/s → **bilan négatif**, il faudrait des
-  bobines sur ≈ 90 % de la piste (à vérifier, T9).
+- **Estimations clés** : k ≈ 0,46 à 10 mm (modèle filaire, surestimé de 10-20 %) ; ≈ 4,5 à 6,5 W reçus ;
+  η DC-DC ≈ 72 % en théorie, **50-65 % attendus** ; recharge arrêtée au-delà de ≈ ± 15 mm de décalage
+  (± 10 mm si k − 15 %) ; ≈ 3,9 à 5,8 J reçus contre ≈ 7,6 J consommés par passage à 0,3 m/s →
+  **bilan négatif** : ≈ 70 % de piste équipée (modèle filaire) ou plus que 100 % (k − 15 %), donc il faut
+  mieux coupler (à vérifier, T9). Courant moyen du bus ≈ 1,2 A à 5 mm (2,6 A eff. seulement en alternatif).
 - **Programme** : pas encore écrit. Architecture et liste des fonctions dans le README (rubrique 10) :
   `activerBobine()` seule fonction qui touche aux SD, `isrHall()`, `verifierSecurite()`, `arretUrgence()`,
   `balayageFrequence()`, `bilanPassage()`, journal CSV. Simulation Wokwi (S0) d'abord.

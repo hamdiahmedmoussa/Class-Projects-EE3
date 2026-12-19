@@ -2,8 +2,10 @@
 
 **Toutes les valeurs de ce document sont des estimations** tant que les essais (`essais.md`) ne les ont
 pas confirmées. Chaque section donne les hypothèses, la formule, le calcul et le résultat. Les calculs
-numériques (couplage, puissances) ont été faits avec un petit script Python (méthode décrite au § 3 et
-au § 6) ; ils sont à refaire avec les valeurs mesurées de L, R et k.
+numériques (couplage, puissances) ont été faits avec un petit script Python (méthode décrite aux § 4, 6
+et 8) et **refaits le 19/12/2026** pour ce dossier ; ils sont à refaire avec les valeurs mesurées de L, R
+et k. Convention : `V1 = (√2/π) · U_bus` est la valeur efficace du fondamental du signal carré d'un
+demi-pont (0 à U_bus) ; la puissance reçue est `P = Vdc² / R_dc`.
 
 ## 1. Hypothèses de départ
 
@@ -55,7 +57,7 @@ fait de brins isolés de 0,1 mm (< 2δ) : tout le cuivre travaille.
 - Section : 60 × π × (0,05 mm)² ≈ 0,47 mm².
 - Longueur par bobine : 15 spires × π × 55 mm ≈ 2,6 m (+ 0,4 m de sorties).
 - Résistance en continu : `R = ρ·l/S = 1,72 × 10⁻⁸ × 2,6 / 0,47 × 10⁻⁶ ≈ 0,095 Ω`.
-- En alternatif, avec les effets de proximité entre spires, on suppose **R ≈ 0,2 Ω** (hypothèse prudente).
+- En alternatif, avec les effets de proximité entre spires, on suppose **R ≈ 0,22 Ω** (≈ 2,3 × la résistance continue, hypothèse prudente).
 - Qualité : `Q = ωL / R ≈ 10,9 / 0,22 ≈ 50`.
 - Densité de courant à 1,9 A : 1,9 / 0,47 ≈ 4 A/mm² : acceptable pour une bobine plate allumée par
   intermittence (à vérifier par l'essai d'échauffement T5).
@@ -188,9 +190,17 @@ de pertes à 100 kHz et ne sature pas à 2-3 A.
 | Bobine L1 | Tension `ωL1 · I1` | ≈ 21 V eff. (30 V crête) | Isolation du Litz suffisante |
 | C1 | Tension `I1 / (ωC1)` ; courant | ≈ 14 V eff. ; 1,9 A | Film ≥ 250 V, **2-3 en parallèle** pour partager le courant (vérifier le courant admissible à 100 kHz sur la fiche) |
 | Cf | Tension ≈ V1 | ≈ 7 V eff. | Film ≥ 250 V |
-| Lf | Courant d'entrée | ≤ 2,6 A eff. (k = 0,66) | Litz, tore T106-2 |
+| Lf | Courant d'entrée (alternatif, dans Lf et les MOSFET ; le courant moyen du bus vaut `P_entrée / 15 V` ≈ 1,2 A) | ≤ 2,6 A eff. (k = 0,66) | Litz, tore T106-2 |
 | Pertes de L1 allumée à vide | `R · I1²` | ≈ 0,22 × 1,9² ≈ 0,8 W | Une seule bobine allumée, extinction après 0,5 s |
 | MOSFET IRFZ44N | Conduction `Rds · I²` | < 0,1 W | Pas de radiateur prévu (vérifier < 60 °C en T5) |
+
+### Alimentation des drivers (correction du 19/12/2026)
+
+L'IR2184 demande **VCC = 10 à 20 V**. Il ne peut donc pas être alimenté par un bus de 6 V (premiers
+essais) : les drivers sont alimentés par une source **12 V séparée** (2ᵉ sortie de l'alimentation de
+laboratoire ou module abaisseur), qui sert aussi à charger le condensateur de bootstrap. À 12 V de
+tension de grille, l'IRFZ44N (VGS(th) 2-4 V) est bien saturé. Le bus de puissance peut alors valoir 6 V
+puis 15 V sans toucher au circuit de commande.
 
 ### Commutation douce
 
@@ -228,28 +238,35 @@ I2 = V2 / (R2 + R_ac)        P_ac = I2² · R_ac        Vdc ≈ (π / (2√2)) �
 
 ### Résultats (bus 15 V, I1 ≈ 1,9 A, Q = 50, pertes fixes de l'onduleur 0,3 W)
 
-Charge continue équivalente R_dc = 14 Ω (le module CC/CV qui tire ≈ 6 W sous ≈ 9 V) :
+Charge continue équivalente R_dc = 14 Ω (le module CC/CV qui tire ≈ 6 W sous ≈ 9 V). Modèle : pertes
+de la bobine de piste `R·I1²`, pertes de la bobine du véhicule `R·I2²`, pertes fixes de l'onduleur 0,3 W,
+chute de 0,9 V dans le pont de diodes. `P reçue = Vdc² / R_dc`, `η = P reçue / P entrée`.
 
 | k (distance, centré) | P entrée (W) | Vdc (V) | P reçue DC (W) | η DC-DC |
 |---|---|---|---|---|
-| 0,66 (5 mm) | ≈ 18 | ≈ 14 | ≈ 15 | ≈ 85 % |
-| 0,52 (≈ 8 mm) | ≈ 11,5 | ≈ 11 | ≈ 9,3 | ≈ 81 % |
-| 0,46 (10 mm) | ≈ 9,2 | ≈ 9,6 | ≈ 7,2 | ≈ 78 % |
-| 0,34 (15 mm) | ≈ 5,5 | ≈ 6,9 | ≈ 3,8 | ≈ 69 % |
-| 0,25 (20 mm) | ≈ 3,5 | ≈ 4,8 | ≈ 2,0 | ≈ 56 % |
-| 0,15 (30 mm) | ≈ 2,0 | ≈ 2,5 | ≈ 0,6 | ≈ 32 % |
+| 0,66 (5 mm) | ≈ 17 | ≈ 14,0 | ≈ 14 | ≈ 81 % |
+| 0,52 (≈ 8 mm) | ≈ 11 | ≈ 10,9 | ≈ 8,4 | ≈ 76 % |
+| 0,46 (10 mm) | ≈ 9,0 | ≈ 9,5 | ≈ 6,5 | ≈ 72 % |
+| 0,34 (15 mm) | ≈ 5,4 | ≈ 6,8 | ≈ 3,3 | ≈ 61 % |
+| 0,25 (20 mm) | ≈ 3,4 | ≈ 4,8 | ≈ 1,6 | ≈ 47 % |
+| 0,15 (30 mm) | ≈ 1,9 | ≈ 2,5 | ≈ 0,4 | ≈ 23 % |
 | 0 (pas de véhicule) | ≈ 1,1 | 0 | 0 | 0 |
 
-Ces rendements sont des **plafonds du modèle** (pas de pertes de commutation détaillées, Q supposé, pas
-de pertes du module CC/CV). On attend en pratique **50 à 65 %** à 10 mm : c'est l'exigence X3 (≥ 50 %).
+Si `k` est surestimé de 15 % (voir § 4), à 10 mm : `k = 0,39` → P reçue ≈ 4,5 W, η ≈ 67 %.
 
-Avec le module CC/CV limité à 5,2 V × 1 A ≈ 5,2 W en sortie (≈ 6 W en entrée), la puissance réellement
-tirée à 10 mm est plafonnée à ≈ 6 W.
+Ces rendements sont des **plafonds du modèle** (pas de pertes de commutation détaillées, Q supposé, pas
+de pertes du module CC/CV, qui valent encore ≈ 10 à 15 %). On attend en pratique **50 à 65 %** à 10 mm :
+c'est l'exigence X3 (≥ 50 %).
+
+Le module CC/CV limité à 5,2 V × 1 A ≈ 5,2 W en sortie (≈ 6 W en entrée) plafonne la puissance reçue :
+à 10 mm, **≈ 4,5 à 6 W** selon que `k` est surestimé ou non (6,5 W calculés sans plafond).
 
 ### Courant d'entrée maximal
 
-À 5 mm (k ≈ 0,66) et charge de 14 Ω : courant du bus ≈ 2,6 A. L'INA219 (3,2 A max) et le fusible de 3 A
-conviennent ; ne pas descendre sous 6 mm de distance à 15 V.
+À 5 mm (k ≈ 0,66) et charge de 14 Ω : P entrée ≈ 17 W, donc courant **moyen du bus** ≈ 17 / 15 ≈ 1,2 A
+(le courant alternatif de 2,6 A eff. ne circule que dans Lf et les MOSFET : *erreur corrigée, le dossier
+confondait les deux*). L'INA219 (3,2 A max) et le fusible de 3 A conviennent largement ; on garde la règle
+« ne pas descendre sous 6 mm de distance à 15 V » par prudence (MOSFET, Lf).
 
 ### Tension à vide (véhicule arrêté, supercondensateurs pleins)
 
@@ -266,8 +283,9 @@ véhicule annonce 5,2 V.
 ### Seuil de recharge
 
 Le module CC/CV a besoin d'environ 1,5 V de marge au-dessus de sa sortie : à 5,2 V de consigne, il lui
-faut Vdc ≳ 6,7 V, soit **k ≳ 0,33**. À 10 mm de distance, cela correspond à un décalage d'environ
-**± 17 mm**. Quand les supercondensateurs sont peu chargés (3 V par exemple), le module laisse passer du
+faut Vdc ≳ 6,7 V, soit **k ≳ 0,34** (modèle ci-dessus). À 10 mm de distance, cela correspond à un décalage d'environ
+**± 15 mm** ; si `k` est surestimé de 15 %, il faut `k` calculé ≳ 0,40 et le décalage admis tombe à
+environ **± 10 mm**. Quand les supercondensateurs sont peu chargés (3 V par exemple), le module laisse passer du
 courant dès que Vdc dépasse ≈ 4 V : la zone utile s'élargit.
 
 ## 9. Supercondensateurs : énergie et temps de charge
@@ -279,7 +297,8 @@ courant dès que Vdc dépasse ≈ 4 V : la zone utile s'élargit.
 E = ½ · C · (V_max² − V_min²) = 0,5 × 12,5 × (27,04 − 4,0) ≈ 144 J
 ```
 
-- Temps de charge à courant constant de 1 A :
+- Temps de charge à courant constant de 1 A (sortie du module, sans compter la consommation du véhicule
+  pendant la charge) :
 
 ```
 t = C · ΔV / I = 12,5 × (5,2 − 2,0) / 1 ≈ 40 s
@@ -293,45 +312,55 @@ t = C · ΔV / I = 12,5 × (5,2 − 2,0) / 1 ≈ 40 s
 |---|---|---|
 | ESP32-C3 en émission ESP-NOW + INA219 | ≈ 70 mA sous 5 V | ≈ 0,35 W |
 | 2 moteurs N20 sous 5 V, à 0,3 m/s | ≈ 0,12 A chacun (à mesurer) | ≈ 1,2 W |
+| DRV8833 (pertes de conduction) | ≈ 0,05 W | ≈ 0,05 W |
 | Rendement de l'élévateur MT3608 | ≈ 85 % | — |
-| **Total pris aux supercondensateurs** | | **≈ 1,9 W** |
+| **Total pris aux supercondensateurs** | (0,35 + 1,2 + 0,05) / 0,85 | **≈ 1,9 W** |
 
 Résistance au roulement (vérification) : `P = Crr · m · g · v = 0,03 × 0,25 × 9,81 × 0,3 ≈ 0,02 W` :
 négligeable ; ce sont les pertes du moteur et de l'électronique qui comptent.
 
-Autonomie : `144 J / 1,9 W ≈ 75 s`, soit ≈ 23 m à 0,3 m/s (≈ 19 passages de 1,2 m sans recharge).
+Autonomie : `144 J / 1,9 W ≈ 76 s`, soit ≈ 23 m à 0,3 m/s (≈ 19 passages de 1,2 m sans recharge).
 
 Vitesse maximale (vérification) : roue Ø 34 mm à 300 tr/min sous 6 V →
 `v = π × 0,034 × 300/60 ≈ 0,53 m/s` ; un peu moins sous 5 V et en charge.
 
 ## 11. Bilan d'énergie d'un passage
 
-Puissance reçue selon la position le long de la piste (distance 10 mm, R_dc 14 Ω, modèle du § 8) :
+Puissance reçue selon la position le long de la piste (distance 10 mm, R_dc 14 Ω, modèle du § 8). Le
+récepteur est à l'écart `x` du centre de la bobine allumée, de 0 à 40 mm (il change de bobine à 40 mm) :
 
 | Écart au centre de la bobine (mm) | 0 | 10 | 20 | 30 | 40 |
 |---|---|---|---|---|---|
-| k | 0,46 | 0,40 | 0,28 | 0,15 | 0,05 |
-| P reçue DC (W, modèle) | ≈ 7,2 | ≈ 5,4 | ≈ 2,5 | ≈ 0,6 | ≈ 0 |
+| k (modèle filaire) | 0,46 | 0,40 | 0,28 | 0,15 | 0,05 |
+| P reçue DC (W), modèle filaire | ≈ 6,5 | ≈ 4,9 | ≈ 2,1 | ≈ 0,5 | ≈ 0 |
+| P reçue DC (W), `k × 0,85` | ≈ 4,5 | ≈ 3,4 | ≈ 1,4 | ≈ 0,3 | 0 |
 
-Puissance moyenne sur un pas de 80 mm (méthode des trapèzes, de 0 à 40 mm) :
+Puissance moyenne sur un pas de 80 mm (méthode des trapèzes, de 0 à 40 mm ; le profil est symétrique) :
 
 ```
-P_moy ≈ (7,2/2 + 5,4 + 2,5 + 0,6 + 0/2) × 10 / 40 ≈ 3,0 W
+modèle filaire : P_moy ≈ (6,5/2 + 4,9 + 2,1 + 0,5 + 0/2) × 10 / 40 ≈ 2,7 W
+k × 0,85       : P_moy ≈ (4,5/2 + 3,4 + 1,4 + 0,3 + 0/2) × 10 / 40 ≈ 1,8 W
 ```
 
-En corrigeant la surestimation de k (k × 0,85, donc P × 0,72) : **P_moy ≈ 2,2 W** sur la partie équipée.
+Avec le cas prudent (**P_moy ≈ 1,8 W** sur la partie équipée) :
 
 | | Calcul | Résultat estimé |
 |---|---|---|
-| Énergie reçue sur les 8 bobines à v = 0,3 m/s | 2,2 W × 0,64 m / 0,3 m/s | ≈ 4,7 J |
+| Énergie reçue sur les 8 bobines à v = 0,3 m/s | 1,8 W × 0,64 m / 0,3 m/s | ≈ 3,9 J |
 | Énergie consommée sur 1,2 m à 0,3 m/s | 1,9 W × 1,2 m / 0,3 m/s | ≈ 7,6 J |
-| Rapport reçu / consommé | 4,7 / 7,6 | ≈ 0,6 |
+| Rapport reçu / consommé | 3,9 / 7,6 | ≈ 0,5 |
+
+(avec le modèle filaire non corrigé : ≈ 5,8 J reçus, rapport ≈ 0,75.)
 
 Si la consommation du véhicule ne dépend presque pas de la vitesse (électronique et pertes à vide des
-moteurs), le rapport ne dépend pas non plus de la vitesse : `(2,2 × 0,64) / (1,9 × 1,2) ≈ 0,62`. Pour un
-bilan nul, il faudrait une part équipée de la piste d'environ `1,9 / 2,2 ≈ 86 %`, ou un meilleur couplage
-moyen (bobines rectangulaires, ferrite, deux bobines allumées ensemble). **C'est l'hypothèse que l'essai
-T9 doit confirmer ou infirmer.**
+moteurs), le rapport ne dépend pas non plus de la vitesse : `(1,8 × 0,64) / (1,9 × 1,2) ≈ 0,5`. Pour un
+bilan nul avec des bobines identiques au même pas, il faudrait une part équipée de `1,9 / 1,8 ≈ 105 %`
+(cas prudent) ou `1,9 / 2,7 ≈ 70 %` (modèle filaire) : **la piste entièrement équipée ne suffirait pas**
+dans le cas prudent. Il faut donc un meilleur couplage moyen (bobines rectangulaires, ferrite, deux
+bobines allumées ensemble). Ce calcul suppose aussi une charge constante de 14 Ω : quand `Vdc` passe sous
+≈ 6,7 V, le module CC/CV ne charge plus (supercondensateurs pleins de 5,2 V) : le bilan réel peut être
+**plus faible** ; avec des supercondensateurs à 3,5 V, il peut être meilleur. **C'est l'hypothèse que
+l'essai T9 doit confirmer ou infirmer.**
 
 Rendement dynamique d'un passage :
 
@@ -340,7 +369,8 @@ Rendement dynamique d'un passage :
 ```
 
 Il sera **plus faible** que le rendement statique centré, car la bobine allumée consomme ses pertes à vide
-(≈ 1,1 W) même quand le récepteur est loin de son centre. Estimation grossière : ≈ 40 à 55 %.
+(≈ 1,1 W) même quand le récepteur est loin de son centre. Rapport des moyennes du modèle : ≈ 58 % (modèle
+filaire), ≈ 51 % (`k × 0,85`) ; estimation grossière : **≈ 40 à 55 %**.
 
 ## 12. Commutation : contraintes de temps
 
@@ -367,15 +397,17 @@ Sur l'axe, loin de la bobine (z ≫ r) : `B ≈ μ0 · N · I · r² / (2 z³)` 
 |---|---|---|
 | B crête estimé | ≈ 19 µT | ≈ 2,4 µT |
 
-Le niveau de référence ICNIRP 2010 pour le public, de 3 kHz à 10 MHz, est de 27 µT (valeur efficace). On
-le respecte à partir de ≈ 10 cm d'une bobine active (valeurs à confirmer avec un appareil de mesure si
-possible). D'où la règle : mains à plus de 10 cm des bobines actives, pas de porteur d'implant
+Le niveau de référence ICNIRP 2010 pour le public, de 3 kHz à 10 MHz, est de 27 µT (valeur **efficace**).
+Les valeurs ci-dessus sont des valeurs de crête : 19 µT crête à 10 cm = 13,5 µT efficaces, soit la moitié
+du niveau de référence ; le niveau de 27 µT efficaces (38 µT crête) est atteint vers 8 cm de la bobine
+(calcul sur l'axe, approximation de bobine ponctuelle, peu précise si près). On garde 10 cm comme règle
+simple (valeurs à confirmer avec un appareil de mesure si possible). D'où la règle : mains à plus de 10 cm des bobines actives, pas de porteur d'implant
 électronique à proximité.
 
 ## 14. Coût de l'énergie des essais
 
 ```
-100 h × 10 W = 1 kWh ;  1 kWh × 0,28 USD/kWh ≈ 0,28 USD ≈ 50 FDJ
+100 h × 10 W = 1 kWh ;  1 kWh × 0,28 USD/kWh ≈ 0,28 USD ≈ 50 FDJ   (0,28 × 177,7 ≈ 49,8)
 ```
 
 (prix de 2022, Africa Energy Portal ; 1 USD ≈ 177,7 FDJ).

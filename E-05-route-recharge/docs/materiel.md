@@ -13,21 +13,21 @@ Statuts possibles : À commander / Commandé / Reçu / Fablab (prêté).
 | Pièce | Référence courante | Qté | Caractéristiques utiles | Rôle | Prix estimé (total) | Où | Statut |
 |---|---|---|---|---|---|---|---|
 | Carte ESP32 | ESP32-DevKitC (ESP32-WROOM-32) | 2 (1 + 1 de rechange) | 3,3 V, LEDC jusqu'à plusieurs MHz, ESP-NOW, 20 GPIO utilisables | Cerveau de la piste | ≈ 14 USD | À compléter | À commander |
-| Driver de demi-pont | **IR2184** (DIP-8) | 10 (8 + 2) | VCC 10-20 V, entrées compatibles 3,3 V (à vérifier), temps mort ≈ 0,4 µs, broche SD | Commande les 2 MOSFET d'une bobine | ≈ 15 USD | À compléter | À commander |
+| Driver de demi-pont | **IR2184** (DIP-8) | 10 (8 + 2) | VCC 10-20 V (source 12 V séparée), entrées compatibles 3,3 V (à vérifier), temps mort ≈ 0,4 µs, broche SD **active au niveau haut** (SD = 1 : coupé) | Commande les 2 MOSFET d'une bobine | ≈ 15 USD | À compléter | À commander |
 | MOSFET canal N | **IRFZ44N** (TO-220) | 18 (16 + 2) | 55 V, ≈ 17,5 mΩ, grille commandée en 15 V | Interrupteurs du demi-pont | ≈ 12 USD | À compléter | À commander |
 | Diode rapide de bootstrap | UF4007 | 10 | 1 000 V, récupération 75 ns | Alimente le côté haut de l'IR2184 | ≈ 2 USD | À compléter | À commander |
 | Condensateurs céramique | 1 µF 50 V (bootstrap), 100 nF, 10 µF 25 V | 10 de chaque | — | Bootstrap, découplage | ≈ 5 USD | À compléter | À commander |
-| Résistances | 10 Ω (grilles), 10 kΩ (SD, tirages), 1 kΩ, 4,7 kΩ | 20 de chaque | 1/4 W | Grilles, tirages, filtres | ≈ 2 USD | À compléter | Fablab ? |
+| Résistances | 10 Ω (grilles), 10 kΩ (SD vers le 3,3 V, tirages), 1 kΩ, 4,7 kΩ | 20 de chaque | 1/4 W | Grilles, tirages, filtres | ≈ 2 USD | À compléter | Fablab ? |
 | Capteur à effet Hall | **DRV5023** (TO-92) ; à défaut A3144 (alimenté en 5 V) | 10 (8 + 2) | Unipolaire, sortie à collecteur ouvert, 2,5-38 V | Détecte l'aimant du véhicule au-dessus de chaque bobine | ≈ 12 USD | À compléter | À commander |
 | Mesure de puissance | Module **INA219** | 1 | Bus ≤ 26 V, shunt 0,1 Ω → 3,2 A max, I²C | Puissance d'entrée de la piste | ≈ 3 USD | À compléter | À commander |
 | Sonde de température | **DS18B20** (boîtier TO-92 ou étanche) | 4 | −55 à +125 °C, ± 0,5 °C, 1-Wire | Bobine, `C1`, `Lf`, ambiance | ≈ 8 USD | À compléter | À commander |
-| Régulateur 5 V | Module abaisseur **MP1584** | 2 (1 + 1) | Entrée ≤ 28 V, 5 V / ≈ 2 A | ESP32 et capteurs Hall depuis le bus 15 V | ≈ 2 USD | À compléter | À commander |
+| Régulateurs 5 V et 12 V | Module abaisseur **MP1584** | 3 (5 V, 12 V, 1 de rechange) | Entrée ≤ 28 V, ≈ 2 A ; le module 12 V demande une entrée ≥ 15 V (à 6 V : 2ᵉ sortie de l'alimentation de labo) | 5 V : ESP32 et capteurs Hall ; 12 V : alimentation des drivers IR2184 | ≈ 3 USD | À compléter | À commander |
 | Fusible | Porte-fusible + fusibles 5 × 20 mm 3 A | 1 + 5 | — | Protection du bus | ≈ 3 USD | À compléter | À commander |
 | Diode de protection | Schottky 5 A (SB560 ou équivalent) | 1 | — | Inversion de polarité du bus | ≈ 1 USD | À compléter | À commander |
 | Arrêt d'urgence | Bouton à coup de poing, contact NF 10 A | 1 | — | Coupe le + du bus 15 V | ≈ 6 USD | À compléter | À commander |
 | Bouton d'arrêt logiciel | Poussoir NF | 1 | — | Arrêt par le programme | ≈ 1 USD | À compléter | Fablab ? |
 | Plaques à souder, borniers, connecteurs, fils | — | lot | Fils de 1 mm² pour le bus | Câblage des 8 étages | ≈ 15 USD | À compléter | À commander |
-| **Sous-total** | | | | | **≈ 101 USD** | | |
+| **Sous-total** | | | | | **≈ 102 USD** | | |
 
 ## 2. Bobines et résonance
 
@@ -88,12 +88,12 @@ bobines Qi du commerce (type A11, ≈ 6 µH, Ø ≈ 43-53 mm) ; dans ce cas, ref
 
 | Groupe | Prix estimé |
 |---|---|
-| 1. Électronique de la piste | ≈ 101 USD |
+| 1. Électronique de la piste | ≈ 102 USD |
 | 2. Bobines et résonance | ≈ 90 USD |
 | 3. Véhicule | ≈ 68 USD |
 | 4. Piste et mécanique | ≈ 73 USD |
 | 5. Charges et mesure | ≈ 27 USD |
-| **Total** | **≈ 360 USD ≈ 64 000 FDJ** |
+| **Total** (somme : ≈ 360 USD) | **≈ 360 USD ≈ 64 000 FDJ** |
 | **Avec 15 % d'imprévus** | **≈ 415 USD ≈ 73 700 FDJ** |
 
 **Non compris** : frais de port et de douane (à compléter), et le matériel supposé prêté.
@@ -125,5 +125,5 @@ bobines Qi du commerce (type A11, ≈ 6 µH, Ø ≈ 43-53 mm) ; dans ce cas, ref
 | **IR2104** à la place de l'IR2184 | Entrée haute garantie à partir de 3 V seulement : marge trop faible avec les 3,3 V de l'ESP32 |
 | **A3144 alimenté en 3,3 V** | Ne fonctionne pas sous 4,5 V. L'alimenter en 5 V avec la sortie tirée à 3,3 V, ou prendre un DRV5023 |
 | **Fil émaillé épais** (≥ 0,8 mm) | Effet de peau (δ ≈ 0,21 mm à 100 kHz) : résistance en alternatif élevée, Q bas |
-| **INA219 au-delà de 3,2 A** | Shunt de 0,1 Ω : saturé. Suffisant ici (courant du bus ≤ 2,6 A estimé) |
+| **INA219 au-delà de 3,2 A** | Shunt de 0,1 Ω : saturé. Suffisant ici (courant moyen du bus ≈ 1,2 A estimé à 5 mm ; 2,6 A eff. seulement en alternatif dans Lf et les MOSFET) |
 | **Supercondensateur branché directement** sur la sortie redressée | Vide, c'est un court-circuit : courant non limité. Toujours le module CC/CV |

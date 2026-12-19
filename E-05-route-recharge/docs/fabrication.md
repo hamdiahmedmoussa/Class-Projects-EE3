@@ -85,19 +85,19 @@ Composer chaque valeur avec 2 ou 3 condensateurs film en parallèle (assortiment
 ## Étape 1 : un étage de puissance (demi-pont)
 
 1. Sur une plaque à souder, monter un étage : IR2184, 2 IRFZ44N, diode UF4007, condensateur de bootstrap
-   1 µF, résistances de grille 10 Ω, résistance de 10 kΩ de SD vers la masse, découplage 10 µF + 100 nF.
+   1 µF, résistances de grille 10 Ω, résistance de 10 kΩ de SD vers le **3,3 V** (SD = 1 coupe le driver), alimentation du driver par la source **12 V** séparée, découplage 10 µF + 100 nF.
 2. **Boucle de puissance la plus courte possible** : condensateur de découplage, MOSFET haut, MOSFET bas
    très proches les uns des autres ; fils de 1 mm² pour le bus.
 3. Masse en étoile : la masse de l'ESP32 et des capteurs rejoint la masse de puissance en **un seul point**.
 4. Premier essai **sans bobine** : point milieu sur une résistance de 10 Ω en série avec un condensateur
-   de 1 µF (essai T1), bus à 6 V, alimentation limitée à 0,5 A.
+   de 1 µF (essai T1), bus à 6 V (drivers sur la source 12 V), alimentation limitée à 0,5 A.
 5. Oscilloscope sur le point milieu : signal carré propre de 0 à 6 V à 100 kHz, temps mort visible
    (≈ 0,4 µs), pas d'oscillation forte sur les fronts. Si oscillations : rapprocher le découplage,
    raccourcir les fils de grille.
-6. Vérifier que SD à 0 arrête tout et qu'à la mise sous tension de l'ESP32 la sortie reste à zéro.
+6. Vérifier que SD au niveau **haut** (1) arrête tout, que SD au niveau bas (0) laisse passer le signal, et qu'à la mise sous tension de l'ESP32 la sortie reste à zéro.
 
 Puis, une fois l'étape 3 (banc) validée, fabriquer les 8 étages identiques (2 étages par plaque à souder,
-4 plaques), avec un connecteur par étage : +15 V, masse, IN, SD, sortie point milieu.
+4 plaques), avec un connecteur par étage : +U_bus, +12 V (driver), masse, IN, SD, sortie point milieu.
 
 ## Étape 2 : banc de mesure (une paire de bobines)
 
@@ -125,8 +125,9 @@ Puis, une fois l'étape 3 (banc) validée, fabriquer les 8 étages identiques (2
 ### 4.1 Base
 
 1. Contreplaqué 1 200 × 250 × 12 mm ; tracer l'axe central.
-2. Repérer 8 centres de bobine au pas de **80 mm**, le premier à 280 mm du bord de départ (zone d'élan de
-   280 mm, zone de sortie de 280 mm).
+2. Repérer 8 centres de bobine au pas de **80 mm**, le premier à **320 mm** du bord de départ (les 8 bobines
+   équipent de 280 à 920 mm : zone d'élan de 280 mm, zone de sortie de 280 mm ; dernier centre : 880 mm).
+   *(Corrigé le 19/12/2026 : « 280 mm » était le début de la zone équipée, pas le centre de la première bobine.)*
 3. Lamages Ø 74 mm × 4 mm de profondeur (défonceuse ou scie cloche + ciseau) ; trou de Ø 10 mm au centre
    de chaque lamage pour les fils et le capteur Hall.
 4. Rainure sous la planche pour passer les fils vers les cartes, placées en bout de piste (côté départ).

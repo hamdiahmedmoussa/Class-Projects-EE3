@@ -113,7 +113,7 @@ entre les bobines.
 |---|---|---|---|
 | X1 | Fréquence de travail | ≈ 100 kHz, réglée à la résonance mesurée | Essai T2 |
 | X2 | Puissance reçue en continu (DC), bobines centrées, écart 10 mm | ≥ 3 W | Essai T3 |
-| X3 | Rendement continu-continu (bus 15 V → sortie redressée), centré, 10 mm | ≥ 50 % (plafond théorique ≈ 75 %) | Essai T3 |
+| X3 | Rendement continu-continu (bus 15 V → sortie redressée), centré, 10 mm | ≥ 50 % (plafond du modèle ≈ 72 %) | Essai T3 |
 | X4 | Courbe de rendement selon la **distance** | 5 points au moins entre 6 et 30 mm | Essai T3 |
 | X5 | Courbe de rendement selon le **décalage** latéral | 5 points au moins entre 0 et 40 mm, à 10 mm de distance | Essai T4 |
 | X6 | Échauffement | Bobines et condensateurs < 60 °C après 10 min à pleine puissance (ambiance ≤ 35 °C) | Essai T5 |
@@ -188,7 +188,8 @@ bobines dépend seulement de `k` et de la **qualité** `Q = ωL / R` des bobines
 η_max = k²Q1Q2 / (1 + √(1 + k²Q1Q2))²
 ```
 
-Avec Q ≈ 50 : η_max ≈ 92 % pour k = 0,46, ≈ 77 % pour k = 0,15, et ≈ 46 % pour k = 0,05. **Le rendement
+Avec Q ≈ 50 : η_max ≈ 92 % pour k = 0,46, ≈ 77 % pour k = 0,15, et ≈ 46 % pour k = 0,05
+(valeurs recalculées le 19/12/2026). **Le rendement
 s'effondre quand les bobines s'éloignent ou se décalent** : c'est exactement ce que le projet mesure.
 
 ### Le circuit retenu : LCC côté piste, série côté véhicule
@@ -216,7 +217,8 @@ raison principale du choix (rubrique 5).
 ### La commutation : une seule bobine allumée
 
 Chaque bobine a son propre demi-pont. Tous les demi-ponts reçoivent le même signal à 100 kHz, mais
-chacun n'est **activé** que par sa broche `SD` (arrêt) : l'ESP32 n'allume que la bobine sous le véhicule.
+chacun n'est **activé** que par sa broche `SD` (*shutdown*, **active au niveau haut** sur l'IR2184 :
+SD = 1 coupe le driver, SD = 0 le laisse travailler) : l'ESP32 n'allume que la bobine sous le véhicule.
 Un **capteur à effet Hall** est placé au centre de chaque bobine ; un petit aimant fixé sous le véhicule,
 **40 mm devant** le centre de la bobine réceptrice (la moitié du pas de 80 mm), le déclenche. Quand le
 capteur `i` voit l'aimant, le récepteur arrive à 40 mm de la bobine `i` : l'ESP32 allume la bobine `i`
@@ -289,7 +291,7 @@ Résumé (détail, hypothèses et formules dans [`docs/calculs.md`](docs/calculs
 | Grandeur | Valeur estimée |
 |---|---|
 | Bobine | 15 spires de Litz, Ø intérieur 40 mm, Ø extérieur 70 mm ; L ≈ 17 µH (formule de Wheeler) |
-| Résistance en alternatif, qualité | R ≈ 0,2 Ω, Q ≈ 50 (hypothèse prudente) |
+| Résistance en alternatif, qualité | R ≈ 0,22 Ω (0,095 Ω en continu), Q ≈ 50 (hypothèse prudente) |
 | Fréquence de travail | f ≈ 100 kHz ; ωL ≈ 10,9 Ω |
 | Condensateur série du véhicule `C2` | ≈ 146 nF → 150 nF (f0 ≈ 98,5 kHz) |
 | Réseau LCC de la piste | `Lf` ≈ 5,6 µH (≈ 20 spires sur tore T106-2), `Cf` ≈ 450 nF, `C1` ≈ 215 nF |
@@ -297,27 +299,30 @@ Résumé (détail, hypothèses et formules dans [`docs/calculs.md`](docs/calculs
 | Courant de la bobine active | ≈ 1,9 A efficaces, **avec ou sans véhicule** |
 | Tensions sur les composants | Bobine ≈ 21 V eff. (30 V crête), `C1` ≈ 14 V eff., `C2` ≈ 9 V eff. |
 | Pertes d'une bobine allumée sans véhicule | ≈ 0,8 W (bobine) + ≈ 0,3 W (onduleur) |
-| Puissance reçue (DC), centré, 10 mm | ≈ 7 W calculés avec le modèle idéal ; ≈ 5 W limités par le module CC/CV |
-| Rendement continu-continu, centré, 10 mm | ≈ 75-78 % (plafond du modèle) ; **50-65 % attendus en pratique** |
-| Rendement à 20 mm / 30 mm | ≈ 55 % / ≈ 30 % (modèle) |
-| Décalage où la recharge s'arrête | ≈ ± 17 mm à 10 mm de distance (tension redressée < ≈ 6,7 V) |
+| Puissance reçue (DC), centré, 10 mm | ≈ 6,5 W (modèle filaire), ≈ 4,5 W si `k` est surestimé de 15 % ; le module CC/CV plafonne à ≈ 6 W |
+| Rendement continu-continu, centré, 10 mm | ≈ 72 % (plafond du modèle ; ≈ 67 % si `k` − 15 %) ; **50-65 % attendus en pratique** |
+| Rendement à 20 mm / 30 mm | ≈ 47 % / ≈ 23 % (modèle) |
+| Décalage où la recharge s'arrête | ≈ ± 15 mm à 10 mm de distance (≈ ± 10 mm si `k` − 15 %) ; tension redressée < ≈ 6,7 V |
 | Énergie utile des supercondensateurs | `½ · 12,5 F · (5,2² − 2,0²)` ≈ 144 J |
 | Temps de recharge à l'arrêt | ≈ 40 s à 1 A (de 2,0 à 5,2 V) |
-| Consommation du véhicule | ≈ 1,9 W (estimation), autonomie ≈ 75 s, ≈ 23 m à 0,3 m/s |
-| Énergie reçue par passage (8 bobines, 0,3 m/s) | ≈ 4,7 J (estimation) |
+| Consommation du véhicule | ≈ 1,9 W (estimation), autonomie ≈ 76 s, ≈ 23 m à 0,3 m/s |
+| Énergie reçue par passage (8 bobines, 0,3 m/s) | ≈ 3,9 J (`k` − 15 %) à ≈ 5,8 J (modèle filaire) (estimation) |
 | Énergie consommée sur 1,2 m à 0,3 m/s | ≈ 7,6 J (estimation) |
 
 **À retenir :**
 
 1. **Avec la compensation série-série, la piste segmentée serait dangereuse** : à 12 V, le courant de
    la bobine passe de 1 A (k = 0,6) à ≈ 10 A (k = 0,15) et ≈ 25 A sans récepteur, avec ≈ 260 V sur le
-   condensateur. Le réseau LCC fixe le courant à ≈ 1,9 A dans tous les cas.
+   condensateur (calcul avec R = 0,22 Ω ; en pratique le circuit se désaccorde et le courant serait un peu
+   moins fort, mais de même ordre). Le réseau LCC fixe le courant à ≈ 1,9 A dans tous les cas.
 2. **Le rendement statique est bon** (estimation 50-65 %) **tant que les bobines sont proches et
    centrées**. Il chute de moitié environ dès 20 mm de décalage.
 3. **Le bilan d'énergie d'un passage est négatif avec une piste équipée sur la moitié de sa longueur** :
-   le véhicule reçoit ≈ 60 % de ce qu'il consomme. Pour un bilan nul, il faudrait des bobines sur
-   ≈ 90 % de la longueur, ou des bobines plus longues dans le sens de la marche : à vérifier par les
-   essais T9 et T10. C'est **le résultat scientifique attendu** du projet.
+   le véhicule reçoit ≈ 50 % (`k` − 15 %) à ≈ 75 % (modèle filaire) de ce qu'il consomme. Pour un bilan
+   nul, il faudrait des bobines sur ≈ 70 % de la longueur (modèle filaire) ; dans le cas prudent, même une
+   piste entièrement équipée ne suffirait pas : il faudrait un meilleur couplage moyen (bobines plus
+   longues dans le sens de la marche, ferrite, deux bobines allumées). À vérifier par les essais T9 et
+   T10. C'est **le résultat scientifique attendu** du projet.
 
 ## 7. Matériel (nomenclature)
 
@@ -327,7 +332,7 @@ Djibouti : à compléter. **Rien n'est encore commandé.**
 
 | Groupe | Contenu principal | Prix estimé | Statut |
 |---|---|---|---|
-| Électronique de la piste | ESP32-DevKitC, 10 IR2184, 18 MOSFET IRFZ44N, 10 capteurs Hall, INA219, 4 DS18B20, régulateur 5 V, fusible, arrêt d'urgence, plaques à souder | ≈ 101 USD | À commander |
+| Électronique de la piste | ESP32-DevKitC, 10 IR2184, 18 MOSFET IRFZ44N, 10 capteurs Hall, INA219, 4 DS18B20, régulateurs 5 V et 12 V, fusible, arrêt d'urgence, plaques à souder | ≈ 102 USD | À commander |
 | Bobines et résonance | 50 m de fil de Litz 0,1 mm × 60 brins, condensateurs film MKP, 10 tores T106-2, feuilles de ferrite (option) | ≈ 90 USD | À commander |
 | Véhicule | ESP32-C3 Super Mini, INA219, diodes Schottky, module abaisseur CC/CV, 2 supercondensateurs 25 F + carte d'équilibrage, élévateur MT3608, DRV8833, 2 moteurs N20, roues, galets, aimants | ≈ 68 USD | À commander |
 | Piste et mécanique | Contreplaqué 12 mm, acrylique 2 mm, tasseaux, 1 kg de PETG, visserie laiton / nylon | ≈ 73 USD | À commander (contreplaqué : à compléter localement) |
@@ -349,8 +354,8 @@ souder, imprimante 3D, scie.
 | Partie | Source | Tension | Courant | Protections |
 |---|---|---|---|---|
 | Piste (puissance) | Alimentation de laboratoire | 15 V (6 V pour les premiers essais) | Limitée à 3 A | **Arrêt d'urgence à coup de poing** sur le +, fusible 3 A, diode de protection contre l'inversion |
-| Piste (commande) | Module abaisseur MP1584 depuis le bus | 5 V → broche VIN de l'ESP32 et capteurs Hall | < 0,3 A | — |
-| Drivers IR2184 | Bus 15 V directement (plage 10-20 V) | 15 V | quelques mA | 100 nF + 10 µF au pied de chaque driver |
+| Piste (commande) | Module abaisseur MP1584 depuis le bus (bus ≥ 6 V) | 5 V → broche VIN de l'ESP32 et capteurs Hall | < 0,3 A | — |
+| Drivers IR2184 | **Source 12 V séparée** (VCC 10-20 V : impossible avec un bus de 6 V) : 2ᵉ sortie de l'alimentation de laboratoire ou module abaisseur ; masse commune | 12 V | quelques dizaines de mA | 100 nF + 10 µF au pied de chaque driver ; arrêt d'urgence aussi sur ce 12 V |
 | Véhicule | Supercondensateurs 2 × 25 F en série | 2,0 à 5,2 V | ≈ 0,4 A | Fusible 2 A à la sortie des supercondensateurs, interrupteur, diode TVS SMBJ20A à la sortie du pont de diodes |
 
 **Masses communes** sur la piste : bus 15 V, régulateur 5 V, ESP32, INA219 et capteurs Hall ont la même
@@ -359,25 +364,28 @@ dans les fils des capteurs).
 
 **Arrêt d'urgence** : un bouton à coup de poing coupe le + du bus 15 V : toutes les bobines s'éteignent
 quel que soit l'état du programme. Le bouton d'arrêt logiciel (NF) met en plus toutes les broches `SD`
-à zéro.
+à 1 (drivers coupés).
 
 ### Un étage de puissance (répété 8 fois)
 
 ```
- +15 V ──┬──────────────┬──────────────── Drain MOSFET haut
-         │ UF4007       │
-         └─►|─┬─ VB      │                 Source haut = point milieu ──► Lf ──┬── C1 ── bobine L1 ──┐
+ +U_bus ─┬─────────────┬──────────────── Drain MOSFET haut   (U_bus = 6 V puis 15 V)
+ +12 V ───┤ UF4007      │   (VCC du driver : source 12 V séparée)
+          └─►|─┬─ VB    │                 Source haut = point milieu ──► Lf ──┬── C1 ── bobine L1 ──┐
               │  1 µF    │                                                    Cf                     │
               └─ VS ─────┘                 Drain MOSFET bas = point milieu    │                      │
   ESP32 GPIO25 (100 kHz) ─► IN   IR2184  HO ─10 Ω─► grille haut               │                      │
   ESP32 GPIO SDi ─────────► SD          LO ─10 Ω─► grille bas                 │                      │
-                  10 kΩ vers la masse (bobine éteinte au démarrage)           │                      │
+                  10 kΩ vers le 3,3 V (SD = 1 : bobine éteinte au démarrage) │                      │
   Source MOSFET bas ──────────────────────────────────────────────── masse puissance ───────────────┘
 ```
 
-- Une résistance de **10 kΩ vers la masse sur chaque broche SD** : au démarrage de l'ESP32, avant que le
-  programme ne tourne, toutes les bobines sont **éteintes**.
-- Condensateur de découplage de 10 µF + 100 nF entre le +15 V et la masse au plus près de chaque demi-pont.
+- Une résistance de **10 kΩ vers le 3,3 V sur chaque broche SD** : l'IR2184 est coupé quand SD est au
+  niveau **haut**, donc au démarrage de l'ESP32, avant que le programme ne tourne, toutes les bobines sont
+  **éteintes**. Pour *allumer* la bobine `n`, l'ESP32 met SD à **0** (sortie basse) ; pour l'éteindre, il
+  remet SD à 1. *(Correction du 19/12/2026 : le dossier prévoyait un tirage vers la masse, qui aurait
+  laissé les 8 drivers actifs au démarrage.)*
+- Condensateur de découplage de 10 µF + 100 nF entre le bus de puissance et la masse au plus près de chaque demi-pont.
 - `C1` et `Cf` sont faits de 2 ou 3 condensateurs film en parallèle (partage du courant à 100 kHz).
 
 ### Côté véhicule
@@ -397,7 +405,7 @@ quel que soit l'état du programme. Le bouton d'arrêt logiciel (NF) met en plus
 | Fonction | Broche | Remarque |
 |---|---|---|
 | Signal 100 kHz commun (entrées IN des 8 IR2184) | GPIO 25 | Sortie LEDC, rapport cyclique 50 % |
-| SD bobine 1 à 8 | GPIO 4, 13, 14, 16, 17, 18, 19, 23 | 10 kΩ vers la masse sur chacune |
+| SD bobine 1 à 8 | GPIO 4, 13, 14, 16, 17, 18, 19, 23 | 10 kΩ vers le 3,3 V sur chacune ; **0 = bobine allumée, 1 = éteinte** |
 | Capteur Hall 1 à 8 | GPIO 34, 35, 36 (VP), 39 (VN), 32, 33, 26, 27 | Sortie à collecteur ouvert, **10 kΩ vers 3,3 V** (34 à 39 n'ont pas de résistance interne), filtre 1 kΩ + 10 nF |
 | I²C (INA219 du bus, adresse 0x40) | SDA 21, SCL 22 | — |
 | DS18B20 (bus 1-Wire, 4 sondes) | GPIO 5 | 4,7 kΩ vers 3,3 V |
@@ -468,7 +476,7 @@ Règle de base : **aucun métal ferreux à moins de 5 cm des bobines** (vis, éq
 | Fonction | Rôle |
 |---|---|
 | `demarrerOscillateur(f)` | Configure le LEDC sur GPIO 25 : fréquence `f`, rapport cyclique 50 % |
-| `activerBobine(n)` | **Seule** fonction qui touche aux broches SD : éteint toutes les autres, puis allume `n` (0 = tout éteindre) |
+| `activerBobine(n)` | **Seule** fonction qui touche aux broches SD : met toutes les autres à 1 (éteintes), puis met SD de `n` à 0 (allumée) ; `n = 0` : tout éteindre |
 | `isrHall(n)` | Interruption de chaque capteur : enregistre `n` et `micros()` (rien d'autre dans l'interruption) |
 | `suivreVehicule()` | Décide quelle bobine allumer à partir du dernier capteur déclenché ; calcule la vitesse (80 mm / Δt) |
 | `lirePuissanceEntree()` | INA219 : tension, courant, puissance ; énergie cumulée en joules |
@@ -560,7 +568,7 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun ess
 | Surtension sur les condensateurs de résonance | Piste et véhicule | Condensateurs film ≥ 250 V ; réseau LCC (pas de surintensité sans véhicule) ; montage série-série seulement à basse tension (≤ 6 V), courant limité, encadrant présent |
 | **Court-circuit des supercondensateurs** | Véhicule | Résistance interne de quelques dizaines de mΩ : plus de 100 A possibles, étincelle, fils qui fondent. Fusible 2 A au plus près, **décharger** (résistance 10 Ω 5 W) avant toute intervention, bornes isolées |
 | Surtension à la sortie du récepteur (véhicule arrêté, supercondensateurs pleins) | Véhicule | Diode TVS SMBJ20A, condensateur 35 V, module CC/CV accepté jusqu'à 35-40 V ; la piste éteint la bobine quand le véhicule annonce 5,2 V |
-| Champ magnétique à 100 kHz | Autour des bobines actives | Calcul : ≈ 0,9 mT au centre d'une bobine, ≈ 20 µT à 10 cm, ≈ 2 µT à 20 cm (valeurs crête estimées) ; garder les mains à plus de 10 cm d'une bobine active ; **aucune personne porteuse d'un stimulateur cardiaque ou d'un implant électronique à proximité** pendant les essais |
+| Champ magnétique à 100 kHz | Autour des bobines actives | Calcul : ≈ 0,9 mT au centre d'une bobine, ≈ 19 µT à 10 cm, ≈ 2,4 µT à 20 cm (valeurs **crête** estimées ; niveau de référence ICNIRP du public : 27 µT **efficaces**, atteint vers 8 cm) ; garder les mains à plus de 10 cm d'une bobine active ; **aucune personne porteuse d'un stimulateur cardiaque ou d'un implant électronique à proximité** pendant les essais |
 | Brûlure au fer à souder, vapeurs de vernis | Fabrication | Poste ventilé, support de fer, lunettes |
 | Véhicule qui tombe de la table | Essais dynamiques | Butées en bout de piste ; arrêt automatique en fin de course |
 
@@ -648,6 +656,7 @@ réglage automatique de la fréquence ; circuit imprimé à la place des plaques
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, choix LCC, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (k, Wheeler, Neumann, η_max, SS, LCC confirmés) ; tableau rendement/puissance du § 8 recalculé (P reçue = Vdc²/R_dc : 6,5 W et 72 % à 10 mm, au lieu de 7,2 W et 78 %) ; bilan de passage recalculé (3,9 à 5,8 J reçus, pas 4,7 J ; une piste 100 % équipée ne suffit pas si k − 15 %) ; décalage limite ± 15 mm (au lieu de ± 17) ; courant du bus ≈ 1,2 A (et non 2,6 A, qui est le courant alternatif) ; **SD de l'IR2184 active au niveau haut** : tirage vers 3,3 V (et non la masse), logique inversée ; **drivers alimentés en 12 V séparés** (impossible avec un bus de 6 V) ; premier centre de bobine à 320 mm (et non 280) ; R = 0,22 Ω cohérent ; comparaison à l'ICNIRP en valeur efficace ; énergie d'entrée T6 ≈ 240 J ; budget 102 USD pour le groupe 1 (régulateur 12 V). Aucun code dans ce projet, aucune compilation |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

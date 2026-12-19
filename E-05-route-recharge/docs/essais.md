@@ -25,7 +25,8 @@ Règles pour tous les essais :
 - **But :** vérifier la logique de commutation et les arrêts avant d'avoir le matériel.
 - **Montage :** ESP32 simulé ; 8 boutons à la place des capteurs Hall, 8 LED à la place des broches SD,
   1 LED sur la sortie 100 kHz (ou analyseur logique de Wokwi), potentiomètre à la place du courant mesuré.
-- **Méthode :** dérouler les scénarios du tableau.
+- **Méthode :** dérouler les scénarios du tableau. Une LED allumée = SD à 0 (bobine allumée) ; SD est
+  active au niveau haut sur l'IR2184, donc le programme inverse le niveau pour une vraie broche SD.
 - **Critère de réussite :** toutes les réactions conformes.
 
 | Scénario | Réaction attendue | Réaction obtenue | OK ? |
@@ -68,7 +69,7 @@ Règles pour tous les essais :
 - **But :** vérifier l'étage de puissance et les arrêts avant de brancher une bobine.
 - **Montage :** un étage, bus à 6 V limité à 0,5 A ; point milieu sur 1 µF + 10 Ω (charge) ; oscilloscope
   sur le point milieu et sur l'entrée IN.
-- **Méthode :** 1) mise sous tension de l'ESP32 seul : la sortie doit rester à zéro ; 2) SD à 1 : signal
+- **Méthode :** 1) mise sous tension de l'ESP32 seul : la sortie doit rester à zéro ; 2) SD à 0 (driver actif) : signal
   carré à 100 kHz ; 3) mesurer le temps mort ; 4) appuyer sur le bouton d'arrêt, puis sur l'arrêt
   d'urgence ; 5) monter à 15 V, 5 min, toucher les MOSFET (thermomètre IR).
 - **Critère de réussite :** sortie à zéro au démarrage ; carré propre (dépassement < 30 % sur les fronts) ;
@@ -119,7 +120,7 @@ Règles pour tous les essais :
 
 - **But :** la **première mesure promise par le dossier**.
 - **Montage :** banc ; récepteur **centré** ; cales de 6, 10, 15, 20, 30 mm ; charges de 10 Ω et 22 Ω ;
-  bus 15 V limité à 3 A. **Ne pas descendre sous 6 mm** à 15 V (courant du bus > 2,6 A estimé).
+  bus 15 V limité à 3 A. **Ne pas descendre sous 6 mm** à 15 V (courant du bus ≈ 1,2 A à 5 mm, mais courant alternatif > 2,6 A dans Lf et les MOSFET).
 - **Méthode :** pour chaque distance et chaque charge : attendre 10 s, noter la moyenne de l'INA219 du bus
   et de l'INA219 du véhicule sur 5 s (journal CSV). Mesurer aussi la tension à vide V2 (charge retirée,
   au multimètre en alternatif sur la bobine réceptrice, avant le pont) pour en déduire
@@ -129,14 +130,14 @@ Règles pour tous les essais :
 
 | Distance (mm) | Charge (Ω) | P entrée (W) | P reçue (W) | η mesuré | η estimé | k mesuré | k estimé |
 |---|---|---|---|---|---|---|---|
-| 6 | 10 | | | | ≈ 80 % | | ≈ 0,6 |
-| 10 | 10 | | | | ≈ 75 % | | ≈ 0,46 |
-| 15 | 10 | | | | ≈ 65 % | | ≈ 0,34 |
-| 20 | 10 | | | | ≈ 55 % | | ≈ 0,25 |
-| 30 | 10 | | | | ≈ 30 % | | ≈ 0,15 |
+| 6 | 10 | | | | ≈ 79 % | | ≈ 0,60 |
+| 10 | 10 | | | | ≈ 74 % | | ≈ 0,46 |
+| 15 | 10 | | | | ≈ 64 % | | ≈ 0,34 |
+| 20 | 10 | | | | ≈ 51 % | | ≈ 0,25 |
+| 30 | 10 | | | | ≈ 27 % | | ≈ 0,15 |
 | (mêmes distances) | 22 | | | | | | |
 
-(Estimations = plafonds du modèle ; on attend en pratique 10 à 25 points de moins.)
+(Estimations pour 10 Ω = plafonds du modèle de `calculs.md` § 8 ; ≈ 6 points de moins avec 22 Ω ; on attend en pratique 10 à 25 points de moins.)
 
 - **Graphique à faire :** η et P reçue en fonction de la distance, mesures et estimations sur le même
   graphique.
@@ -162,7 +163,7 @@ Règles pour tous les essais :
 | 40 | | | | | ≈ 0,05 | |
 | 50 | | | | | ≈ 0 | |
 
-- **Décalage au-delà duquel la recharge s'arrête (Vdc < ≈ 6,7 V) :** … mm (estimation ± 17 mm)
+- **Décalage au-delà duquel la recharge s'arrête (Vdc < ≈ 6,7 V) :** … mm (estimation ± 15 mm, ± 10 mm si k est surestimé de 15 %)
 - **Conclusion :**
 
 ---
@@ -205,7 +206,7 @@ Règles pour tous les essais :
 | Mesure | Valeur | Estimation |
 |---|---|---|
 | Durée 2,0 → 5,2 V | | ≈ 40 s |
-| Énergie d'entrée (J) | | ≈ 230 J (144 J / ≈ 0,6) |
+| Énergie d'entrée (J) | | ≈ 240 J (144 J / ≈ 0,6) |
 | Énergie stockée `½C(V2² − V1²)` (J) | | ≈ 144 J |
 | Rendement de bout en bout | | ≈ 55-65 % |
 | Capacité mesurée (F) | | 12,5 F |
@@ -223,7 +224,7 @@ Règles pour tous les essais :
 - **Méthode :** 1) pousser le support à la main d'un bout à l'autre, lentement puis vite ; 2) laisser le
   récepteur arrêté au-dessus d'une bobine (mode dynamique) ; 3) poser l'aimant seul (sans récepteur) sur
   un capteur.
-- **Critère de réussite :** jamais deux SD actives en même temps (oscilloscope) ; bascule < 5 ms après le
+- **Critère de réussite :** jamais deux SD au niveau bas (bobines allumées) en même temps (oscilloscope) ; bascule < 5 ms après le
   capteur (X8) ; bobine éteinte après le délai réglé (0,5 à 1 s) sans nouveau passage (X9) ; avec
   l'aimant seul, la bobine s'éteint faute de puissance reçue (télémétrie).
 
@@ -274,11 +275,11 @@ Règles pour tous les essais :
 
 | Vitesse (m/s) | Décalage (mm) | E entrée (J) | E reçue (J) | η_dyn | ΔE stockée (J) | E consommée estimée (J) | Bilan (reçu / consommé) |
 |---|---|---|---|---|---|---|---|
-| 0,3 | 0 | | | | | ≈ 7,6 | ≈ 0,6 (estimation) |
+| 0,3 | 0 | | | | | ≈ 7,6 | ≈ 0,5 à 0,75 (estimation) |
 | | | | | | | | |
 
 - **Part de piste équipée qu'il faudrait pour un bilan nul (calcul à partir des mesures) :** … %
-  (estimation ≈ 86-90 %)
+  (estimation ≈ 70 % avec le modèle filaire, > 100 % si k est surestimé de 15 %)
 - **Conclusion :**
 
 ---

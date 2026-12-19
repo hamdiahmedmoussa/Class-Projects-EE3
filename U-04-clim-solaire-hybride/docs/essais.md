@@ -3,7 +3,7 @@
 Le protocole est **écrit avant les essais** (demande du dossier de présentation). Remplir une fiche par
 essai : date, heure, météo (air extérieur, ciel, poussière), montage, mesures, ce qui a marché, ce qui
 n'a pas marché. Ajouter une photo ou une vidéo dans `docs/photos/` et le fichier CSV du journal quand il
-existe. **Aucun essai n'a encore été fait** (11/12/2026).
+existe. **Aucun essai n'a encore été fait** (19/12/2026). Statut de toutes les fiches : **à faire**.
 
 Règles pour tous les essais :
 
@@ -16,6 +16,8 @@ Règles pour tous les essais :
 ---
 
 ## E0 : simulation Wokwi
+
+- **Statut :** à faire
 
 - **But :** vérifier la logique avant d'avoir le matériel.
 - **Montage :** `firmware/clim_maquette/` avec `diagram.json` (potentiomètres = puissances, DS18B20 et
@@ -40,6 +42,8 @@ Règles pour tous les essais :
 
 ## E1 : étalonnage des mesures
 
+- **Statut :** à faire
+
 - **But :** connaître la précision de chaque capteur (exigence X9).
 - **Méthode :**
   1. INA226 n°1, 2, 3 : faire passer 0,5 A, 2 A, 5 A, 10 A (charge résistive ou lampes) ; comparer au
@@ -49,7 +53,7 @@ Règles pour tous les essais :
   3. Températures : toutes les sondes DS18B20 et les SHT31 (dans un sachet étanche) dans un même bain
      d'eau, à 3 températures (eau + glace ≈ 0 °C, eau du robinet, eau tiède ≈ 40 °C), avec un
      thermomètre de référence. Noter le décalage de chaque capteur.
-  4. Vérifier la liaison PZEM ↔ ESP32 (côté TTL en 3,3 V ou adaptateur de niveau).
+  4. Vérifier la liaison PZEM ↔ ESP32 (côté TTL alimenté en 5 V, TX du PZEM vers l'ESP32 par pont diviseur ou adaptateur de niveau).
 - **Critère de réussite :** DC ± 3 % ; réseau ± 2 % ; températures ± 0,3 °C après correction ; écart
   entre DS18B20 ≤ 0,1 °C après correction.
 
@@ -66,6 +70,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E2 : glacière à compresseur seule
+
+- **Statut :** à faire
 
 - **But :** connaître la vraie puissance de la glacière, sa capacité à faire de la glace et vérifier
   qu'elle redémarre seule.
@@ -98,6 +104,8 @@ Règles pour tous les essais :
 
 ## E3 : pièce maquette (UA et constante de temps)
 
+- **Statut :** à faire
+
 - **But :** mesurer le coefficient de déperdition de la pièce maquette.
 - **Montage :** pièce maquette fermée, sans boucle d'eau, résistance réglée à une puissance connue
   (par ex. 10 W mesurés), SHT31 intérieur et extérieur.
@@ -118,6 +126,8 @@ Règles pour tous les essais :
 
 ## E4 : journées de référence (réseau seul)
 
+- **Statut :** à faire
+
 - **But :** savoir ce que consomme une « clim classique » maquette, pour mesurer les économies.
 - **Montage :** disjoncteur DC des panneaux **ouvert**, puis coupe-batterie **ouvert** (toutes les
   charges sur l'alimentation réseau par la diode), mode REFERENCE : thermostat 25 °C de 9 h à 21 h, bac
@@ -137,6 +147,8 @@ Règles pour tous les essais :
 
 ## E5 : charge de glace au solaire
 
+- **Statut :** à faire
+
 - **But :** vérifier qu'une journée de soleil fabrique assez de glace (exigence X5) sans le réseau.
 - **Montage :** système complet en mode CHARGE_SOLAIRE, **réseau interdit** (relais ouvert), bouteilles
   pesées pleines au départ.
@@ -154,11 +166,13 @@ Règles pour tous les essais :
 
 ## E6 : restitution du soir
 
+- **Statut :** à faire
+
 - **But :** vérifier que la glace tient la pièce au frais le soir (exigence X6).
 - **Montage :** après une charge E5, compresseur **interdit** à partir de 18 h, mode RESTITUTION,
   consigne 26 °C, charge simulée 5 W.
 - **Méthode :** enregistrer T pièce, T bac, aller/retour, de 18 h jusqu'à ce que la pièce dépasse 27 °C.
-- **Critère de réussite :** pièce ≤ 27 °C pendant au moins 3 h (estimation : ≈ 5 h).
+- **Critère de réussite :** pièce ≤ 27 °C pendant au moins 3 h (estimation : ≈ 5 h si le compresseur s'est arrêté à 18 h ; ≈ 1,1 fois le besoin seulement s'il s'arrête dès 16 h, voir `calculs.md`).
 
 | Date | T_ext moyenne 18-21 h | Durée pièce ≤ 27 °C | T bac au début / à la fin |
 |---|---|---|---|
@@ -167,6 +181,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E7 : priorité solaire et bascule vers le réseau
+
+- **Statut :** à faire
 
 - **But :** vérifier que le réseau ne sert qu'en appoint et qu'il prend le relais sans coupure
   (exigences X1, X2).
@@ -194,6 +210,8 @@ Règles pour tous les essais :
 
 ## E8 : journée complète automatique
 
+- **Statut :** à faire
+
 - **But :** vérifier toutes les exigences ensemble (X3, X4, X7, X8).
 - **Montage :** système complet, mode automatique, charge simulée 5 W, aucune intervention.
 - **Méthode :** au moins 3 journées de soleil, comparées aux journées de référence E4 en kWh par
@@ -212,6 +230,8 @@ Règles pour tous les essais :
 
 ## E9 : endurance (7 jours)
 
+- **Statut :** à faire
+
 - **But :** vérifier que le système tient une semaine sans intervention (exigence X11).
 - **Méthode :** 7 jours en automatique ; contrôle visuel chaque jour sans rien toucher (fuites, bruits,
   condensats, poussière sur les panneaux).
@@ -221,6 +241,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E10 : chaleur et sécurité
+
+- **Statut :** à faire
 
 - **But :** vérifier que rien ne chauffe trop au soleil de Djibouti (exigence X11).
 - **Méthode :** pendant E8 ou E9, relever les températures du boîtier (DS18B20), de la batterie
@@ -243,6 +265,8 @@ installation électrique par un **électricien qualifié**, encadrant présent.
 
 ## R1 : référence (7 jours)
 
+- **Statut :** à faire (phase 3)
+
 - **Méthode :** clim sur le réseau seul (inverseur sur « réseau direct »), consigne habituelle de
   l'occupant, PZEM sur la ligne de la clim, SHT31 dans la pièce et dehors.
 - **Critère de réussite :** 7 jours complets ; kWh/jour, kWh par degré-heure et températures notés.
@@ -254,12 +278,16 @@ installation électrique par un **électricien qualifié**, encadrant présent.
 
 ## R2 : commande infrarouge
 
+- **Statut :** à faire (phase 3)
+
 - **Méthode :** lire les trames de la télécommande avec le récepteur IR ; envoyer 20 consignes
   différentes depuis l'ESP32 (température, mode, ventilation) ; vérifier sur l'écran de la clim.
 - **Critère de réussite :** 20 commandes sur 20 reçues ; protocole de la marque identifié dans
   IRremoteESP8266.
 
 ## R3 : onduleur hybride, priorité solaire
+
+- **Statut :** à faire (phase 3)
 
 - **Méthode :** 3 jours, PZEM sur la clim et sur l'arrivée réseau de l'onduleur ; noter le mode de
   l'onduleur (priorité solaire), la consommation à vide de l'onduleur (clim arrêtée, la nuit).
@@ -268,12 +296,16 @@ installation électrique par un **électricien qualifié**, encadrant présent.
 
 ## R4 : pré-refroidissement
 
+- **Statut :** à faire (phase 3)
+
 - **Méthode :** consigne 23 °C de 12 h à 15 h quand le solaire suffit, puis consigne habituelle ;
   comparer l'heure de reprise du compresseur et l'énergie du soir à des jours sans pré-refroidissement.
 - **Critère de réussite :** énergie du soir (17 h-21 h) réduite, confort respecté (avis de l'occupant
   noté).
 
 ## R5 : bilan sur 30 jours
+
+- **Statut :** à faire (phase 3)
 
 - **Méthode :** 30 jours en automatique ; comparaison avec R1 en kWh par degré-heure.
 - **Critère de réussite :** part solaire, kWh achetés, économie en FDJ et confort publiés dans le

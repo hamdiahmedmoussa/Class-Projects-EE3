@@ -270,14 +270,15 @@ Détail, hypothèses et formules : [`docs/calculs.md`](docs/calculs.md). Résum�
 | Glace + bac (1,5 kg de glace, 5 kg de liquide de −4 à +8 °C) | ≈ 139 Wh (glace) + 65 Wh (liquide) ≈ **204 Wh de froid utilisable** |
 | Besoin du soir (3 h, pertes comprises) | ≈ 113 Wh de froid : marge ≈ 1,8 |
 | Froid à produire le jour (8 h : pièce + glace + bac + pertes) | ≈ 530 Wh, soit ≈ 66 W de froid en moyenne |
+| Cas défavorable : compresseur arrêté dès 16 h (5 h sur la glace) | besoin ≈ 188 Wh pour 204 Wh disponibles : marge ≈ 1,1 seulement |
 | COP de la glacière à compresseur (bac à −4 °C, 38 °C dehors) | ≈ 1,2 à 1,5 (à mesurer en E2) |
 | Puissance moyenne du compresseur le jour | ≈ 45 à 55 W : il tourne presque en continu (**limite de la maquette**) |
 | Consommation électrique de la maquette | ≈ 480 Wh/jour (compresseur ≈ 400 Wh) |
 | Production des 2 panneaux de 100 W | ≈ 825 Wh/jour de soleil (≈ 600 Wh par temps poussiéreux) |
 | Référence (réseau seul, sans glace) | ≈ 330 Wh DC/jour, ≈ 0,38 kWh achetés au réseau/jour |
 | Surcoût énergétique de la glace | ≈ + 45 % d'énergie totale, mais fournie par le soleil |
-| Pièce réelle : charge de climatisation (12 m², 2 occupants) | ≈ 2,3 à 2,8 kW de froid au plus chaud → split **9 000 à 12 000 BTU/h** |
-| Pièce réelle : consommation de la clim | ≈ 7 kWh/jour (≈ 0,6 kW en moyenne sur 12 h, à mesurer en R1) |
+| Pièce réelle : charge de climatisation (12 m², 2 occupants) | ≈ 1,6 kW de froid au plus chaud à un étage intermédiaire → split **9 000 BTU/h** (≈ 2,6 kW) ; ≈ 2,75 kW au dernier étage (toit au soleil) → split **12 000 BTU/h** (≈ 3,5 kW) |
+| Pièce réelle : consommation de la clim (cas du dernier étage) | ≈ 7 kWh/jour (≈ 0,6 kW en moyenne sur 12 h, à mesurer en R1) |
 | Pièce réelle : panneaux | ≈ 1,8 kWc (4 × 450 W), ≈ 7,4 kWh/jour de soleil |
 | Pièce réelle : part solaire attendue | ≈ 50 à 70 % (estimation, dépend de la batterie et des horaires) |
 | Pièce réelle : glace pour 3 h de soirée (phase 4) | ≈ 65 kg de glace, groupe froid ≈ 1,4 kW de froid : **hors de portée d'un congélateur** |
@@ -320,18 +321,26 @@ Panneaux 2 × 100 W (en parallèle) ─► disjoncteur DC 16 A ─► MPPT 100/2
 Batterie LiFePO4 12,8 V 20 Ah ─► fusible 30 A (au plus près de la borne) ─► coupe-batterie ─┤
                                                                                             ├─► BUS 12 V ─► shunt INA226 n°3 ─► répartiteur à fusibles
 Prise 230 V (différentiel 30 mA) ─► PZEM-004T ─► fusible 2 A ─► relais NF ─► alim. Mean Well │
-                                       12 V réglée à ≈ 12,9 V ─► shunt INA226 n°2 ─► diode ──┘
+                                       12 V réglée à ≈ 13,3 V ─► shunt INA226 n°2 ─► diode ──┘
 
 Répartiteur : glacière (fusible 10 A) · pompe (3 A) · ventilateur (2 A) · convertisseur 5 V → ESP32 (2 A)
 ```
 
-**Comment le réseau prend le relais tout seul :** la batterie LiFePO4 tient le bus vers 13,0 à 13,4 V
-quand elle est chargée. L'alimentation réseau est réglée à ≈ 12,9 V ; après la diode (≈ 0,45 V de chute)
-elle présente ≈ 12,45 V. Tant que la batterie est au-dessus, la diode est bloquée et **le réseau ne
-fournit rien**. Quand la batterie se vide (≈ 12,4 V, soit ≈ 10 % de charge pour une LiFePO4), le réseau
-fournit le courant, sans coupure. La diode empêche aussi le réseau de recharger la batterie (sauf un
-faible courant quand elle est presque vide). L'ESP32 peut en plus **interdire le réseau** en ouvrant le
-relais (relais **NF** : sans ESP32, le réseau reste autorisé).
+**Comment le réseau prend le relais tout seul :** la batterie LiFePO4 tient le bus vers 13,3 à 13,6 V
+quand elle est chargée. L'alimentation réseau est réglée à ≈ 13,3 V ; après la diode (≈ 0,45 V de chute)
+elle présente ≈ 12,85 V. Tant que la batterie est au-dessus, la diode est bloquée et **le réseau ne
+fournit rien**. Quand la batterie se vide (tension au repos ≈ 12,8-12,9 V, soit ≈ 10 % de charge pour une
+LiFePO4 : estimation, courbe à relever en E7), le réseau fournit le courant, sans coupure. La diode
+empêche le réseau de recharger la batterie au-delà de cette tension (un faible courant passe quand elle
+est presque vide).
+
+> **Attention (correction du 19/12/2026) :** la tension d'une LiFePO4 est très plate. 12,4 V correspond
+> à une batterie **presque vide** (≈ 3,1 V par élément, proche de la coupure du BMS), et non à 10 %.
+> Un réglage à 12,9 V aurait fait prendre le relais au réseau trop tard. Le réglage de 13,3 V est un
+> point de départ (estimation) : on le fixe en E7 en relevant la tension réelle de la batterie sous charge.
+
+L'ESP32 peut en plus **interdire le réseau** en ouvrant le relais (relais **NF** : sans ESP32, le réseau
+reste autorisé).
 
 **Règles :**
 
@@ -362,7 +371,7 @@ relais (relais **NF** : sans ESP32, le réseau reste autorisé).
 |---|---|---|
 | GPIO 21 / 22 | SDA / SCL (I²C) | INA226 n°1 solaire (0x40), n°2 réseau (0x41), n°3 charges (0x42) ; SHT31 pièce (0x44), extérieur (0x45) ; DS3231 (0x68) ; OLED (0x3C) |
 | GPIO 4 | Bus 1-Wire des DS18B20 | Bac, aller, retour, batterie, boîtier ; résistance 4,7 kΩ vers 3,3 V |
-| GPIO 16 / 17 | RX2 / TX2 vers PZEM-004T | Côté TTL du PZEM alimenté en 3,3 V ou adaptateur de niveau (à vérifier en E1) |
+| GPIO 16 / 17 | RX2 / TX2 vers PZEM-004T | Côté TTL du PZEM alimenté en 5 V ; sa sortie TX (niveau 5 V) vers GPIO 16 passe par un pont diviseur ou un adaptateur de niveau (entrée de l'ESP32 limitée à 3,3 V) ; à vérifier en E1 |
 | GPIO 25 | MOSFET de la glacière | 10 kΩ vers GND |
 | GPIO 26 | Relais « réseau interdit » | Relais NF |
 | GPIO 27 | MOSFET de la pompe | MLI |
@@ -445,7 +454,7 @@ Un seul programme Arduino sur l'ESP32 de la maquette, en tâches périodiques av
  PRE_REFROIDISSEMENT : pièce régulée à 23 °C, compresseur en marche
    │ (plus de soleil : P_solaire < 20 W et batterie < 50 %, ou 16 h)
    ▼
- RESTITUTION : compresseur INTERDIT sur le réseau ; pompe + ventilateur régulent la pièce à 26 °C avec la glace
+ RESTITUTION : compresseur INTERDIT sur le réseau (il ne peut tourner qu'avec le soleil restant) ; pompe + ventilateur régulent la pièce à 26 °C avec la glace
    │ (pièce > 28 °C et bac > 10 °C : glace épuisée)
    ▼
  APPOINT_RESEAU : réseau autorisé, compresseur en « clim directe » (bac maintenu vers +5 °C, pas de glace)
@@ -593,6 +602,20 @@ Règles à respecter :
   **frigoriste qualifié** (attestation de capacité pour les fluides frigorigènes : **À compléter** avec
   le partenaire). Les fluides courants : R32 (légèrement inflammable, classe A2L) et R410A (haute
   pression) ; une fuite dans une petite pièce fermée est dangereuse.
+- **Noter le fluide** inscrit sur la plaque de la glacière et du climatiseur (photo dans `docs/photos/`).
+  Les petites glacières à compresseur contiennent quelques dizaines de grammes de R134a (ininflammable)
+  ou de **R600a (isobutane, très inflammable)** : à vérifier avant l'achat, la plaque fait foi. Dans tous
+  les cas : pas de flamme, d'étincelle ni de meuleuse près du circuit ; glacière dans un local **aéré**,
+  jamais dans une petite pièce fermée.
+- **En cas de fuite** (sifflement, trace d'huile sur un tube, glacière qui ne refroidit plus, odeur) :
+  arrêter l'appareil, le débrancher sans l'ouvrir, **aérer**, s'éloigner, prévenir un encadrant puis un
+  frigoriste. Le fluide liquide qui s'échappe provoque des **brûlures par le froid** ; en grande quantité
+  il chasse l'oxygène.
+- **Jamais de rejet à l'air libre** : les fluides sont de puissants gaz à effet de serre (R134a ≈ 1 430,
+  R32 ≈ 675, R410A ≈ 2 090 fois le CO₂). Fin de vie de la glacière ou du climatiseur : récupération du
+  fluide par un frigoriste. Obligation locale d'attestation : **À compléter**.
+- Phase 3 : la quantité de fluide de la clim doit rester compatible avec le volume de la pièce (règle de
+  charge maximale des normes de sécurité, notamment pour le R32) : le frigoriste le vérifie.
 - La glacière est utilisée **telle qu'elle est vendue** : on ne perce pas ses parois (risque de percer
   un tube du circuit, souvent noyé dans l'isolant). Les tuyaux passent par le couvercle ou par un joint.
 
@@ -668,8 +691,8 @@ pré-refroidissement et, plus tard, à la glace.
 
 ### À grande échelle à Djibouti
 
-Si 1 000 foyers équipaient une clim de cette façon (estimation) : ≈ 1 000 MWh/an achetés en moins et,
-surtout, ≈ 0,4 MW de moins appelés sur le réseau au moment du pic de midi (1 000 × 0,7 kW × 60 %). À
+Si 1 000 foyers équipaient une clim de cette façon (estimation) : ≈ 1 050 MWh/an achetés en moins et,
+surtout, ≈ 0,4 MW de moins appelés sur le réseau au moment du pic de midi (1 000 × 0,7 kW × 60 % ; 0,7 kW = hypothèse de puissance électrique de la clim l'après-midi). À
 comparer aux 60 MW du parc éolien du Ghoubet. Le nombre réel de foyers climatisés et la part de la clim
 dans la consommation nationale sont **À compléter** (source à trouver).
 
@@ -706,6 +729,7 @@ dans la consommation nationale sont **À compléter** (source à trouver).
 | Date | Avancée |
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
+| 19/12/2026 | Relu et corrigé : (1) réglage de l'alimentation réseau 12,9 V → ≈ 13,3 V (12,4 V = LiFePO4 presque vide, pas 10 %) ; (2) charge de la pièce réelle : 1,6 kW (étage intermédiaire) ou 2,75 kW (dernier étage), au lieu de « 2,3 à 2,8 kW » ; (3) marge de glace du soir ≈ 1,1 si le compresseur s'arrête dès 16 h ; (4) niveau logique du PZEM (5 V → pont diviseur) ; (5) fusible 230 V temporisé, plage de réglage de la Mean Well ; (6) sécurité du fluide frigorigène détaillée (plaque, R600a, fuite, rejet interdit) ; (7) fiches R1 à R5 avec statut ; arithmétique recalculée (valeurs inchangées sinon). |
 | À compléter | Avis des encadrants sur le dossier (maquette, puis choix d'un partenaire pour la pièce réelle) |
 | À compléter | Commande du matériel de la maquette |
 

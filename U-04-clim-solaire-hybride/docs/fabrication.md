@@ -4,7 +4,7 @@ Ordre de fabrication : du plus simple au plus complet, chaque partie étant essa
 reliée aux autres (voir le plan de réalisation, rubrique 11 du README). Prendre une **photo à chaque
 étape** et la ranger dans `docs/photos/` (nom : `AAAA-MM-JJ_etape.jpg`).
 
-> **Statut :** rien n'est fabriqué (11/12/2026).
+> **Statut :** rien n'est fabriqué (19/12/2026).
 
 > **Règle n°1 :** on n'ouvre, ne perce et ne modifie **jamais** la glacière à compresseur ni un
 > climatiseur. Le fluide frigorigène est l'affaire d'un frigoriste qualifié (rubrique 13 du README).
@@ -38,7 +38,7 @@ Tout se fait **hors tension** : panneaux couverts, coupe-batterie ouvert, prise 
 4. MPPT : brancher **d'abord la batterie**, régler le profil LiFePO4 (absorption ≈ 14,2 V, floating
    ≈ 13,5 V, pas d'égalisation ; valeurs à prendre sur la fiche de la batterie), **ensuite** les
    panneaux par le disjoncteur DC.
-5. Alimentation Mean Well : la régler **à vide** à 12,9 V (potentiomètre « V.ADJ ») avant de la relier
+5. Alimentation Mean Well : la régler **à vide** à ≈ 13,3 V (potentiomètre « V.ADJ » ; réglage final en E7) avant de la relier
    à la diode.
 6. Câbles : 6 mm² batterie/bus, 4 mm² solaire, 2,5 mm² glacière, 1,5 mm² pompe et ventilateur. Cosses
    serties (pas de fil nu dans un bornier à vis pour les forts courants), gaine thermorétractable.

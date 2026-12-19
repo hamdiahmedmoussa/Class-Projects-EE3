@@ -105,7 +105,12 @@ Au-dessus de ≈ 8-10 °C, le radiateur ne refroidit plus assez la pièce : on n
 | Chaleur de la pompe dans le liquide (5 W, ≈ 50 % du temps) | 2,5 × 3 | 7,5 Wh |
 | **Total** | | **≈ 113 Wh** |
 
-Marge : 204 / 113 ≈ **1,8**. Autonomie théorique ≈ 204 / 38 W ≈ 5 h. L'UA de la glacière (0,35 W/K) est
+Marge : 204 / 113 ≈ **1,8**. Autonomie théorique ≈ 204 / 38 W ≈ 5 h.
+
+Cas défavorable : si le compresseur est interdit dès 16 h (plus de soleil), la glace doit tenir 5 h :
+22 × 5 + 0,35 × 33 × 5 + 1,5 × 5 + 2,5 × 5 ≈ 188 Wh, soit une marge de 204 / 188 ≈ **1,1** seulement.
+C'est pourquoi le compresseur peut tourner avec le soleil restant entre 16 h et 18 h (mode RESTITUTION,
+README rubrique 10) et pourquoi E6 mesure la durée réelle. L'UA de la glacière (0,35 W/K) est
 une hypothèse : à mesurer en E2 (vitesse de réchauffement du bac, glacière arrêtée).
 
 ### Froid à produire le jour (8 h-16 h, 8 h)
@@ -192,13 +197,16 @@ Tension à vide : 2 panneaux 12 V en parallèle ≈ 22-23 V (un peu plus par mat
 ### Alimentation réseau et diode
 
 ```
-Réglage de l'alimentation : ≈ 12,9 V ; chute de la diode Schottky à 5 A ≈ 0,45 V → ≈ 12,45 V sur le bus
-Batterie LiFePO4 : 13,0-13,4 V chargée, ≈ 12,4 V vers 10 % → le réseau prend le relais vers 10 %
+Réglage de l'alimentation : ≈ 13,3 V ; chute de la diode Schottky à 5 A ≈ 0,45 V → ≈ 12,85 V sur le bus
+Batterie LiFePO4 : 13,3-13,6 V chargée, ≈ 12,8-12,9 V vers 10 % → le réseau prend le relais vers 10 %
+(12,4 V = batterie presque vide, proche de la coupure du BMS : un réglage à 12,9 V, première version de
+ce dossier, était trop bas. Valeurs de tension à relever en E7 : courbe plate, dépend des éléments.)
 Pertes dans la diode : P = V_F × I = 0,45 × 5 ≈ 2,3 W (seulement quand le réseau fournit) → dissipateur
 Puissance de l'alimentation : 12 V × 12,5 A = 150 W ≫ 60 W de charges : OK
 ```
 
-Le réglage exact (12,9 V) sera ajusté en E7 selon la tension mesurée de la batterie à ≈ 10-15 %.
+Le réglage exact (13,3 V) sera ajusté en E7 selon la tension mesurée de la batterie à ≈ 10-15 %
+(plage de la Mean Well LRS-150-12 : ≈ 10,2-13,8 V, à vérifier sur la fiche).
 
 ### Câbles (chute de tension)
 
@@ -217,7 +225,7 @@ Panneaux → MPPT, 10 m, 15 A, 4 mm² : ΔV = 2 × 10 × 15 × 0,0175 / 4 ≈ 1,
 | Pompe | ≈ 0,5 A | 3 A |
 | Ventilateur | ≈ 0,2 A | 2 A |
 | Convertisseur 5 V | ≈ 0,15 A (côté 12 V) | 2 A |
-| Entrée 230 V de l'alimentation | ≈ 1 A | 2 A |
+| Entrée 230 V de l'alimentation | ≈ 1 A à pleine charge (≈ 0,3 A ici) | 2 A **temporisé** (courant d'appel de l'alimentation au branchement) |
 
 ## 5. Comparaison avec la référence (réseau seul, sans glace)
 
@@ -278,7 +286,7 @@ Indicateur = kWh achetés / DH   (kWh par °C·h)
 
 ```
 COP moyen d'un split inverter à Djibouti ≈ 3 (baisse au-delà de 35 °C dehors)
-Froid moyen sur 12 h (9 h-21 h) ≈ 1,8 kW → P_élec ≈ 0,6 kW → E ≈ 7 kWh/jour     (à mesurer en R1)
+Froid moyen sur 12 h (9 h-21 h), cas du dernier étage (pointe 2,75 kW) ≈ 1,8 kW → P_élec ≈ 0,6 kW → E ≈ 7 kWh/jour     (à mesurer en R1)
 Sur une année : ≈ 250 jours équivalents de pleine saison → ≈ 1 750 kWh/an
 ```
 
@@ -310,7 +318,7 @@ Part solaire attendue ≈ 50 à 70 %
 ```
 Masse de béton qui participe (murs intérieurs, dalle, sur quelques cm) ≈ 2 000 kg (hypothèse)
 c_béton ≈ 0,88 kJ/(kg·K) ; abaisser de 2 °C : Q = 2 000 × 0,88 × 2 ≈ 3 500 kJ ≈ 1 kWh de froid
-→ ≈ 0,3 kWh électriques de moins le soir (COP 3), soit ≈ 15 FDJ/jour, gratuitement
+→ ≈ 0,3 kWh électriques de moins le soir (COP 3), soit ≈ 16 FDJ/jour (0,33 × 49,8), gratuitement
 ```
 
 ### Stockage de glace à l'échelle de la pièce (phase 4, étude)

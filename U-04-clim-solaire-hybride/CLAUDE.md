@@ -14,7 +14,7 @@ solaire/réseau, réservoir de stockage de froid, capteurs de température et de
 « bonne » : d'abord en maquette, puis pièce réelle avec un partenaire. Vigilance : **fluide frigorigène
 confié à un frigoriste qualifié**.
 
-## Statut (11/12/2026)
+## Statut (19/12/2026)
 
 Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
 aucun programme écrit.** Tous les chiffres sont des estimations.
@@ -34,8 +34,8 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
   thermique (τ ≈ 3 h), charge simulée 5 W (résistance 10 Ω 50 W en MLI, alimentation séparée, fusible
   thermique 72 °C). Boucle d'eau → radiateur **cuivre** 120 mm + ventilateur.
 - **Énergie maquette** : 2 × 100 W en parallèle → MPPT 100/20 → LiFePO4 12,8 V 20 Ah (tampon) = bus
-  12 V. Réseau : Mean Well LRS-150-12 réglée à **≈ 12,9 V** → **diode Schottky** → bus : le réseau ne
-  fournit que si la batterie descend vers ≈ 12,4 V (≈ 10 %). **Relais NF** sur l'entrée 230 V : l'ESP32
+  12 V. Réseau : Mean Well LRS-150-12 réglée à **≈ 13,3 V** (corrigé le 19/12 : 12,4 V = LiFePO4 presque vide) → **diode Schottky** → bus : le réseau ne
+  fournit que si la batterie descend vers ≈ 12,85 V (≈ 10 %, à régler en E7). **Relais NF** sur l'entrée 230 V : l'ESP32
   l'ouvre pour **interdire** le réseau ; sans ESP32, réseau autorisé.
 - **Règle clé** : la glace n'est **jamais** fabriquée avec le réseau. Anti-court-cycle compresseur 5 min
   marche / 5 min arrêt.

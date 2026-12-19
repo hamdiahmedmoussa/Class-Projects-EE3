@@ -12,7 +12,7 @@ disponible au fablab (panneaux, outillage, imprimante 3D) est **À compléter** 
 | Panneau solaire monocristallin 100 W « 12 V » | 2 | Vmp ≈ 18 V, Voc ≈ 22 V, Isc ≈ 6 A, cadre alu, câbles MC4 | Production solaire | ≈ 2 × 60 = 120 USD | À commander (ou fablab ?) | À compléter |
 | Régulateur MPPT 100/20 (ex. : Victron SmartSolar 100/20 ou équivalent sérieux) | 1 | Entrée PV ≤ 100 V, 20 A de charge, profil LiFePO4 réglable | Charge la batterie au meilleur point des panneaux | ≈ 120 USD | À commander | À compléter |
 | Batterie LiFePO4 12,8 V 20 Ah avec BMS | 1 | 256 Wh, BMS ≥ 20 A, charge 0-45 °C (fiche à vérifier) | Tampon : nuages, démarrage du compresseur, électronique la nuit | ≈ 90 USD | À commander | À compléter |
-| Alimentation Mean Well LRS-150-12 | 1 | 230 V → 12 V 12,5 A, sortie réglable ≈ 10,8-13,2 V | « Réseau » en appoint | ≈ 25 USD | À commander | À compléter |
+| Alimentation Mean Well LRS-150-12 | 1 | 230 V → 12 V 12,5 A, sortie réglable ≈ 10,2-13,8 V (fiche à vérifier ; réglage prévu ≈ 13,3 V) | « Réseau » en appoint | ≈ 25 USD | À commander | À compléter |
 | Diode Schottky double 30 A 45 V (ex. : MBR3045PT) + dissipateur | 1 | V_F ≈ 0,45 V à 5 A | « OU » réseau / batterie, empêche le réseau de charger la batterie | ≈ 6 USD | À commander | À compléter |
 | Convertisseur abaisseur 12 V → 5 V 3 A | 1 | Entrée jusqu'à 24 V | Alimente l'ESP32 et les capteurs | ≈ 5 USD | À commander | À compléter |
 | **Sous-total** | | | | **≈ 366 USD ≈ 65 000 FDJ** | | |

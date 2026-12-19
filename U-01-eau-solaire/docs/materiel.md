@@ -66,7 +66,7 @@ Pendant les premiers essais à l'université, une alimentation USB 5 V sur secte
 |---|---|---|---|---|---|
 | Gel de silice **blanc** (type A, sans indicateur) ou à indicateur **orange** (sans cobalt) | 2 kg | ≈ 0,15-0,20 g d'eau par g et par cycle (estimation) | Dessiccant n° 1 (sans danger) | ≈ 2 × 8 = 16 USD | À commander |
 | Chlorure de calcium anhydre (CaCl₂) | 1 kg | Absorbe dès ≈ 30 % HR ; corrosif, irritant pour les yeux | Dessiccant n° 2 (composite, essai B4) | ≈ 10 USD | À commander |
-| Vermiculite expansée | ≈ 5 L | Support poreux qui retient la solution de CaCl₂ | Matrice du composite | ≈ 5 USD | À commander |
+| Vermiculite expansée | ≈ 10 L (≈ 1 kg pour 1 kg de CaCl₂ : composite ≈ 50 % de sel) | Support poreux qui retient la solution de CaCl₂ | Matrice du composite | ≈ 5 USD | À commander |
 | Caisson isolé (contreplaqué marine ou aluminium, isolant PIR, intérieur noir) avec volets d'aération | 1 | 0,5 m² de surface au soleil | Lit de dessiccant : ouvert la nuit, fermé et chauffé le jour | ≈ 30 USD | À commander (ou fablab) |
 | Verre trempé 4 mm, ≈ 0,75 × 0,7 m | 1 | | Couvercle vitré du caisson | ≈ 15 USD | À commander |
 | Condenseur : dissipateur ou tôle aluminium à ailettes, à l'ombre | 1 | Grande surface, du côté ombragé | Condense la vapeur libérée le jour | ≈ 20 USD | À commander |

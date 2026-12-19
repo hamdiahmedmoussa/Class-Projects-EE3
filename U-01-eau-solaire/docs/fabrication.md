@@ -72,7 +72,7 @@ Règles générales :
 
 ### 3.3 Empilement
 
-1. Écarteurs de **4 mm** entre les plaques : rondelles et entretoises inox, ou cordon de silicone haute
+1. Lame d'air de **4 mm mesurée entre la face de la mèche et la plaque du dessous** (valeur des calculs) : l'écarteur entre deux plaques mesure donc 4 mm **plus l'épaisseur de la mèche** (≈ 1 à 2 mm pour du feutre : mesurer la mèche mouillée et plaquée). Écarteurs : rondelles et entretoises inox, ou cordon de silicone haute
    température (pas de PETG près des plaques chaudes).
 2. Ordre de haut en bas : vitre trempée → lame d'air ≈ 15-20 mm → plaque 1 (noire dessus, mèche dessous) →
    4 mm → plaque 2 (condense dessus, mèche dessous) → 4 mm → plaque 3 → 4 mm → plaque 4 → 4 mm →

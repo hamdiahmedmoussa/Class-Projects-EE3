@@ -163,7 +163,7 @@ mouillé d'eau de mer, cette chaleur évapore à nouveau de l'eau : le même ray
 ```
 
 La vapeur passe d'une plaque chaude à une plaque plus froide parce que la **pression de vapeur** augmente
-très vite avec la température (elle double environ tous les 11 à 12 °C) :
+très vite avec la température (elle double environ tous les 12 à 16 °C entre 25 et 60 °C) :
 
 ```
 p_sat(T) = 0,6108 × exp(17,27 × T / (T + 237,3))   en kPa (formule de Tetens)
@@ -299,7 +299,7 @@ Panneau 10 W ──► Régulateur PWM (LiFePO4) ──► Batterie LiFePO4 12,8
 | GPIO 21 (SDA) / GPIO 22 (SCL) | Bus I²C n° 1 : SHT31 n° 1 (0x44, air extérieur), SHT31 n° 2 (0x45, caisson dessiccant), INA219 n° 1 (0x40, cellule de référence), INA219 n° 2 (0x41, consommation), DS3231 (0x68) | Résistances de tirage déjà sur les modules |
 | GPIO 16 (SDA) / GPIO 17 (SCL) | Bus I²C n° 2 : SHT31 n° 3 (0x44, sortie du condenseur) | Le 2ᵉ bus évite le conflit d'adresse. GPIO 16/17 sont libres sur le WROOM (pas sur le WROVER) |
 | GPIO 4 | Bus 1-Wire : 8 × DS18B20 | 4,7 kΩ entre GPIO 4 et 3,3 V |
-| GPIO 18 (SCK), 19 (MISO), 23 (MOSI) | Bus SPI : module microSD et MAX31855 | |
+| GPIO 18 (SCK), 19 (MISO), 23 (MOSI) | Bus SPI : module microSD et MAX31855 | Prendre un module microSD à tampon (type 74LVC125) qui libère MISO quand il n'est pas sélectionné, sinon il bloque le MAX31855 ; à défaut, MAX31855 sur un 2ᵉ bus SPI |
 | GPIO 5 | CS de la carte microSD | GPIO 5 est aussi une broche de démarrage : elle doit être à l'état haut au démarrage, ce que fait la résistance de tirage du module microSD (à vérifier au premier démarrage) |
 | GPIO 13 | CS du MAX31855 (thermocouple de l'absorbeur) | |
 | GPIO 26 (DOUT) / GPIO 27 (SCK) | HX711 n° 1 : bouteille du volet A | |
@@ -427,7 +427,7 @@ Fiches détaillées, méthodes et tableaux à remplir : [`docs/essais.md`](docs/
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
 | M0 | Étalonnage + mesure du site | Masses connues, bain d'eau, testeur TDS, 3 jours de mesure | Balance ± 2 g, sondes ± 0,5 °C | À faire |
-| E1 | Consommation électrique | INA219, 48 h, puis sans soleil | ≤ 30 Wh/jour, ≥ 48 h d'autonomie | À faire |
+| E1 | Consommation électrique | INA219, 48 h, puis sans soleil | ≤ 30 Wh/jour, ≥ 48 h d'autonomie, boîtier < 50 °C | À faire |
 | A1 | Étanchéité | Alimentation de nuit, vitre couverte | 0 mL dans la bouteille de distillat | À faire |
 | A2 | Distillateur simple | 3 jours clairs, pesée continue | ≈ 0,6-0,9 L/jour, TDS < 50 mg/L | À faire |
 | A3 | Un étage, débit d'eau de mer | 3 débits | ≥ simple, pas de croûte de sel | À faire |
@@ -470,6 +470,7 @@ Les règles ci-dessous sont obligatoires pendant tous les essais.
 | **UV-C** (brûlure des yeux et de la peau) | Module LED en boîtier fermé ; allumage seulement couvercle fermé ; ne jamais regarder la source ; pas de lampe à mercure nue |
 | Batterie LiFePO4 | BMS intégré, fusible 5 A au + ; boîtier à l'ombre (< 45 °C en charge) ; pas de LiPo ni de Li-ion au soleil |
 | Électricité près de l'eau | Très basse tension (12 V) dehors ; le chargeur 230 V reste à l'intérieur, sur prise protégée par un différentiel 30 mA ; électronique en boîtier IP65 |
+| Manutention (module ≈ 13-15 kg, verre) | Porter à deux, gants, jamais en tenant la vitre ; fixer ou lester avant de laisser dehors (vent) |
 | Saumure rejetée | Diluer avant de la rendre à la mer ; ne pas la verser sur le sol (sel) |
 
 ## 14. Coût, énergie et impact
@@ -534,6 +535,7 @@ Pièces d'usure : mèches, cartouches de filtration (selon le volume traité), j
 | 19/12/2026 | Relecture du dossier : calculs refaits (pression de vapeur, humidité, production, budget, bilan électrique : justes) ; masse du verre corrigée dans `docs/calculs.md` § 7 (module ≈ 13-15 kg) ; note sur la broche GPIO 5 ; tableau de correspondance avec la fiche du dossier de présentation (rubrique 3). Toujours aucun matériel commandé, aucun essai, aucun programme. |
 | À compléter | Validation du protocole par les encadrants |
 | À compléter | Commande du matériel |
+| 19 décembre 2026 | Relu et corrigé (2ᵉ relecture) : tous les calculs refaits avec python3 (Tetens, humidité absolue, points de rosée, flux par étage, productions, bilan électrique, budget en USD et FDJ, coût du litre) : valeurs justes. Corrigé : règle « la pression de vapeur double tous les 11 à 12 °C » (en réalité 12 à 16 °C entre 25 et 60 °C) ; lame d'air de 4 mm comptée depuis la face de la mèche (écarteur = 4 mm + épaisseur de la mèche) ; vermiculite ≈ 10 L au lieu de 5 L pour 1 kg de CaCl₂ ; note sur le partage du bus SPI (microSD / MAX31855) ; risque de manutention ajouté ; critères des essais E1, A1, A2, B3, B4, S1 alignés entre le rapport et `docs/essais.md`, statut « à faire » ajouté à chaque fiche. Aucun code dans ce projet : rien à compiler. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).
 

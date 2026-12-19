@@ -18,23 +18,24 @@ Règles pour tous les essais :
 |---|---|---|---|
 | M0 | Étalonnage des capteurs et mesure du site | Écarts dans les tolérances ci-dessous | À faire |
 | E1 | Consommation et autonomie électrique | ≤ 30 Wh/jour, 48 h sans soleil | À faire |
-| A1 | Étanchéité (distillateur simple puis multi-étages) | Aucune goutte d'eau salée dans le distillat | À faire |
-| A2 | Distillateur simple de référence | Production mesurée 3 jours clairs, TDS < 50 mg/L | À faire |
+| A1 | Étanchéité (distillateur simple puis multi-étages) | 0 mL dans la bouteille de distillat (essai de nuit), TDS < 50 mg/L | À faire |
+| A2 | Distillateur simple de référence | Production mesurée 3 jours clairs (estimation 0,6-0,9 L/jour), TDS < 50 mg/L | À faire |
 | A3 | Un seul étage + réglage de l'alimentation | Production ≥ distillateur simple, pas de sel sur la mèche | À faire |
 | A4 | Module 4 étages | ≥ 1,5 L/jour pour 0,25 m², TDS < 50 mg/L | À faire |
 | A5 | Endurance 7 jours | Production du 7ᵉ jour ≥ 80 % du 1ᵉʳ (à soleil égal) | À faire |
 | B1 | Absorption nocturne du dessiccant (pesée) | Capacité mesurée, comparée à `calculs.md` | À faire |
 | B2 | Cycle complet gel de silice (nuit + jour) | Eau recueillie mesurable, ≥ 0,1 L/jour | À faire |
-| B3 | Effet du ventilateur | Gain mesuré (ou absence de gain) | À faire |
-| B4 | Composite CaCl₂ / vermiculite | Production comparée au gel, chlorure absent du condensat | À faire |
+| B3 | Effet du ventilateur | Gain d'eau mesuré (ou absence de gain) comparé à l'énergie du ventilateur | À faire |
+| B4 | Composite CaCl₂ / vermiculite | Production comparée au gel ; condensat TDS < 50 mg/L (pas de chlorure entraîné) | À faire |
 | T1 | Chaîne de traitement | TDS 30-100 mg/L après calcite, débit ≤ débit max UV | À faire |
 | T2 | Analyse de l'eau en laboratoire | Conforme aux valeurs guides de l'OMS | À faire |
-| S1 | Campagne saisonnière et comparaison A / B | ≥ 1 semaine de mesures par saison | À faire |
+| S1 | Campagne saisonnière et comparaison A / B | ≥ 1 semaine de mesures par saison, L/jour et kWh/L des deux volets calculés | À faire |
 
 ---
 
 ## M0 : étalonnage des capteurs et mesure du site
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** savoir quelle confiance accorder à chaque mesure.
 - **Montage :** station de mesure seule, à l'ombre sauf la cellule de référence.
 - **Méthode :**
@@ -66,6 +67,7 @@ Règles pour tous les essais :
 
 ## E1 : consommation et autonomie électrique
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** vérifier le bilan de `calculs.md` § 5 (≈ 27 Wh/jour).
 - **Méthode :** INA219 n° 2 sur la sortie du régulateur pendant 48 h ; puis panneau débranché, noter
   combien de temps le système tourne (arrêt à la coupure du BMS ou du régulateur).
@@ -76,6 +78,7 @@ Règles pour tous les essais :
 
 ## A1 : étanchéité
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** prouver qu'aucune eau de mer ne passe dans le distillat **sans évaporation**.
 - **Méthode :** de nuit (pas d'évaporation), alimenter le distillateur en eau de mer comme en marche normale
   pendant 2 h ; vitre couverte. Toute eau qui arrive dans la bouteille de distillat est une fuite. Puis mesurer
@@ -86,6 +89,7 @@ Règles pour tous les essais :
 
 ## A2 : distillateur simple de référence
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** avoir une **référence mesurée** à laquelle comparer le multi-étages.
 - **Méthode :** 3 jours clairs ; production pesée en continu ; TDS du distillat chaque soir.
 
@@ -101,6 +105,7 @@ Règles pour tous les essais :
 
 ## A3 : un seul étage et réglage de l'alimentation
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** valider la mèche, le contact thermique et le débit d'eau de mer avant d'empiler.
 - **Méthode :** absorbeur + plaque 2 seulement ; tester 3 débits d'alimentation (≈ 1,5, 2 et 3 fois la
   production) ; observer la mèche le soir (traces de sel ?).
@@ -116,6 +121,7 @@ Règles pour tous les essais :
 
 ## A4 : module 4 étages
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** mesurer le gain du multi-étages.
 - **Méthode :** 3 jours clairs, distillateur simple à côté (même jour, même soleil). Si possible, une
   bouteille par étage. Températures de toutes les plaques toutes les minutes.
@@ -134,6 +140,7 @@ Règles pour tous les essais :
 
 ## A5 : endurance 7 jours
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** voir si le sel, la poussière ou les joints font baisser la production.
 - **Méthode :** 7 jours de suite, entretien normal (rinçage des mèches le soir, vitre le matin).
 - **Mesures :** production chaque jour ___ ; production / irradiation chaque jour ___ ; état des mèches
@@ -143,6 +150,7 @@ Règles pour tous les essais :
 
 ## B1 : absorption nocturne du dessiccant
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** mesurer combien d'eau le matériau prend vraiment la nuit, à Djibouti.
 - **Méthode :** 200 g de dessiccant séché (étuve ou soleil, pesé sec) étalé dans un bac grillagé posé sur
   la cellule de charge, à l'abri de la pluie et de la rosée directe, de 19 h à 7 h. Noter la masse toutes
@@ -159,6 +167,7 @@ Règles pour tous les essais :
 
 ## B2 : cycle complet avec le gel de silice
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** mesurer l'eau réellement recueillie par jour.
 - **Méthode :** 2 kg de gel ; volets ouverts de 19 h à 7 h, fermés de 7 h à 17 h ; pesée du condensat ;
   températures du lit et du condenseur ; HR dans le caisson.
@@ -170,12 +179,15 @@ Règles pour tous les essais :
 
 ## B3 : effet du ventilateur
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **Méthode :** alterner une nuit avec ventilateur (≈ 1,2 W), une nuit sans, 3 fois.
 - **Mesures :** eau absorbée avec ___ / sans ___ ; énergie du ventilateur ___ Wh.
+- **Critère :** gain d'eau mesuré (ou absence de gain) comparé à l'énergie dépensée ; aucun seuil fixé d'avance.
 - **Conclusion :** le gain d'eau vaut-il l'énergie dépensée ?
 
 ## B4 : composite CaCl₂ / vermiculite (sous encadrement)
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **Méthode :** comme B2 avec 2 kg de composite, bac de rétention dessous.
 - **Mesures :** eau recueillie ___ mL/jour ; fuite de saumure ___ mL ; **TDS et chlorures du condensat**
   ___ mg/L (une gouttelette de CaCl₂ entraînée suffit à rendre l'eau salée).
@@ -184,6 +196,7 @@ Règles pour tous les essais :
 
 ## T1 : chaîne de traitement
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **Méthode :** faire passer 2 L de distillat ; mesurer TDS avant / après chaque cartouche ; mesurer le
   débit à la sortie du module UV-C (éprouvette, chronomètre).
 - **Mesures :** TDS entrée ___ ; après charbon ___ ; après calcite ___ mg/L ; débit ___ mL/min ;
@@ -193,6 +206,7 @@ Règles pour tous les essais :
 
 ## T2 : analyse de l'eau en laboratoire
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** seule preuve que l'eau est potable. Laboratoire : **À compléter**.
 - **Échantillons :** distillat du volet A après traitement ; condensat du volet B après traitement ;
   flacons stériles fournis par le laboratoire, prélevés selon ses consignes.
@@ -205,10 +219,12 @@ Règles pour tous les essais :
 
 ## S1 : campagne saisonnière et comparaison
 
+- **Statut : à faire** (aucun essai réalisé, aucune mesure).
 - **But :** répondre à la question du projet : quelle méthode est la plus efficace dans le climat de
   Djibouti, et à quelle saison ?
 - **Méthode :** au moins une semaine de mesures en saison fraîche (novembre à mars) et une en saison chaude
   (juin à septembre), les deux volets en même temps.
+- **Critère :** ≥ 1 semaine de mesures valides par saison ; L/jour, L/m²/jour et kWh_solaire/L des deux volets calculés et comparés aux estimations.
 
 | Période | Irradiation moyenne | HR nuit | Volet A (L/jour) | Volet A (kWh_sol/L) | Volet B (L/jour) | Volet B (kWh_sol/L) | kWh_élec/L |
 |---|---|---|---|---|---|---|---|

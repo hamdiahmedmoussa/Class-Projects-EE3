@@ -11,7 +11,7 @@ qui capte l'humidité la nuit et la rend au soleil le jour (intérieur). Mesurer
 salinité ; filtrer, désinfecter (UV) et reminéraliser. Faisabilité « bonne », quelques litres par jour et
 par module. Vigilance : qualité sanitaire, étanchéité.
 
-## Statut (11/12/2026, relu le 19/12/2026 : calculs vérifiés, masse du module corrigée ≈ 13-15 kg)
+## Statut (11/12/2026, relu deux fois le 19/12/2026 : calculs refaits et justes, masse du module ≈ 13-15 kg, doublement de p_sat tous les 12-16 °C, lame d'air 4 mm depuis la mèche)
 
 Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
 aucun programme écrit.** Tous les chiffres sont des estimations.

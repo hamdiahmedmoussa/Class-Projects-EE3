@@ -29,7 +29,7 @@ p_sat(T) = 0,6108 × exp( 17,27 × T / (T + 237,3) )      en kPa, T en °C
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | p_sat (kPa) | 3,17 | 4,24 | 5,62 | 7,38 | 9,58 | 12,3 | 15,8 | 19,9 | 25,0 | 31,2 | 38,7 | 47,5 | 70,5 |
 
-À retenir : **la pression de vapeur double à peu près tous les 11 à 12 °C**. C'est ce qui fait marcher
+À retenir : **la pression de vapeur double à peu près tous les 12 à 16 °C** (12 °C vers 25 °C, 14 °C vers 40 °C, 16 °C vers 60 °C ; de 40 à 75 °C elle est multipliée par 5). C'est ce qui fait marcher
 les deux procédés : l'eau s'évapore du côté chaud et se condense du côté froid.
 
 **Humidité absolue de l'air** (grammes d'eau par m³ d'air) :
@@ -106,7 +106,7 @@ La dernière plaque est refroidie par un dissipateur (ou par le réservoir d'eau
 | Température de l'absorbeur à midi | ≈ 75 °C | Absorbeur noir sous vitre, sans stagnation (l'eau évacue la chaleur) |
 | Température du dernier condenseur | ≈ 40 °C | Air ambiant 32-38 °C à midi ; c'est la limite imposée par le climat de Djibouti |
 | Nombre d'étages N | 4 (puis 3 à 5 pour comparer) | Écart total 35 °C partagé en ~9 °C par étage |
-| Lame d'air δ | 4 mm (3 à 5 mm) | Plus fin = plus de vapeur transportée, mais risque de contact mèche-plaque (eau salée dans le distillat) |
+| Lame d'air δ (entre la face de la mèche et la plaque du dessous) | 4 mm (3 à 5 mm) | Plus fin = plus de vapeur transportée, mais risque de contact mèche-plaque (eau salée dans le distillat) |
 | Absorption solaire (vitre + peinture) | ≈ 80 % | Vitre ≈ 90 % × peinture noire ≈ 90 % |
 | Pertes (bords, fond, conduction dans l'air) | 20 à 40 % de la chaleur de chaque étage | Prototype artisanal |
 
@@ -210,7 +210,7 @@ HR_lit ≥ p_sat(T_condenseur) / p_sat(T_lit)
 | T lit | T condenseur | HR minimale au lit |
 |---|---|---|
 | 75 °C | 40 °C | 7,4 / 38,7 ≈ **19 %** |
-| 90 °C | 40 °C | 7,4 / 70,5 ≈ **10 %** |
+| 90 °C | 40 °C | 7,4 / 70,5 ≈ **10,5 %** |
 | 80 °C | 35 °C | 5,6 / 47,5 ≈ **12 %** |
 
 Conséquence : le dessiccant ne peut pas être « vidé » en dessous de l'humidité qu'il retient à 10-20 % d'HR.

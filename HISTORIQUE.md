@@ -3,6 +3,14 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 19 décembre 2026 (suite) · Harmonisation des servos (E-02)
+
+- Décision : **une seule table de canaux PCA9685 pour tout le bras**, celle de la main déjà câblée : 0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base (9 et 10 libres). **Une seule loi d'impulsion : 500-2500 µs** (servos diymore).
+- Fait dans `E-02-bras-main/firmware/bras_gestes/limites.h` : `CANAUX = {8, 7, 6, 5, 0, 1, 2, 3, 4}`, `US_MIN = 500`, `US_MAX = 2500`, utilisés par `ecrireAngle()`. Le message USB et la page web ne changent pas. `main_robotique_pca9685` : seul un commentaire est ajouté.
+- Pas de fichier commun `servos.h` : l'Arduino IDE ne compile pas un fichier hors du dossier du programme. Les valeurs sont écrites aux deux endroits, avec un commentaire.
+- Compilation de `bras_gestes` réussie (318 905 octets, 24 %). Test du protocole : syntaxe vérifiée, pas exécuté (pas de g++).
+- Reste : recopier les limites des doigts après l'essai E4, et faire l'essai C2 (servos sans rien d'attaché) avant d'attacher un fil.
+
 ## 19 décembre 2026 · Dossiers complets des projets
 
 - **Modèle A-Z** : `MODELE_PROJET.md` (18 rubriques + `CLAUDE.md`, `docs/materiel|calculs|fabrication|essais`, `photos/`). Les 21 dossiers le suivent ; U-08 et E-10 ont été complétés (fichiers manquants créés).

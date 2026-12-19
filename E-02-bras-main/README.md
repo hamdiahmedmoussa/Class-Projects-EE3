@@ -287,7 +287,7 @@ Ces valeurs sont des **estimations** ; l'essai E5 donnera les vraies.
 
 - **Retard main → robot :** somme des étapes ≈ 65 à 170 ms, valeur probable ≈ 90 à 150 ms ; objectif proposé ≤ 200 ms (essai C5).
 - **Vitesse limitée à 300 °/s :** un doigt va de 20° à 160° en ≈ 0,47 s au minimum.
-- **Écart d'impulsions** entre les deux programmes (500-2400 µs contre 500-2500 µs) : ≈ 9° d'erreur à 180° (section 10.5).
+- **Écart d'impulsions** entre les deux programmes (500-2400 µs contre 500-2500 µs) : ≈ 9° d'erreur à 180° ; **corrigé le 19/12/2026**, les deux programmes utilisent 500-2500 µs (section 10.5).
 - **Courant de 9 servos :** pics de ≈ 7,5 A pour trois MG996R qui démarrent ensemble → alimentation 6 V / 10 A.
 
 **Couple du bras complet** (détail : [`docs/calculs.md`](docs/calculs.md) §7, **estimations**, longueurs
@@ -373,7 +373,7 @@ Un condensateur de **1000 µF / 10 V** sur le bornier V+ / GND absorbe les pics 
 
 Bornes extrêmes des potentiomètres : 3V3 et GND.
 
-### Câblage du mode caméra (tel qu'écrit dans bras-gestes)
+### Câblage du mode caméra
 
 ```
   ESP32           PCA9685
@@ -385,16 +385,17 @@ Bornes extrêmes des potentiomètres : 3V3 et GND.
   Alimentation 6 V (+) ── interrupteur d'arrêt d'urgence ── V+ (bornier) ── (+) condensateur 1000 µF
   Alimentation 6 V (−) ── GND (bornier) ── (−) condensateur ── GND de l'ESP32 (masse commune)
 
-  Sorties PCA9685 dans bras-gestes :
-    0 base   1 épaule   2 coude   3 poignet
-    4 pouce  5 index    6 majeur  7 annulaire  8 auriculaire
+  Sorties PCA9685 (table commune à tous les modes depuis le 19/12/2026) :
+    0 pouce  1 index    2 majeur  3 annulaire  4 auriculaire
+    5 poignet           6 coude   7 épaule     8 base      (9 et 10 libres)
 
   ESP32 ── câble USB ── ordinateur (Chrome ou Edge)
 ```
 
-> **Attention :** ces numéros de sorties **ne sont pas ceux** de `main_robotique_pca9685` (doigts sur 0 à 4,
-> poignet sur 5). Ne pas téléverser `bras_gestes` sur la main câblée pour les autres modes avant
-> l'harmonisation : voir la [section 10.5](#105-incohérence-connue-et-plan-dharmonisation).
+> **Harmonisé le 19/12/2026 :** ces numéros de sorties sont maintenant **les mêmes** que ceux de
+> `main_robotique_pca9685` (le programme d'origine `bras-gestes` utilisait 0-3 pour le bras et 4-8 pour les
+> doigts). Avant de téléverser `bras_gestes` sur la main câblée, faire quand même l'essai C2 (servos sans
+> rien d'attaché) : voir la [section 10.5](#105-incohérence-connue-et-plan-dharmonisation).
 
 L'interrupteur d'arrêt d'urgence n'apparaît pas dans le schéma d'origine de `bras-gestes` ; il est
 **obligatoire** ici, comme pour les autres modes (section 13).
@@ -483,7 +484,7 @@ pas de `config.exemple.h` à fournir. Le code ne dépend pas du dossier `commun/
 | `logiciel/bras-gestes/src/App.tsx` | Boucle principale, pause (<kbd>Espace</kbd>), affichage des images/s |
 | `firmware/bras_gestes/protocole.h` | Lecture et vérification de chaque ligne (testable sur ordinateur) |
 | `firmware/bras_gestes/limites.h` | Canaux, limites, repos des 9 servos |
-| `firmware/bras_gestes/bras_gestes.ino` | 9 servos via PCA9685, au plus 3° toutes les 10 ms, 500-2400 µs |
+| `firmware/bras_gestes/bras_gestes.ino` | 9 servos via PCA9685, au plus 3° toutes les 10 ms, 500-2500 µs (`US_MIN`/`US_MAX` de `limites.h`) |
 | `firmware/tests_bras_gestes/test_protocole.cpp` | Tests du protocole (C++ sur ordinateur) |
 
 **Installer et lancer la page** (Chrome ou Edge sur ordinateur, Node.js installé) :
@@ -529,8 +530,9 @@ en mouvement ; `PLAGES` pour adapter les mesures à la main et à la distance de
 
 ### 10.5 Incohérence connue et plan d'harmonisation
 
-**Les deux programmes de la carte PCA9685 ne parlent pas le même « câblage ».** Rien n'a été modifié
-dans les programmes : la décision revient à l'équipe.
+**Les deux programmes de la carte PCA9685 ne parlaient pas le même « câblage ».** Le tableau ci-dessous
+décrit la situation **avant** l'harmonisation (code d'origine de `bras-gestes`). Les étapes 1 et 2 du plan
+ont été faites le 19/12/2026 (voir « État de l'harmonisation » plus bas).
 
 | Point | `firmware/main_robotique_pca9685` (main, potentiomètres, gant) | `firmware/bras_gestes` (caméra) |
 |---|---|---|
@@ -569,6 +571,18 @@ grandit avec l'angle : à 180° demandé, 2400 µs au lieu de 2500 µs, soit ≈
 5. **À terme : un seul firmware à trois modes** (`m` potentiomètres, `g` gant, et un mode caméra qui lit
    les lignes `A …` / `R`), en réutilisant `protocole.h`. On évite ainsi de reflasher l'ESP32 et de se
    tromper de programme. À décider quand le bras (phases 2 à 4) sera monté.
+
+**État de l'harmonisation (19/12/2026) :**
+
+| Étape | État |
+|---|---|
+| 1. Table de canaux commune | **Fait** : `CANAUX = {8, 7, 6, 5, 0, 1, 2, 3, 4}` dans `firmware/bras_gestes/limites.h` ; commentaire de la table complète ajouté dans `main_robotique_pca9685` (son code n'a pas changé : doigts 0-4, poignet 5). Message USB et page web inchangés. |
+| 2. Loi d'impulsion commune 500-2500 µs | **Fait** : `US_MIN = 500` et `US_MAX = 2500` dans `limites.h`, utilisés par `ecrireAngle()` ; mêmes valeurs que dans `main_robotique_pca9685`. Pas de fichier `servos.h` commun : l'Arduino IDE ne compile pas un fichier situé hors du dossier du programme ; les valeurs sont donc écrites aux deux endroits, avec un commentaire qui le rappelle. |
+| 3. Mêmes limites des doigts | **À faire** après l'essai E4 (calibration fil attaché). |
+| 4. Essai C2 | **À faire** à l'arrivée du matériel, avant de brancher le moindre fil sur un doigt. |
+| 5. Firmware unique à trois modes | À décider en phase 2-4. |
+
+Compilation de `bras_gestes` après le changement : voir la section 12.2.
 
 ## 11. Plan de réalisation
 
@@ -613,9 +627,9 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md).
 
 | N° | Essai | Résultat attendu | Statut |
 |---|---|---|---|
-| C0 | Vérifications logicielles : compilation du firmware, tests du protocole, tests de la page | Compile ; tous les tests passent | **Partiel** : compilation du firmware **réussie** le 19/12/2026, refaite le même jour avec le même résultat (318 905 octets, 24 % de la mémoire programme) ; 16 tests de la page **réussis** avec Node 24 et un mini-remplaçant de Vitest ([`logiciel/verif_tests_sans_npm/`](logiciel/verif_tests_sans_npm/)), vrai Vitest non lancé ; tests C++ du protocole **non vérifiés** (pas de g++ sur le poste) (détail : [`docs/essais.md`](docs/essais.md)) |
+| C0 | Vérifications logicielles : compilation du firmware, tests du protocole, tests de la page | Compile ; tous les tests passent | **Partiel** : compilation du firmware **réussie** le 19/12/2026, refaite le même jour avec le même résultat (318 905 octets, 24 % de la mémoire programme) ; 16 tests de la page **réussis** avec Node 24 et un mini-remplaçant de Vitest ([`logiciel/verif_tests_sans_npm/`](logiciel/verif_tests_sans_npm/)), vrai Vitest non lancé ; tests C++ du protocole **non exécutés** (pas de g++ pour ordinateur sur le poste). **Après l'harmonisation (19/12/2026)** : compilation de nouveau **réussie** (318 905 octets, 24 % ; 24 864 octets de RAM, 7 %) ; le test du protocole compile (syntaxe vérifiée avec le compilateur de l'ESP32), sans être exécuté (détail : [`docs/essais.md`](docs/essais.md)) |
 | C1 | 1 servo seul, Moniteur série : commandes valides et refusées | Mouvement doux ; « Commande refusée » hors limites | À faire |
-| C2 | 9 servos sans rien d'attaché : chaque angle va au bon servo | Bonne correspondance (après harmonisation, section 10.5) | À faire |
+| C2 | 9 servos sans rien d'attaché : chaque angle va au bon servo | Bonne correspondance avec la table commune : 0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base (section 10.5) | À faire |
 | C3 | Fluidité au repos et en mouvement | Pas de tremblement main immobile, pas de saccade | À faire |
 | C4 | Images traitées par seconde | ≥ 15 images/s ; noter la valeur et l'ordinateur | À faire |
 | C5 | Retard main → robot (vidéo) | Mesuré ; objectif ≤ 200 ms | À faire |
@@ -699,7 +713,7 @@ du rapport sont donc toutes des **estimations**.
 
 **Écart estimations / mesures :** **à compléter** après les essais E1 à E6, G1 à G6 et C1 à C7.
 
-**Suite :** harmoniser les deux programmes (section 10.5), puis relier la caméra à la main avant de
+**Suite :** canaux et impulsions harmonisés le 19/12/2026 (section 10.5) ; essai C2, puis relier la caméra à la main avant de
 construire le bras. Pistes du README d'origine : saisir un objet en surveillant le courant du servo
 (capteur INA219) pour ne pas l'écraser, enregistrer et rejouer un geste, faire « dire » des lettres de
 la langue des signes à la main.
@@ -714,6 +728,7 @@ la langue des signes à la main.
 | Déc. 2026 | Version PCA9685 : filtre, calibration en mémoire, arrêt logiciel ; rapport du projet |
 | 11/12/2026 | Gant conçu ([`docs/gant.md`](docs/gant.md)) : programme du gant et mode gant de la main écrits et compilés, pas encore essayés |
 | 19/12/2026 | Commande par caméra (`bras-gestes`) reprise dans ce dossier (`logiciel/bras-gestes/`, `firmware/bras_gestes/`), incohérence de canaux signalée et plan d'harmonisation ; rubriques du modèle ajoutées. Programmes existants inchangés. Puis rapport rangé dans l'ordre des 18 rubriques du modèle (caméra : sections 3.2, 4, 10.4 ; harmonisation : 10.5) ; tests de la page exécutés (16/16, voir 12.2) ; calcul du couple du bras ajouté (section 6). |
+| 19/12/2026 | **Harmonisation** des canaux et des impulsions (section 10.5, étapes 1 et 2) : `bras_gestes` utilise la table commune (0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base) et 500-2500 µs. Compilation réussie. Restent l'étape 3 (limites après E4) et l'essai C2. |
 
 **Prochaines étapes :**
 
@@ -721,7 +736,7 @@ la langue des signes à la main.
 2. À l'arrivée du matériel : essais E1 et E2, puis calibration (E4).
 3. Gant : commander les capteurs de flexion et le 2ᵉ ESP32, tester le programme du gant seul sur Wokwi, puis essais G1 à G6.
 4. Poignet (canal 5), puis coude et épaule. Voir aussi [`bras-gestes` dans le dépôt personnel](https://github.com/hamdiahmedmoussa/engineering-project/tree/claude/projets-ingenierie/bras-gestes)
-   (même bras, piloté par webcam) : il faudra harmoniser les numéros de canaux des deux programmes.
+   (même bras, piloté par webcam) : numéros de canaux harmonisés le 19/12/2026 (section 10.5).
 
 > **Note (19/12/2026) :** le code `bras-gestes` est maintenant copié dans ce dossier :
 > [`logiciel/bras-gestes/`](logiciel/bras-gestes/) (page web) et [`firmware/bras_gestes/`](firmware/bras_gestes/)

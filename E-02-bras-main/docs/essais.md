@@ -130,9 +130,9 @@ But et résultats attendus : [`gant.md`](gant.md), section 8.
 Code : `logiciel/bras-gestes/` (page web) et `firmware/bras_gestes/` (ESP32), repris du dépôt
 `hamdiahmedmoussa/Engineering-Project` (branche `claude/projets-ingenierie`). Voir README, sections 3.2, 4, 10.4, 10.5 et 12.2.
 
-> **Avant C1 à C7 sur la main câblée :** les canaux de `bras_gestes` (0-3 bras, 4-8 doigts) ne sont pas
-> ceux de `main_robotique_pca9685` (0-4 doigts, 5 poignet). Faire d'abord l'harmonisation (README,
-> section 10.5) ou câbler un banc séparé.
+> **Avant C1 à C7 sur la main câblée :** depuis le 19/12/2026, `bras_gestes` utilise les mêmes canaux que
+> `main_robotique_pca9685` (0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base) et 500-2500 µs (README,
+> section 10.5). L'essai C2 (servos sans rien d'attaché) reste obligatoire avant d'attacher un fil.
 
 ## C0 : vérifications logicielles (sur ordinateur)
 
@@ -164,10 +164,16 @@ Code : `logiciel/bras-gestes/` (page web) et `firmware/bras_gestes/` (ESP32), re
   reconfirmer ici.
 - **Conclusion :** le firmware compile et la logique de la page (angles, filtre, message, limites) passe ses
   tests. Restent à faire : tests C++ du protocole (avec g++), `npm test` avec le vrai Vitest, puis C1 sur le matériel.
+- **Après l'harmonisation des canaux (19/12/2026)** : `limites.h` modifié (table `CANAUX`, `US_MIN`/`US_MAX`) et
+  `ecrireAngle()` passé à 500-2500 µs. Compilation **refaite : réussie** (code de sortie 0, 318 905 octets, 24 % ;
+  24 864 octets de RAM, 7 %). `test_protocole.cpp` compile (vérification de syntaxe avec `xtensa-esp32-elf-g++`),
+  mais n'a **pas été exécuté** (pas de g++ pour ordinateur). Les limites n'ont pas changé : le test
+  `limites-identiques` reste valable.
 
 ## C1 : un servo seul, au Moniteur série
 
-- **Montage :** ESP32 + PCA9685 + **un** servo sur la sortie 5, rien d'attaché ; alimentation 6 V avec
+- **Montage :** ESP32 + PCA9685 + **un** servo sur la sortie 1 (index, table commune depuis le 19/12/2026 ;
+  c'était la sortie 5 avant l'harmonisation), rien d'attaché ; alimentation 6 V avec
   interrupteur d'arrêt d'urgence ; masse commune.
 - **Méthode :** 115 200 bauds, « Nouvelle ligne ». Envoyer `A 90 90 90 90 20 20 20 20 20`, puis
   `A 90 90 90 90 20 120 20 20 20`, puis `A 90 90 90 90 20 200 20 20 20` et `R`.
@@ -176,17 +182,20 @@ Code : `logiciel/bras-gestes/` (page web) et `firmware/bras_gestes/` (ESP32), re
 
 ## C2 : 9 servos, correspondance des canaux
 
-| Angle envoyé (un seul à la fois) | Servo qui doit bouger | Servo qui a bougé | Bon sens ? |
+Table commune depuis le 19/12/2026 (README, section 10.5). L'ordre des angles dans le message reste
+`A base épaule coude poignet pouce index majeur annulaire auriculaire`.
+
+| Angle envoyé (un seul à la fois) | Servo qui doit bouger (sortie PCA9685) | Servo qui a bougé | Bon sens ? |
 |---|---|---|---|
-| Base | | | |
-| Épaule | | | |
-| Coude | | | |
-| Poignet | | | |
-| Pouce | | | |
-| Index | | | |
-| Majeur | | | |
-| Annulaire | | | |
-| Auriculaire | | | |
+| Base | Sortie 8 | | |
+| Épaule | Sortie 7 | | |
+| Coude | Sortie 6 | | |
+| Poignet | Sortie 5 | | |
+| Pouce | Sortie 0 | | |
+| Index | Sortie 1 | | |
+| Majeur | Sortie 2 | | |
+| Annulaire | Sortie 3 | | |
+| Auriculaire | Sortie 4 | | |
 
 - **Courant** (multimètre en série sur le + 6 V) : repos ___ A ; mouvement ___ A ; tension mini ___ V
 

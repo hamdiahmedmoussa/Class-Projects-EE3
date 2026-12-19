@@ -29,9 +29,9 @@ npm test             # tests Vitest
 Le modèle `hand_landmarker.task` (≈ 7,8 Mo) n'est pas dans ce dépôt : voir
 [`public/modeles/LISEZMOI.md`](public/modeles/LISEZMOI.md).
 
-> **Attention :** les canaux PCA9685 de ce programme (0-3 bras, 4-8 doigts, 500-2400 µs) ne sont pas
-> ceux de `main_robotique_pca9685` (0-4 doigts, 5 poignet, 500-2500 µs). Voir la section 10.5 du README
-> du projet avant de brancher la main.
+> **Harmonisé le 19/12/2026 :** le firmware `bras_gestes` utilise maintenant les mêmes canaux PCA9685 que
+> `main_robotique_pca9685` (0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base) et la même loi d'impulsion
+> (500-2500 µs). La page web n'a pas changé. Voir la section 10.5 du README du projet.
 
 État de vérification (19/12/2026) : les 16 tests (`src/bras/*.test.ts`) **passent** quand on les exécute avec
 Node 24 et un mini-remplaçant de Vitest, sans `npm install` (voir [`../verif_tests_sans_npm/`](../verif_tests_sans_npm/)).

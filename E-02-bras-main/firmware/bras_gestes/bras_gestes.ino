@@ -26,9 +26,9 @@ bool enAttente = false;
 const float PAS_MAX = 3.0;            // degrés par pas…
 const unsigned long PERIODE_MS = 10;  // … toutes les 10 ms : 300 °/s au maximum, comme la page (VITESSE_MAX)
 
-/** Un angle (0 à 180°) devient une impulsion de 500 à 2400 µs, envoyée sur la sortie du servo. */
+/** Un angle (0 à 180°) devient une impulsion de US_MIN à US_MAX (500 à 2500 µs), envoyée sur la sortie du servo. */
 void ecrireAngle(int servo, float angle) {
-  const int us = 500 + (int)(angle / 180.0f * 1900.0f);
+  const int us = US_MIN + (int)(angle / 180.0f * (US_MAX - US_MIN));
   carte.writeMicroseconds(CANAUX[servo], us);
 }
 

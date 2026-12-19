@@ -21,7 +21,9 @@
 
 // ================== CONFIGURATION ==================
 const int NB_DOIGTS = 5;
-const int CANAL[NB_DOIGTS]   = { 0,  1,  2,  3,  4};   // canal 5 reserve au poignet
+// Table commune a tout le bras (README 10.5, identique a bras_gestes/limites.h) :
+// 0-4 doigts, 5 poignet, 6 coude, 7 epaule, 8 base (9 et 10 libres)
+const int CANAL[NB_DOIGTS]   = { 0,  1,  2,  3,  4};
 const int PIN_POT[NB_DOIGTS] = {32, 33, 34, 35, 36};   // ADC1 uniquement
 const char* NOM[NB_DOIGTS]   = {"Pouce", "Index", "Majeur", "Annulaire", "Auriculaire"};
 

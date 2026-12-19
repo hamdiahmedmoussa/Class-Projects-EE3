@@ -108,6 +108,10 @@ donne en réalité θ' = θ × 1900 / 2000 = 0,95 θ. Erreur = 0,05 θ : ≈ 4,5
 C'est une des raisons du plan d'harmonisation (README, section 10.5). La calibration fil attaché compense
 cette erreur pour les doigts, mais pas pour le bras si les limites sont recopiées d'un programme à l'autre.
 
+**Corrigé le 19/12/2026 :** `bras_gestes` utilise maintenant t = 500 + angle / 180 × 2000 µs (`US_MIN`,
+`US_MAX` dans `limites.h`), comme `main_robotique_pca9685`. L'écart est nul entre les deux programmes ; il
+reste à vérifier la course réelle des servos à l'essai E1.
+
 ### 6.4 Courant des 9 servos
 
 | Situation | Estimation |

@@ -68,7 +68,7 @@ Construire un **bras robotique complet**, en commençant par la **main**.
 - `firmware/main_robotique_pca9685/` : version pour le montage réel (bibliothèque **Adafruit PWM Servo Driver**). En plus : filtre des potentiomètres (lissage + zone morte 2 %), démarrage main ouverte en mode gestes, calibration au clavier enregistrée en mémoire (Preferences), arrêt logiciel `x`, vérification de la présence du PCA9685. Canal 5 réservé au poignet.
 - Commandes : `m` manuel, `g` gant, `o` ouverte, `f` poing, `p` pointer, `v` paix, `r` rock, `+`/`-` vitesse, `c` calibration, `i` infos, `x` relâcher. En calibration : `0`-`4` doigt, `a`/`z`/`e`/`r` = −5/−1/+1/+5°, `o` ouvert, `f` fermé, `w` sauvegarder, `q` quitter.
 - Le rapport complet est dans `README.md` et `docs/`. Le mettre à jour à chaque avancée (journal, essais, photos).
-- Attention : `bras-gestes/` (dépôt `engineering-project`, branche `claude/projets-ingenierie`) utilise d'autres canaux (0-3 bras, 4-8 doigts) et 500-2400 µs : à harmoniser au moment de relier la main au bras.
+- Canaux PCA9685 communs à tous les programmes (harmonisés le 19/12/2026) : 0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base ; impulsions 500-2500 µs.
 
 ## Gant (conçu le 11/12/2026, compilé avec la carte ESP32 4.0.0, pas encore essayé)
 - Détail : `docs/gant.md`. Programme : `firmware/gant_esp_now/`. Côté main : touche `g` dans `main_robotique_pca9685`.
@@ -97,13 +97,16 @@ Construire un **bras robotique complet**, en commençant par la **main**.
   16 tests de la page **réussis** avec Node 24 + mini-remplaçant de Vitest (`logiciel/verif_tests_sans_npm/`) ; vrai Vitest non lancé.
   Tests C++ du protocole **non vérifiés** (pas de g++ sur le poste). Copie comparée fichier par fichier au dépôt d'origine : conforme.
 
-## Incohérence à régler (NON corrigée dans le code, décision de l'équipe)
-- `bras_gestes` : canaux 0 base, 1 épaule, 2 coude, 3 poignet, 4-8 doigts ; impulsions **500-2400 µs**.
+## Harmonisation des canaux (étapes 1 et 2 faites le 19/12/2026)
+- **Avant** : `bras_gestes` utilisait les canaux 0 base, 1 épaule, 2 coude, 3 poignet, 4-8 doigts ; impulsions **500-2400 µs**.
 - `main_robotique_pca9685` : canaux 0-4 doigts, 5 poignet ; impulsions **500-2500 µs**.
 - Plan proposé (README §10.5) : garder la table de la main, ajouter 6 coude, 7 épaule, 8 base → dans `bras_gestes/limites.h`,
   `CANAUX = {8, 7, 6, 5, 0, 1, 2, 3, 4}` ; passer `ecrireAngle()` de `bras_gestes` à 500-2500 µs ; recopier les angles
   calibrés (E4) dans les limites ; essai C2 (9 servos sans rien d'attaché) après chaque changement ; à terme un seul firmware à 3 modes.
-- Ne pas téléverser `bras_gestes` sur la main câblée pour les potentiomètres avant cette harmonisation.
+- **Fait** : `bras_gestes/limites.h` → `CANAUX = {8, 7, 6, 5, 0, 1, 2, 3, 4}`, `US_MIN = 500`, `US_MAX = 2500` (utilisés par `ecrireAngle()`).
+  `main_robotique_pca9685` : code inchangé, commentaire de la table commune ajouté. Message USB et page web inchangés.
+  Pas de `servos.h` commun (l'Arduino IDE ne compile pas hors du dossier du programme) : valeurs écrites aux deux endroits.
+- **Reste** : étape 3 (limites des doigts après E4) et essai C2 avant d'attacher un fil ; firmware unique à 3 modes plus tard.
 
 ## Rubriques du modèle de la promotion
 - 19/12/2026 : README réorganisé dans l'ordre des 18 rubriques de `MODELE_PROJET.md` (1 fiche d'identité … 18 références).

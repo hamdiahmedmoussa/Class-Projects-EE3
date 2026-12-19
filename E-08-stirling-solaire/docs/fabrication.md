@@ -39,7 +39,7 @@ Règles générales :
 4. **Séchage** : 24 h à l'ombre (48 h si l'air est humide).
 5. **Étancher les bords** de la surface collée avec un cordon de silicone neutre (protège l'argenture de
    l'air salin).
-6. **Contrôle rapide de la tache** (avec encadrant, lunettes teinte 5, essai E2) : parabole couverte,
+6. **Contrôle rapide de la tache** (avec encadrant, lunettes ou masque teinte 10, essai E2) : parabole couverte,
    puis découvrir **une bande à la fois** avec une cible en acier au foyer : les carreaux mal inclinés se
    voient comme des taches à côté ; les recoller tant que le silicone est frais, ou les masquer.
 
@@ -56,9 +56,12 @@ Règles générales :
 4. **Bras porte-moteur** : tube 20 × 20 × 1,5 mm fixé sur le support d'origine du bras LNB (renforcé par
    une jambe de force si la flèche mesurée dépasse 2 mm). Au bout : **glissière** permettant d'avancer ou
    de reculer le moteur de ± 30 mm le long de l'axe du faisceau (mise au point).
-5. **Pointeur solaire** : petit tube (ou tige verticale et cible) fixé parallèlement à l'axe du faisceau :
+5. **Poignée ou manivelle de défocalisation**, **côté arrière** de l'antenne (hors du cône de lumière), qui
+   fait tourner la parabole hors du soleil en moins de 10 s (rubrique 13 du README) : à essayer parabole
+   couverte avant le premier essai au soleil.
+6. **Pointeur solaire** : petit tube (ou tige verticale et cible) fixé parallèlement à l'axe du faisceau :
    quand l'ombre du tube est un point centré, la parabole est pointée. Il sert à recaler toutes les 2-3 min.
-6. Peinture antirouille sur tout l'acier ; visserie inox.
+7. Peinture antirouille sur tout l'acier ; visserie inox.
 
 ## D. Moteur Stirling
 

@@ -51,7 +51,7 @@ Statuts possibles : À commander / Commandé / Reçu / Fablab (prêté) / Récup
 | Bidon | 10 L | 1 | — | Réserve d'eau froide (à l'ombre) | ≈ 5 USD | À compléter | À commander |
 | Visserie inox A2 (M3 à M6) | — | lot | — | Assemblage du moteur | ≈ 15 USD | À compléter | À commander |
 | Tôle inox 1 mm | 200 × 200 mm | 1 | — | Bouclier anti-débordement | ≈ 15 USD | À compléter | À commander |
-| **Sous-total** | | | | | **≈ 294 USD ≈ 52 200 FDJ** | | |
+| **Sous-total** | | | | | **≈ 299 USD ≈ 53 100 FDJ** | | |
 
 ## 3. Génération électrique
 
@@ -105,28 +105,29 @@ oscilloscope (vérifier le signal de pression), pyranomètre ou pyrhéliomètre 
 
 | Pièce | Référence courante | Qté | Caractéristiques utiles | Rôle | Prix estimé (total) | Où | Statut |
 |---|---|---|---|---|---|---|---|
-| Lunettes de soudage | Filtre **teinte 5** (EN 169), avec protections latérales | 4 | — | Regarder la tache | ≈ 20 USD | À compléter | À commander |
-| Filtre de soudage teinte 10 | Plaque 50 × 105 mm | 1 | — | Photographier la tache | (compris ci-dessus) | À compléter | À commander |
+| Lunettes ou masques de soudage | Filtre **teinte 10** (EN 169, transmission ≈ 0,014 %), avec protections latérales | 4 | **La teinte 5 ne suffit pas** (≈ 1,9 %) | Toute personne présente parabole découverte | ≈ 30 USD | À compléter | À commander |
+| Filtre de soudage teinte 10 | Plaque 50 × 105 mm | 1 | — | Filtre devant la webcam ou le téléphone qui filme la tache | (compris ci-dessus) | À compléter | À commander |
+| Masques anti-poussière FFP3 | — | 4 | — | Laine céramique, graphite | ≈ 10 USD | À compléter | À commander |
 | Gants anti-chaleur | EN 407 | 2 paires | — | Manipuler cible, tête chaude, calorimètre | ≈ 20 USD | À compléter | À commander |
 | Couverture anti-feu | 1 × 1 m | 1 | — | Étouffer un départ de feu | ≈ 15 USD | À compléter | À commander |
 | Housse opaque | Bâche épaisse, couleur claire, aux dimensions de l'antenne, avec élastique | 1 | Posée **sur la parabole** (jamais au foyer) | Défocaliser en < 10 s | ≈ 10 USD | À compléter | À commander |
 | Trousse de premiers soins brûlures | Gel / compresses pour brûlures | 1 | — | — | ≈ 10 USD | À compléter | À commander |
 | Carter du volant et de la courroie | Grillage ou tôle perforée | 1 | — | Pièces tournantes | ≈ 10 USD | À compléter | À commander |
 | Extincteur (poudre ABC ou CO₂) | — | 1 | — | Incendie | 0 (université) ou ≈ 40 USD | À compléter | À confirmer |
-| **Sous-total** (sans extincteur) | | | | | **≈ 85 USD ≈ 15 100 FDJ** | | |
+| **Sous-total** (sans extincteur) | | | | | **≈ 105 USD ≈ 18 700 FDJ** | | |
 
 ## Budget total estimé
 
 | Groupe | USD | FDJ |
 |---|---|---|
 | 1. Concentrateur et monture | ≈ 201 | ≈ 35 700 |
-| 2. Moteur Stirling | ≈ 294 | ≈ 52 200 |
+| 2. Moteur Stirling | ≈ 299 | ≈ 53 100 |
 | 3. Génération électrique | ≈ 53 | ≈ 9 400 |
 | 4. Mesure | ≈ 242 | ≈ 43 000 |
 | 5. Référence et banc | ≈ 65 | ≈ 11 600 |
-| 6. Sécurité | ≈ 85 | ≈ 15 100 |
-| **Total** | **≈ 940** | **≈ 167 000** |
-| Avec 15 % d'imprévus | ≈ 1 080 | ≈ 192 100 |
+| 6. Sécurité | ≈ 105 | ≈ 18 700 |
+| **Total** | **≈ 965** | **≈ 171 500** |
+| Avec 15 % d'imprévus | ≈ 1 110 | ≈ 197 200 |
 
 Non compris : port, douane, usinage ou soudure faits à l'extérieur (à compléter), extincteur si
 l'université n'en prête pas. **Budget réel : à compléter** (factures).
@@ -164,6 +165,6 @@ l'université n'en prête pas. **Budget réel : à compléter** (factures).
 | Capteur barométrique I²C (BMP280, BME280) pour le cycle | Trop lent pour suivre 8 à 10 cycles par seconde |
 | MAX6675 | Limité à 1 024 °C et résolution plus grossière ; la cible au foyer peut dépasser cette valeur |
 | Thermocouple gainé de fibre de verre au foyer | La gaine brûle au-delà de ≈ 400-480 °C |
-| Lunettes de soleil ordinaires | Protection très insuffisante devant la tache concentrée |
+| Lunettes de soleil ordinaires, lunettes de soudage **teinte 5** | Protection très insuffisante devant la tache concentrée et contre un miroir qui renvoie le soleil (teinte 10 minimum) |
 | Kit Stirling à cylindre en verre au plein foyer | Le verre peut éclater sous le flux concentré : au foyer seulement avec la plupart des miroirs masqués |
 | Carton ou bois comme cible de réglage | Prend feu en quelques secondes |

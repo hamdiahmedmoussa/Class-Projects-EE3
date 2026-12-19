@@ -8,9 +8,12 @@ journal quand il existe. **Aucun essai n'a encore été fait** (19/12/2026).
 Règles pour tous les essais :
 
 - **Essais au soleil concentré (E2, E3, E4, E14, E15, E16) : encadrant présent** (Dr Fathi Farah Fadoul
-  ou Mme Hamda Abdi Atteyeh, ou personne désignée), lunettes de soudage teinte 5 pour toute personne
-  présente, zone interdite balisée, extincteur et couverture anti-feu sur place. Liste de contrôle du
-  README (rubrique 13) cochée avant de commencer.
+  ou Mme Hamda Abdi Atteyeh, ou personne désignée) **et au moins deux autres personnes** ; lunettes ou
+  masque de soudage **teinte 10 minimum** (la teinte 5 ne suffit pas) pour toute personne présente dès que
+  la parabole est découverte ; on ne regarde jamais l'antenne ni les miroirs ; zone interdite balisée
+  (rayon ≥ 3 m autour du foyer + cône côté soleil), extincteur et couverture anti-feu sur place. Liste de
+  contrôle du README (rubrique 13) cochée avant de commencer. Défocalisation : tourner la parabole hors du
+  soleil depuis l'arrière ; housse en secours.
 - Essais sur flamme (E5, E9 à E13) : à l'atelier, extincteur à portée, accord de l'encadrant.
 - Les trois mesures promises par le dossier : **température au point focal**, **vitesse du moteur**,
   **puissance électrique produite**.
@@ -22,6 +25,7 @@ Règles pour tous les essais :
 
 ## S0 : simulation Wokwi du programme d'enregistrement
 
+- **Statut :** à faire
 - **But :** vérifier la logique du programme avant d'avoir le matériel.
 - **Montage :** ESP32 simulé ; DS18B20 simulées ; thermocouples, pression et angle remplacés par des
   potentiomètres ; index par un bouton ; buzzer par une LED.
@@ -43,6 +47,7 @@ Règles pour tous les essais :
 
 ## E0 : étalonnage des capteurs
 
+- **Statut :** à faire
 - **But :** connaître et corriger l'erreur de chaque capteur avant les mesures.
 - **Méthode :**
   1. Thermocouples (3 MAX31855) : glace fondante (0 °C) puis eau bouillante (≈ 100 °C au niveau de la mer).
@@ -72,6 +77,7 @@ Règles pour tous les essais :
 
 ## E1 : géométrie et foyer de l'antenne
 
+- **Statut :** à faire
 - **But :** connaître la surface utile et la position du foyer.
 - **Méthode :** mesurer largeur, hauteur, profondeur ; position du support de LNB ; surface d'ouverture
   (projection de l'antenne vue depuis la direction du faisceau). Pour une antenne à foyer central :
@@ -85,10 +91,13 @@ Règles pour tous les essais :
 
 ## E2 : température au point focal
 
+- **Statut :** à faire
 - **But :** première mesure promise ; vérifier la concentration et repérer les miroirs mal collés.
 - **Montage :** cible acier 100 × 100 × 3 mm peinte en noir au foyer, thermocouple K Inconel + MAX31855 ;
-  mini-cellule dans son tube ; lunettes teinte 5 ; photo de la tache à travers un filtre teinte 10.
-- **Méthode :** parabole couverte, pointer, découvrir ; recaler toutes les 2 min ; noter la température
+  mini-cellule dans son tube ; lunettes ou masque teinte 10 ; la tache se regarde sur écran (webcam ou
+  téléphone derrière un filtre teinte 10), jamais à l'œil nu.
+- **Méthode :** parabole couverte, pointer, **découvrir bande de miroirs par bande** (jamais tout d'un
+  coup : le flux et la température montent par paliers) ; recaler toutes les 2 min ; noter la température
   toutes les 10 s jusqu'à stabilisation ou **arrêt à 900 °C** ; mesurer le diamètre de la tache (photo +
   cible graduée gravée sur une autre plaque acier). Recommencer en avançant et en reculant la cible de
   ± 2 cm.
@@ -106,6 +115,7 @@ Règles pour tous les essais :
 
 ## E3 : puissance au foyer (calorimètre) et rendement optique
 
+- **Statut :** à faire
 - **But :** mesurer la puissance concentrée et le rendement optique.
 - **Montage :** bloc aluminium 0,486 kg (C ≈ 436 J/K) face noire au foyer, flancs isolés ; thermocouple au
   centre ; DNI estimé par la mini-cellule.
@@ -120,13 +130,14 @@ Règles pour tous les essais :
 | 3 | | | | | | |
 | Après nettoyage | | | | | | |
 
-- **Critère de réussite :** **P_foyer ≥ 120 W** à ≈ 800 W/m² et **η_opt ≥ 35 %** (estimation 58 %).
+- **Critère de réussite :** **P_foyer ≥ 120 W** à ≈ 800 W/m² et **η_opt ≥ 33 %** (estimation 58 %).
 - **Conclusion :**
 
 ---
 
 ## E4 : tenue de visée
 
+- **Statut :** à faire
 - **But :** savoir tous les combien recaler la parabole.
 - **Méthode :** cible acier graduée au foyer (sans thermocouple), parabole bien pointée à t = 0 puis laissée
   fixe ; noter la position du centre de la tache toutes les 30 s pendant 5 min (vidéo à travers le filtre
@@ -144,6 +155,7 @@ Règles pour tous les essais :
 
 ## E5 : kit moteur de référence
 
+- **Statut :** à faire
 - **But :** valider la mesure de vitesse et de puissance électrique sur un moteur qui marche.
 - **Montage :** kit sur lampe à alcool ; aimant + capteur Hall ; sortie du petit générateur sur INA219 et
   rhéostat ; tachymètre laser de comparaison.
@@ -157,6 +169,7 @@ Règles pour tous les essais :
 
 ## E6 : étanchéité et frottement du piston moteur
 
+- **Statut :** à faire
 - **But :** vérifier le point dur annoncé par le dossier.
 - **Méthode :** cylindre vertical, propre et sec. (a) Fond bouché (bouchon + joint), piston posé en haut :
   chronométrer la descente sur 20 mm. (b) Fond ouvert : le piston doit tomber librement sans point dur ;
@@ -176,6 +189,7 @@ Règles pour tous les essais :
 
 ## E7 : étanchéité de la tête chaude et du moteur assemblé
 
+- **Statut :** à faire
 - **Méthode :** (a) tête chaude seule bouchée, ≈ 0,3 bar, eau savonneuse ; (b) moteur assemblé : tourner le
   volant lentement à la main et sentir le « rebond » (l'air comprimé repousse) ; bouchon de la prise de
   pression retiré : le rebond doit disparaître (preuve que c'est bien l'air).
@@ -187,6 +201,7 @@ Règles pour tous les essais :
 
 ## E8 : rotation à froid et calage
 
+- **Statut :** à faire
 - **Méthode :** prise de pression ouverte (pas de compression) : couple de frottement mesuré avec une
   ficelle enroulée sur la poulie (r = 20 mm) et un peson tiré lentement ; vérifier le calage à 90°
   (positions des deux pistons relevées tous les 45°).
@@ -198,6 +213,7 @@ Règles pour tous les essais :
 
 ## E9 : premier fonctionnement sur flamme
 
+- **Statut :** à faire
 - **But :** faire tourner le moteur seul, sans soleil.
 - **Montage :** moteur sur banc, brûleur à butane sous le fond de la tête chaude, eau en circulation,
   enregistrement.
@@ -223,6 +239,7 @@ Règles pour tous les essais :
 
 ## E10 : diagramme pression-volume
 
+- **Statut :** à faire
 - **Méthode :** commande `p` à chaque palier de E9 ; tracer p en fonction de V (script Python) ; calculer
   W = aire de la boucle ; P_ind = W × f.
 
@@ -238,6 +255,7 @@ Règles pour tous les essais :
 
 ## E11 : puissance à l'arbre (frein de Prony)
 
+- **Statut :** à faire
 - **Méthode :** ficelle sur la poulie r = 20 mm, deux pesons ; serrer par paliers jusqu'au calage ; à chaque
   palier : F₁, F₂, vitesse ; `P = (F₁ − F₂) × 9,81 / 1 000 × 0,020 × ω` (forces en grammes).
 
@@ -245,7 +263,7 @@ Règles pour tous les essais :
 |---|---|---|---|---|---|
 | | | | | | |
 
-- **Critère de réussite :** courbe puissance / vitesse tracée ; puissance maximale ≈ 0,5 à 2 W ; rendement
+- **Critère de réussite :** courbe puissance / vitesse tracée ; puissance maximale ≈ 0,3 à 2,3 W (estimation) ; rendement
   mécanique P_arbre / P_ind calculé.
 - **Conclusion :**
 
@@ -253,6 +271,7 @@ Règles pour tous les essais :
 
 ## E12 : caractérisation de la génératrice
 
+- **Statut :** à faire
 - **Méthode :** génératrice entraînée par une perceuse (vitesse au tachymètre laser) : tension à vide à
   4 vitesses → K_e ; résistance interne au multimètre (rotor bloqué, plusieurs positions) ; courant à vide
   en moteur sous 12 V → couple de frottement `C_f = K_t × I₀`. Comparer les deux génératrices achetées.
@@ -270,6 +289,7 @@ Règles pour tous les essais :
 
 ## E13 : puissance électrique sur flamme
 
+- **Statut :** à faire
 - **Méthode :** tête chaude stabilisée à ≈ 450 °C ; rhéostat de 100 Ω vers 5 Ω par paliers de 30 s ;
   noter tension, courant, vitesse ; s'arrêter avant le calage.
 
@@ -285,18 +305,20 @@ Règles pour tous les essais :
 
 ## E14 : moteur au foyer solaire
 
+- **Statut :** à faire
 - **But :** **première électricité solaire sans panneau**.
 - **Montage :** moteur au bout du bras, bouclier en place, eau qui circule, charge optimale de E13 + LED,
-  enregistrement ; housse tenue par une personne désignée.
+  enregistrement ; poignée de défocalisation accessible par l'arrière, housse prête.
 - **Méthode :** découvrir progressivement ; lancer le moteur quand la tête chaude dépasse la température de
   démarrage de E9 ; recaler toutes les 2-3 min ; noter T, vitesse, P_élec chaque seconde (journal) ;
-  **défocaliser chronométrée** (housse) à la fin.
+  **défocalisation chronométrée** à la fin : (a) rotation de la parabole hors du soleil depuis l'arrière,
+  (b) housse posée par deux personnes.
 
 | Heure | DNI (W/m²) | T tête chaude (°C) | Vitesse (tr/min) | P_élec (W) | T eau entrée / sortie (°C) |
 |---|---|---|---|---|---|
 | | | | | | |
 
-- **Temps de défocalisation mesuré :** …… s ; alarme > 500 °C testée : oui / non.
+- **Temps de défocalisation mesuré :** rotation …… s ; housse …… s ; alarme > 500 °C testée : oui / non.
 - **Critère de réussite :** **P_élec ≥ 0,3 W** (objectif 1 W) ; tête chaude ≤ 500 °C ; défocalisation
   < 10 s.
 - **Conclusion :**
@@ -305,6 +327,7 @@ Règles pour tous les essais :
 
 ## E15 : bilan énergétique et rendements
 
+- **Statut :** à faire
 - **Méthode :** une matinée de ciel clair : E3 (calorimètre) au début, puis le moteur au foyer pendant
   ≥ 1 h ; diagramme p-V et frein de Prony sur des périodes courtes ; débit d'eau mesuré au seau
   (3 fois) ; chaleur rejetée `Q_f = ṁ × 4 186 × ΔT` ; `Q_entrée ≈ P_arbre + Q_f`.
@@ -328,6 +351,7 @@ Règles pour tous les essais :
 
 ## E16 : endurance et démonstration
 
+- **Statut :** à faire
 - **Méthode :** 30 à 60 min de fonctionnement continu au soleil, recalages notés ; inspection après
   refroidissement (peinture, soudure, piston, courroie).
 - **Critère de réussite :** **≥ 15 min** sans arrêt ; aucune dégradation visible ; présentation possible

@@ -8,10 +8,11 @@ Catégorie II (projets d'exploration scientifique).
 Tous les chiffres de ce rapport sont des **estimations** tant qu'un essai ne les a pas confirmés.
 Les rubriques qui dépendent d'informations de l'équipe portent la mention **« À compléter »**.
 
-> **Important :** au point focal de la parabole, la température peut dépasser **1 000 °C** et la lumière
-> concentrée brûle la peau et les yeux en quelques secondes. **Aucun essai au soleil concentré sans la
-> présence d'un encadrant, sans lunettes de soudage (teinte 5 au minimum) et sans zone interdite
-> balisée devant la parabole** (rubrique 13).
+> **Important :** au point focal de la parabole, la température peut dépasser **1 000 °C** (estimation) et
+> la lumière concentrée (≈ 220 kW/m², ≈ 270 soleils) brûle la peau en moins d'une seconde ; **un miroir de
+> l'antenne éblouit comme le soleil** et peut blesser la rétine sans douleur. **Aucun essai au soleil
+> concentré sans la présence d'un encadrant, sans lunettes ou masque de soudage de teinte 10 au minimum
+> (la teinte 5 ne suffit pas) et sans zone interdite balisée autour du foyer** (rubrique 13).
 
 ## Sommaire
 
@@ -47,7 +48,7 @@ Les rubriques qui dépendent d'informations de l'équipe portent la mention **«
 | Points de vigilance (dossier) | **Étanchéité du moteur** ; **protection des yeux près du point focal** |
 | Date de début | À compléter |
 | Date visée de fin | À compléter (dates de présentation et de soutenance) |
-| Budget estimé | ≈ 940 USD ≈ 167 000 FDJ ; ≈ 1 080 USD ≈ 192 100 FDJ avec 15 % d'imprévus, **frais de port, de douane et d'usinage extérieur non compris** (rubrique 7) ; ≈ 20 USD de moins si l'antenne est récupérée gratuitement |
+| Budget estimé | ≈ 965 USD ≈ 171 500 FDJ ; ≈ 1 110 USD ≈ 197 200 FDJ avec 15 % d'imprévus, **frais de port, de douane et d'usinage extérieur non compris** (rubrique 7) ; ≈ 20 USD de moins si l'antenne est récupérée gratuitement |
 | Budget réel | À compléter (factures) |
 
 | Phase | Contenu | Statut |
@@ -112,16 +113,16 @@ moteur, la puissance électrique et le rendement réel de chaque étape.
 | N° | Exigence | Valeur visée | Vérification |
 |---|---|---|---|
 | X1 | Température au point focal (cible noire, moteur absent) | ≥ 500 °C mesurés (estimation : 700 à 1 000 °C selon la cible) | E2 |
-| X2 | Puissance concentrée au foyer | ≥ 120 W pour ≈ 800 W/m² de rayonnement direct (estimation ≈ 210 W) ; rendement optique ≥ 35 % | E3 |
+| X2 | Puissance concentrée au foyer | ≥ 120 W pour ≈ 800 W/m² de rayonnement direct (estimation ≈ 210 W) ; rendement optique ≥ 33 % (120 W / 360 W reçus) | E3 |
 | X3 | Tenue de visée | Tache maintenue sur la tête chaude ; intervalle de recalage manuel mesuré (estimation : 2 à 3 min) | E4 |
 | X4 | Étanchéité du piston moteur | Cylindre bouché : descente du piston sous son poids ≥ 60 s sur 20 mm (jeu diamétral ≤ ≈ 0,06 mm) ; cylindre ouvert : il glisse librement | E6 |
 | X5 | Fonctionnement sur flamme | Démarrage seul (après une impulsion à la main) et rotation ≥ 10 min | E9 |
 | X6 | Vitesse de rotation | 300 à 800 tr/min en charge ; alarme au-delà de 1 200 tr/min | E9, E14 |
 | X7 | Diagramme pression-volume | Boucle mesurée, travail indiqué calculé en J par cycle (estimation 0,15 à 0,4 J) | E10 |
-| X8 | Puissance électrique au soleil | **≥ 0,3 W** (minimum : LED allumée) ; objectif **1 W** | E13, E14 |
+| X8 | Puissance électrique au soleil | **≥ 0,3 W** (minimum : LED allumée) ; objectif **1 W**. Estimation : 0,15 à 1,3 W, centrale ≈ 0,65 W : le minimum n'est **pas garanti** | E13, E14 |
 | X9 | Températures | Tête chaude **≤ 500 °C** en service ; côté froid ≤ 70 °C ; pièces PETG ≤ 60 °C | E9, E14 |
 | X10 | Bilan et rendements | Rendements optique, moteur, générateur et global calculés et comparés au rendement de Carnot | E15 |
-| X11 | Sécurité | Défocalisation (housse ou rotation de la parabole) en < 10 s ; alarme sonore si tête chaude > 500 °C | E14 |
+| X11 | Sécurité | Défocalisation (rotation de la parabole hors du soleil, housse en secours) en < 10 s ; alarme sonore si tête chaude > 500 °C | E14 |
 | X12 | Démonstration | ≥ 15 min de fonctionnement continu devant les enseignants | E16 |
 
 **Contraintes :**
@@ -218,7 +219,7 @@ problème de dilatation.
 | Génératrice | Moteur CC à balais ; moteur pas à pas ; moteur brushless + redresseur | Couple de démarrage, tension utile, simplicité | **Moteur CC à aimants 12-24 V**, entraîné par courroie GT2 (rapport 3) | Sortie continue directe, pas de couple de détente. Moteur pas à pas : son couple de détente peut bloquer un moteur de ≈ 0,03 N·m |
 | Source de chaleur des essais sur banc | Brûleur à butane ; lampe à alcool ; décapeur thermique | Puissance, réglage, sécurité | **Brûleur à butane de camping** (lampe à alcool pour le kit de référence) | Assez puissant, réglable, essais possibles sans soleil |
 | Visée | Manuelle (vis de réglage) ; automatique (capteurs de lumière + moteurs) | Coût, risque, priorité | **Manuelle d'abord**, automatique en bonus | Le soleil se déplace de 0,25° par minute : recaler toutes les 2-3 min est faisable à la main pendant les essais |
-| Mesure de pression | MPX5100AP (15-115 kPa) ; **MPX4250AP** (20-250 kPa) ; capteur I²C de type BMP280 | Plage, vitesse | **MPX4250AP** | Les calculs prévoient ≈ 79 à 132 kPa (modèle idéal) : le MPX5100AP saturerait ; un capteur I²C barométrique est trop lent pour 10 cycles par seconde |
+| Mesure de pression | MPX5100AP (15-115 kPa) ; **MPX4250AP** (20-250 kPa) ; capteur I²C de type BMP280 | Plage, vitesse | **MPX4250AP** | Les calculs prévoient ≈ 78 à 133 kPa (modèle idéal) : le MPX5100AP saturerait ; un capteur I²C barométrique est trop lent pour 10 cycles par seconde |
 | Plan B | Kit de moteur Stirling du commerce | Démonstration garantie | **Acheté comme moteur de référence** | Valide la chaîne de mesure et la génératrice avant le moteur d'atelier ; démonstration de secours (au foyer seulement avec flux très réduit : cylindre en verre) |
 
 **Écarté (pour ne pas reposer la question) :** panneau photovoltaïque (c'est justement ce que la question
@@ -247,12 +248,12 @@ Détail des hypothèses et des formules : [`docs/calculs.md`](docs/calculs.md). 
 
 | Poste | Puissance estimée |
 |---|---|
-| Absorbé (absorptivité 0,92) | ≈ 195 W |
+| Absorbé (absorptivité 0,92) | ≈ 193 W |
 | Perdu par rayonnement du fond (Ø 58 mm) | ≈ − 35 W |
-| Perdu par l'air (convection, vent faible à moyen) | ≈ − 15 à − 30 W |
+| Perdu par l'air (convection, vent faible à moyen) | ≈ − 11 à − 22 W |
 | Perdu par conduction dans la paroi inox vers le froid (paroi 1 mm, 50 mm de zone isolante) | ≈ − 23 W |
 | Perdu par les flancs isolés (laine céramique) | ≈ − 10 W |
-| **Chaleur entrant dans le gaz** | **≈ 100 W** |
+| **Chaleur entrant dans le gaz** | **≈ 100 à 110 W** (valeur de calcul prudente : 100 W) |
 
 ### Moteur (air à pression ambiante)
 
@@ -262,10 +263,10 @@ Détail des hypothèses et des formules : [`docs/calculs.md`](docs/calculs.md). 
 | Déplaceur | Ø 55 mm dans un cylindre de Ø 58 mm intérieur, course 30 mm, volume balayé ≈ 71,3 cm³, longueur 90 mm |
 | Volumes morts (jeu annulaire de 1,5 mm, fonds, tube de liaison, tête du piston) | ≈ 40 cm³ |
 | Taux de compression du volume total | ≈ 1,3 |
-| Pression (modèle isotherme de Schmidt, gaz à 350-400 °C) | ≈ 79 à 132 kPa absolus |
-| Travail idéal (Schmidt) | ≈ 0,97 à 1,08 J par cycle → ≈ 8 W à 480 tr/min (limite haute, jamais atteinte) |
-| Puissance à l'arbre estimée (West, Beale et 15 à 30 % de Schmidt) | **≈ 0,5 à 2,3 W**, valeur centrale ≈ 1,2 W à 480 tr/min |
-| Rendement moteur estimé | ≈ 1 à 2 % de la chaleur entrante (Carnot ≈ 47 %) |
+| Pression (modèle isotherme de Schmidt, gaz à 350-400 °C) | ≈ 78 à 131 kPa absolus |
+| Travail idéal (Schmidt) | ≈ 0,94 à 1,05 J par cycle → ≈ 7,6 à 8,4 W à 480 tr/min (limite haute, jamais atteinte) |
+| Puissance à l'arbre estimée (Beale corrigé ≈ 0,3-0,5 W, West 0,9-2,3 W) | **≈ 0,3 à 2,3 W**, valeur de calcul ≈ 1,2 W à 480 tr/min (plus probable : 0,3 à 1,2 W) |
+| Rendement moteur estimé | ≈ 1 à 2 % de la chaleur entrante, soit ≈ 2,5 % de Carnot (≈ 47 %) : le gaz est réchauffé à chaque cycle presque sans régénérateur (`docs/calculs.md` § 4.4) |
 | Volant | Acier Ø 150 × 10 mm, ≈ 1,4 kg, variation de vitesse ≈ ± 5 % par tour |
 
 ### Électricité et bilan
@@ -274,7 +275,7 @@ Détail des hypothèses et des formules : [`docs/calculs.md`](docs/calculs.md). 
 |---|---|
 | Génératrice (rapport de courroie 3, ≈ 1 440 tr/min) | Tension à vide ≈ 7 à 12 V selon le moteur choisi |
 | Rendement courroie + génératrice à faible charge | ≈ 50 à 60 % |
-| **Puissance électrique** | **≈ 0,3 à 1,3 W**, valeur centrale ≈ 0,65 W |
+| **Puissance électrique** | **≈ 0,15 à 1,3 W**, valeur de calcul ≈ 0,65 W (si l'arbre ne donne que 0,5 W : ≈ 0,27 W, sous X8) |
 | Rendement global soleil → électricité | ≈ 0,2 % (panneau photovoltaïque du commerce : ≈ 20 %) |
 | Chaleur rejetée dans l'eau | ≈ 100 W → ≈ + 3 °C entre entrée et sortie à 0,5 L/min ; bidon de 10 L : ≈ + 9 °C par heure |
 | Prise au vent de la parabole | ≈ 40 N à 10 m/s, ≈ 90 N à 15 m/s → essais seulement par vent faible, monture lestée |
@@ -290,12 +291,12 @@ Détail complet (caractéristiques, rôle, prix, statut, matériel refusé) : [`
 | Groupe | Contenu principal | Prix estimé |
 |---|---|---|
 | Concentrateur et monture | Antenne offset (récupérée ou d'occasion), ≈ 7 feuilles de miroirs mosaïque 20 × 20 mm, silicone neutre, monture altazimutale en tube acier, plateau tournant, paliers, vis de réglage | ≈ 201 USD |
-| Moteur Stirling (matières) | Tube inox Ø 60 × 1, tube de vérin rodé Ø 40, barre graphite, aluminium, acier argent, roulements, volant, laine céramique, peinture haute température, serpentin cuivre, pompe, bidon | ≈ 294 USD |
+| Moteur Stirling (matières) | Tube inox Ø 60 × 1, tube de vérin rodé Ø 40, barre graphite, aluminium, acier argent, roulements, volant, laine céramique, peinture haute température, serpentin cuivre, pompe, bidon | ≈ 299 USD |
 | Génération électrique | Moteur CC 12-24 V (×2), poulies et courroie GT2, diode Schottky, fusible, résistances de puissance, rhéostat, LED | ≈ 53 USD |
 | Mesure | ESP32, 3 × MAX31855 + thermocouples K, 5 × DS18B20, 2 × INA219, MPX4250AP, AS5600, capteurs à effet Hall, microSD, écran OLED, mini-cellule PV, bloc calorimètre, pesons, thermomètre infrarouge, batteries | ≈ 242 USD |
 | Référence et essais sur banc | Kit moteur Stirling du commerce, brûleur à butane + cartouches | ≈ 65 USD |
-| Sécurité | Lunettes de soudage teinte 5, gants anti-chaleur, couverture anti-feu, housse de parabole, trousse brûlures, carter du volant | ≈ 85 USD |
-| **Total** | | **≈ 940 USD ≈ 167 000 FDJ** (≈ 1 080 USD ≈ 192 100 FDJ avec 15 % d'imprévus) |
+| Sécurité | Lunettes ou masques de soudage teinte 10, masques FFP3, gants anti-chaleur, couverture anti-feu, housse de parabole, trousse brûlures, carter du volant | ≈ 105 USD |
+| **Total** | | **≈ 965 USD ≈ 171 500 FDJ** (≈ 1 110 USD ≈ 197 200 FDJ avec 15 % d'imprévus) |
 
 Hors port, douane et éventuel usinage extérieur. Budget réel : **à compléter**.
 
@@ -365,6 +366,10 @@ puissance produite **brute**, puis on en déduit la puissance **nette** en retra
 | Alarme | Buzzer actif (via transistor) | GPIO 25 | |
 | Repère d'événement | Bouton poussoir | GPIO 26 | Tirage interne ; marque une ligne du journal |
 
+Remarque : certains modules microSD bon marché ne libèrent pas la ligne MISO quand ils ne sont pas
+sélectionnés et perturbent la lecture des thermocouples ; si les températures sont fausses quand la carte
+est insérée (à vérifier en E0), mettre la microSD sur un second bus SPI.
+
 Toutes les entrées analogiques sont sur l'**ADC1** (GPIO 32 à 39) : l'ADC2 ne fonctionne pas quand le
 Wi-Fi est actif (même règle que dans E-02). Schéma électrique complet : à dessiner dans `plans/`
 (à compléter).
@@ -378,7 +383,7 @@ Wi-Fi est actif (même règle que dans E-02). Schéma électrique complet : à d
 2. **Miroirs** : coller la mosaïque de miroirs 20 × 20 mm au silicone neutre, par bandes, du centre vers
    le bord ; séchage 24 h ; joints des bords étanchés (air salin).
 3. **Monture altazimutale** en tube acier 30 × 30 mm : plateau tournant pour l'azimut, axe d'élévation sur
-   paliers passant près du centre de gravité, contrepoids, vis de réglage fin ; bras porte-moteur en tube
+   paliers passant près du centre de gravité, contrepoids, vis de réglage fin, **poignée de défocalisation côté arrière** (rubrique 13) ; bras porte-moteur en tube
    20 × 20 avec glissière de mise au point (± 30 mm) ; peinture antirouille ; lest.
 4. **Tête chaude** : tube inox Ø 60 × 1 mm, fond inox 1,5 mm soudé TIG ; essai d'étanchéité à l'eau
    savonneuse ; fond peint en noir haute température et cuit progressivement.
@@ -404,8 +409,13 @@ boîtier de mesure, les supports de capteurs et de câbles, le support du tube c
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (19/12/2026). Le programme ne commande **aucun actionneur** dans la
-version de base (la visée est manuelle) : c'est un **enregistreur de mesures** avec alarmes. Architecture
+**Aucun programme de la carte ESP32 n'est encore écrit** (19/12/2026) : rien n'a été compilé, ni simulé sur
+Wokwi, ni essayé. Le seul code du dossier est `logiciel/calculs_e08.py`, un script Python écrit le
+19/12/2026 pour refaire les calculs de `docs/calculs.md` ; aucun code n'est repris d'un autre dépôt (le dépôt
+`hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, n'a pas été consulté pour ce
+projet). Vérification faite le 19/12/2026 : `python3 -I logiciel/calculs_e08.py` s'exécute sans erreur et ses
+contrôles internes (`assert`) passent ; il n'existe pas de tests unitaires (`unittest`) pour ce script. Le
+programme de la carte ne commande **aucun actionneur** dans la version de base (la visée est manuelle) : c'est un **enregistreur de mesures** avec alarmes. Architecture
 prévue :
 
 ### Un programme (puis un second en bonus)
@@ -469,7 +479,7 @@ pour une équipe disponible quelques heures par semaine ; dates réelles à comp
 |---|---|---|---|---|
 | 0 | Achat et étalonnage des capteurs ; programme d'enregistrement écrit et simulé | **E0**, **S0** | 2 semaines | ESP32, capteurs |
 | 1 | Récupération de l'antenne, mesures géométriques, position du foyer | **E1** | 1 semaine | Antenne disponible (à compléter) |
-| 2 | Miroirs collés ; température au point focal sur une cible acier | **E2** | 2 semaines | E1, miroirs, silicone neutre, lunettes teinte 5 |
+| 2 | Miroirs collés ; température au point focal sur une cible acier | **E2** | 2 semaines | E1, miroirs, silicone neutre, lunettes teinte 10 |
 | 3 | Puissance au foyer par calorimètre ; rendement optique | **E3** | 1 semaine | E2, bloc aluminium, cellule PV |
 | 4 | Monture et visée manuelle : dérive de la tache, intervalle de recalage | **E4** | 2 semaines | E2 |
 | 5 | Kit moteur de référence : validation de la mesure de vitesse et de la génératrice | **E5** | 1 semaine | Kit, E0 |
@@ -493,10 +503,10 @@ Jalons proposés : fin de l'étape 3 = **premier résultat mesuré** (puissance 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
 | S0 | Simulation Wokwi du programme | Capteurs remplacés par des potentiomètres et un bouton | Journal correct, alarmes déclenchées aux bons seuils | À faire |
-| E0 | Étalonnage des capteurs | Thermocouples dans la glace fondante et l'eau bouillante ; DS18B20 appairées dans le même bain ; INA219 contre multimètre ; pression contre la pression atmosphérique | Écarts connus et notés, corrections dans le programme | À faire |
+| E0 | Étalonnage des capteurs | Thermocouples dans la glace fondante et l'eau bouillante ; DS18B20 appairées dans le même bain ; INA219 contre multimètre ; pression contre la pression atmosphérique | Thermocouples ± 2 °C, DS18B20 appairées ± 0,1 °C, INA219 ± 2 %, pression ± 1,5 kPa ; écarts notés, corrections dans le programme | À faire |
 | E1 | Géométrie et foyer de l'antenne | Dimensions, profondeur, position de la LNB | Focale connue à ± 1 cm | À faire |
-| E2 | Température au point focal | Cible acier peinte en noir + thermocouple gainé ; lunettes teinte 5 | ≥ 500 °C | À faire |
-| E3 | Puissance au foyer | Calorimètre : bloc d'aluminium noirci, pente de température | ≥ 120 W à ≈ 800 W/m² ; rendement optique ≥ 35 % | À faire |
+| E2 | Température au point focal | Cible acier peinte en noir + thermocouple Inconel ; découverte progressive des miroirs ; lunettes ou masque teinte 10 ; arrêt à 900 °C | ≥ 500 °C ; tache ≤ 40 mm | À faire |
+| E3 | Puissance au foyer | Calorimètre : bloc d'aluminium noirci, pente de température | ≥ 120 W à ≈ 800 W/m² ; rendement optique ≥ 33 % | À faire |
 | E4 | Tenue de visée | Mesure de la dérive de la tache sur une cible graduée | Intervalle de recalage mesuré (≈ 2-3 min attendu) | À faire |
 | E5 | Kit moteur de référence | Lampe à alcool ; vitesse par effet Hall contre tachymètre laser ; puissance sur résistance | Vitesse ± 2 % ; puissance mesurée | À faire |
 | E6 | Étanchéité et frottement du piston | Essai de chute, cylindre bouché puis ouvert | ≥ 60 s sur 20 mm bouché ; glisse librement ouvert | À faire |
@@ -504,9 +514,9 @@ Jalons proposés : fin de l'étape 3 = **premier résultat mesuré** (puissance 
 | E8 | Rotation à froid | Couple de frottement au peson, calage à 90° vérifié | Couple ≤ 0,01 N·m (à affiner) | À faire |
 | E9 | Premier fonctionnement sur flamme | Tête chaude à 250-450 °C ; vitesse, températures | Rotation seule ≥ 10 min ; courbe vitesse / température | À faire |
 | E10 | Diagramme pression-volume | MPX4250AP + AS5600, 1 cycle enregistré à chaque palier | Boucle fermée, W = 0,15 à 0,4 J par cycle | À faire |
-| E11 | Puissance à l'arbre | Frein de Prony (ficelle + 2 pesons) | ≈ 0,5 à 2 W ; courbe puissance / vitesse | À faire |
-| E12 | Génératrice seule | Entraînée par une perceuse : constante de tension, résistance interne, frottement | Caractéristiques notées | À faire |
-| E13 | Puissance électrique sur flamme | Balayage de la charge (rhéostat) | Puissance maximale et charge optimale trouvées | À faire |
+| E11 | Puissance à l'arbre | Frein de Prony (ficelle + 2 pesons) | Courbe puissance / vitesse ; puissance maximale ≈ 0,3 à 2,3 W (estimation) | À faire |
+| E12 | Génératrice seule | Entraînée par une perceuse : constante de tension, résistance interne, frottement | C_f ramené au vilebrequin ≤ 30 % du couple moteur mesuré en E11 | À faire |
+| E13 | Puissance électrique sur flamme | Balayage de la charge (rhéostat) | Courbe P_élec(R) avec un maximum ; charge optimale notée ; P_élec max ≥ 0,3 W | À faire |
 | E14 | Moteur au foyer solaire | Démarrage, températures, vitesse, puissance ; défocalisation chronométrée | ≥ 0,3 W électriques ; défocalisation < 10 s | À faire |
 | E15 | Bilan et rendements | Une demi-journée : DNI, foyer, chaleur rejetée, arbre, électricité | Tous les rendements calculés, comparés à Carnot | À faire |
 | E16 | Endurance et démonstration | 30 à 60 min en continu | ≥ 15 min sans arrêt | À faire |
@@ -515,53 +525,112 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun ess
 
 ## 13. Sécurité
 
-Ce projet est **à risque** : hautes températures (point focal > 1 000 °C), lumière concentrée (yeux),
-incendie, brûlures, pièces tournantes, travail en plein soleil.
+Ce projet est **à risque** : hautes températures (point focal > 1 000 °C), lumière concentrée (yeux et
+peau), incendie, brûlures, pièces tournantes, travail en plein soleil. Les chiffres (flux, distances,
+transmission des filtres) sont dans [`docs/calculs.md`](docs/calculs.md) § 12 ; ce sont des **estimations**.
+
+### Ce qu'il faut retenir (les trois dangers de la lumière concentrée)
+
+1. **Brûlure de la peau et incendie.** Dans la tache, le flux vaut ≈ 220 kW/m² (≈ 270 soleils) : la peau brûle
+   gravement en **moins d'une seconde**, papier, bois, tissu et plastique s'enflamment en 1 à 2 s, une cible
+   noire monte vers **1 000 °C**. La zone de brûlure est petite (≈ 0,5 m autour du foyer) mais la tache
+   **se déplace** quand la parabole bouge ou quand le soleil tourne (≈ 2,6 mm/min).
+2. **Lésion de l'œil.** Un miroir de l'antenne renvoie le soleil à ≈ 85 % de sa brillance : le regarder
+   revient à fixer le soleil. La rétine peut être brûlée en quelques secondes, **sans douleur**, de façon
+   permanente. Près du foyer, l'œil reçoit en plus la lumière de toute la parabole.
+3. **Éblouissement.** Dans le cône de lumière (avant et après le foyer, côté soleil), l'éclairement reste
+   plus fort que le plein soleil jusqu'à ≈ 0,4 m du foyer, éblouissant jusqu'à plusieurs mètres (≈ 43 W/m²
+   à 2 m, ≈ 7 W/m² à 5 m, ≈ 1,7 W/m² à 10 m). Un flash laisse une tache aveugle de plusieurs secondes,
+   juste quand on a les mains près d'une pièce chaude.
 
 ### Encadrement
 
 - **Tout essai avec la parabole au soleil (E2, E3, E4, E14, E15, E16) se fait en présence d'un encadrant**
   (Dr Fathi Farah Fadoul ou Mme Hamda Abdi Atteyeh, ou une personne qu'ils désignent), comme le dossier
-  le demande pour la protection des yeux.
+  le demande pour la protection des yeux. **Au moins deux personnes** sont présentes en plus de
+  l'encadrant : un opérateur et un surveillant qui ne fait que regarder la zone et peut défocaliser.
 - Les essais sur flamme (E5, E9 à E13) se font à l'atelier, avec un extincteur à portée de main et
   l'accord de l'encadrant.
 - Lieu des essais au soleil à faire valider par l'université (à compléter) : toit ou cour **sans
-  végétation sèche, sans passage**, sol minéral.
+  végétation sèche, sans passage**, sol minéral, **sans étage ou terrasse plus haut que la parabole** dans
+  la direction du soleil (cône de lumière).
+
+### Protection des yeux
+
+- **Lunettes ou masque de soudage de teinte 10 au minimum** (norme EN 169, transmission ≈ 0,014 %) pour
+  toute personne présente **dès que la parabole est découverte**, même si elle ne regarde pas la tache. La
+  **teinte 5** (transmission ≈ 1,9 %, brasage au gaz) **ne protège pas** : elle n'est pas retenue.
+- On ne regarde **jamais** l'antenne, les miroirs ni le soleil, même avec des lunettes. Pointage : ombre du
+  pointeur solaire. Pour regarder le soleil lui-même (déconseillé) : teinte 12 au minimum, 14 recommandée,
+  ou lunettes d'éclipse certifiées ISO 12312-2.
+- La tache se regarde de préférence **sur un écran** : webcam ou téléphone **derrière un filtre teinte 10**
+  (sans filtre, le capteur de l'appareil peut être détruit), ou à travers un filtre teinte 10.
+- Lunettes de soleil ordinaires, verres fumés, CD, négatifs photo : **interdits** comme protection.
+- Malaise visuel, tache sombre ou vision floue après un essai : **consulter un ophtalmologue le jour même**,
+  ne pas attendre que cela passe.
 
 ### Risques et protections
 
 | Risque | Conséquence possible | Protection prévue |
 |---|---|---|
-| **Lumière concentrée dans l'œil** | Lésion de la rétine, cécité (instantané, indolore) | Lunettes de soudage **teinte 5 au minimum** (EN 169) pour toute personne qui regarde la tache ; **jamais** regarder vers la parabole depuis la zone du foyer ; lunettes de soleil ordinaires **interdites** comme protection ; miroirs couverts tant que la monture n'est pas en place |
-| **Tache sur la peau** | Brûlure grave en quelques secondes | Personne entre la parabole et le foyer ; **zone interdite balisée** (≈ 2 m devant la parabole) ; gants anti-chaleur EN 407 |
-| **Incendie** (tache qui « se promène » quand la parabole bouge) | Feu de câbles, de bois, de plastique, de végétation | Housse opaque posée sur la parabole **dès qu'on ne mesure pas** ; bouclier inox anti-débordement ; câbles et PETG hors de la zone de débordement ; aucun carton ni bois comme cible ; extincteur et couverture anti-feu sur place |
-| **Surchauffe de la tête chaude** | Inox fragilisé au-delà de ≈ 600 °C, déformation, fuite | Limite de service **500 °C** ; alarme logicielle ; défocaliser si la vitesse chute (moteur bloqué = plus de chaleur évacuée) |
-| **Brûlures par contact** | Tête chaude, bouclier, bras, cible, calorimètre | Gants ; refroidissement ≥ 30 min, housse posée, avant de démonter ; étiquette « CHAUD » |
+| **Lumière concentrée dans l'œil** | Lésion de la rétine, cécité (instantané, indolore) | Voir « Protection des yeux » ci-dessus ; miroirs couverts tant que la monture n'est pas en place ; opérateur du recalage placé **à l'arrière** de l'antenne |
+| **Éblouissement** | Tache aveugle, perte de repères, geste malheureux près d'une pièce chaude | Lunettes teinte 10 dès que la parabole est découverte ; aucune manipulation de pièce chaude parabole découverte ; personne dans le cône ni à moins de ≈ 3 m du foyer |
+| **Tache sur la peau** | Brûlure grave en moins d'1 s | Personne entre la parabole et le foyer ; **zone interdite balisée** (rayon ≥ 3 m autour du foyer, plus le cône côté soleil jusqu'à ≈ 10 m) ; gants anti-chaleur EN 407 ; jamais de main, de bijou ni d'outil métallique dans la tache |
+| **Incendie** (tache qui « se promène » quand la parabole bouge) | Feu de câbles, de bois, de plastique, de végétation | **Défocaliser d'abord** (voir ci-dessous) dès qu'on ne mesure pas ; bouclier inox anti-débordement ; câbles et PETG hors de la zone de débordement ; aucun carton ni bois comme cible ; extincteur et couverture anti-feu sur place |
+| **Surchauffe de la tête chaude** | Peinture dégradée au-dessus de ≈ 600 °C, inox qui s'oxyde et s'affaiblit (paroi de 1 mm), déformation, fuite | Limite de service **500 °C** ; alarme logicielle ; défocaliser si la vitesse chute (moteur bloqué = plus de chaleur évacuée) ; arrêt de E2 à **900 °C** (limite du thermocouple Inconel ≈ 1 100 °C) |
+| **Brûlures par contact** | Tête chaude (450 °C), bouclier, bras, cible, calorimètre, eau du serpentin | Gants ; **refroidissement ≥ 30 min, parabole défocalisée, avant de toucher** (estimation : ≈ 10 min pour une tête nue de ≈ 0,3 kg, plus avec l'isolant) ; vérifier ≤ 50 °C au thermomètre infrarouge (surface peinte en noir) ; étiquette « CHAUD » |
 | **Eau qui entre dans le moteur chaud** | Vapeur, surpression brutale | Serpentin **à l'extérieur** du cylindre (aucun passage d'eau à l'intérieur) ; contrôle des raccords avant chaque essai |
 | **Pièces tournantes** (volant ≈ 1,4 kg, courroie) | Doigts pincés, cheveux, vêtements | Carter grillagé sur le volant et la courroie ; cheveux attachés ; démarrage à la main par le côté, jamais avec un gant ample |
-| **Vent** | Parabole renversée (≈ 90 N à 15 m/s) | Monture lestée et sanglée ; pas d'essai si vent fort ; parabole mise à plat après l'essai |
-| **Peinture haute température** | Fumées à la première cuisson | Première chauffe dehors, à distance ; aérer |
+| **Vent** | Parabole renversée (≈ 90 N à 15 m/s), tache qui balaie la zone | Monture lestée (≥ 45 kg) et sanglée ; pas d'essai par vent > 8 m/s ; parabole mise à plat et couverte après l'essai |
+| **Peinture haute température, laine céramique, poussière de graphite, soudure inox** | Fumées, fibres irritantes, poussière | Première chauffe de peinture dehors, à distance ; laine céramique : gants, manches longues, masque FFP3, humidifier avant de couper ; graphite : aspiration et masque ; soudure TIG de l'inox par un soudeur équipé (fumées de chrome) |
 | **Chaleur sur les personnes** | Coup de chaleur (Djibouti, plein soleil) | Essais le matin (≈ 8 h-11 h, soleil déjà haut et air moins chaud), eau, abri à l'ombre, rotation des opérateurs |
 | **Électricité** | Très faible (< 24 V) | Fusibles ; batterie 12 V protégée par fusible et à l'ombre |
 | **Brûleur à butane** | Brûlure, fuite de gaz | Brûleur stable, cartouche loin de la flamme, essai à l'air libre ou ventilé |
 
+### Défocaliser : la règle numéro un
+
+- **Méthode principale : tourner la parabole hors du soleil** (azimut ou élévation) avec une poignée ou
+  une manivelle actionnée **depuis l'arrière**, hors du cône : un seul geste, en moins de 10 s. À prévoir
+  sur la monture (rubrique 9) et à chronométrer en E14.
+- **Méthode de secours : la housse** (claire, opaque, difficile à enflammer, pas de plastique fin qui
+  fond), posée **sur la parabole** par deux personnes depuis les côtés, jamais au foyer.
+- **Quand défocaliser tout de suite :** alarme > 500 °C, moteur bloqué, vent qui se lève, quelqu'un entre
+  dans la zone, début de fumée, un doute de l'un des participants (**chacun peut arrêter l'essai**).
+
+### En cas d'accident
+
+- **Brûlure de la peau :** refroidir à l'eau courante fraîche (pas glacée) **au moins 10 à 20 minutes**,
+  retirer bagues et montres avant que cela gonfle, ne rien mettre dessus (ni glace, ni crème, ni dentifrice),
+  couvrir avec un linge propre ; brûlure plus grande que la paume, sur le visage, les mains ou profonde :
+  **aller aux urgences**.
+- **Œil :** ne pas frotter ; fermer l'œil, le couvrir sans appuyer, **consulter un ophtalmologue en
+  urgence** même sans douleur.
+- **Feu :** défocaliser, couper la source, extincteur ou couverture ; ne jamais arroser d'eau un départ de
+  feu sur un câble sous tension ni sur de l'huile.
+- **Numéro d'urgence et hôpital le plus proche :** À compléter par l'équipe (affiché sur le lieu d'essai).
+
 ### Liste de contrôle avant chaque essai au soleil
 
-1. Encadrant présent ; lunettes teinte 5 distribuées ; zone interdite balisée.
-2. Vent faible ; monture lestée ; extincteur et couverture anti-feu à portée.
-3. Housse **sur** la parabole pendant l'installation et le réglage.
-4. Câbles, boîtier de mesure et pièces PETG hors de la zone de débordement.
+1. Encadrant présent ; au moins deux personnes en plus ; lunettes teinte 10 distribuées et **essayées** ;
+   zone interdite balisée ; numéro d'urgence affiché.
+2. Vent ≤ 8 m/s ; monture lestée ; extincteur et couverture anti-feu à portée ; aucun étage plus haut dans
+   la direction du soleil.
+3. Housse **sur** la parabole pendant l'installation et le réglage ; poignée de défocalisation essayée.
+4. Câbles, boîtier de mesure et pièces PETG hors de la zone de débordement ; aucun objet combustible près
+   du foyer.
 5. Pompe en marche et eau qui circule **avant** de découvrir la parabole (si le moteur est monté).
 6. Enregistrement lancé ; alarme testée (bouton de test ou seuil abaissé).
-7. Découvrir la parabole progressivement ; une personne désignée tient la housse pour défocaliser.
+7. Découvrir la parabole **progressivement** (bande de miroirs par bande pour E2) ; une personne désignée
+   surveille la zone et la température et peut défocaliser.
+8. Après l'essai : défocaliser, couvrir, attendre le refroidissement avant de toucher.
 
 ## 14. Coût, énergie et impact
 
 ### Coût de fabrication
 
-≈ 940 USD ≈ 167 000 FDJ (≈ 1 080 USD avec imprévus), hors port, douane et usinage extérieur : rubrique 7.
-Une grande partie (mesure ≈ 242 USD, sécurité ≈ 85 USD, kit de référence) sert à **mesurer** et à
-**protéger** ; le prototype seul (antenne, miroirs, moteur, génératrice) coûte ≈ 550 USD (estimation).
+≈ 965 USD ≈ 171 500 FDJ (≈ 1 110 USD avec imprévus), hors port, douane et usinage extérieur : rubrique 7.
+Une grande partie (mesure ≈ 242 USD, sécurité ≈ 105 USD, kit de référence) sert à **mesurer** et à
+**protéger** ; le prototype seul (antenne, miroirs, moteur, génératrice) coûte ≈ 553 USD (estimation).
 
 ### Coût d'utilisation (estimation)
 
@@ -621,6 +690,7 @@ avis des encadrants ; génératrice à faible frottement (moteur sans fer).
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits (script `logiciel/calculs_e08.py`). Corrigés : somme du moteur 294 → 299 USD (total ≈ 940 → ≈ 965 USD avec les masques FFP3 et les lunettes teinte 10) ; convection de la tête chaude (11-22 W, pas 15-30) et chaleur dans le gaz ≈ 100-110 W ; tableau de Schmidt recalculé (≈ 0,94 à 1,05 J, 78-133 kPa) ; texte de Beale faux (B baisse quand la tête est plus froide : ≈ 0,3-0,5 W) donc puissance à l'arbre 0,3-2,3 W et électricité 0,15-1,3 W, avec avertissement que X8 (≥ 0,3 W) n'est pas garanti ; rendement optique minimal 35 → 33 % (120 W / 360 W) ; rendement ≈ 2,5 % de Carnot expliqué (pas de régénérateur). **Erreur technique de sécurité corrigée** : lunettes de soudage teinte 5 (transmission ≈ 1,9 %) remplacées par teinte 10 minimum, car un miroir renvoie le soleil à ≈ 85 % de sa brillance ; rubrique 13 détaillée (brûlures, éblouissement, cône de lumière, zone interdite, défocalisation en tournant la parabole, premiers secours). Fiches d'essais : statut « à faire » ajouté |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

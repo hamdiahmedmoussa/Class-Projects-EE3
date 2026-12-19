@@ -18,7 +18,8 @@ des yeux près du point focal**.
 ## Statut (19/12/2026)
 
 Dossier de conception complet (README 18 rubriques + `docs/`). **Rien de commandé, rien de fabriqué,
-aucun essai, aucun programme écrit.** Tous les chiffres sont des estimations.
+aucun essai, aucun programme de carte écrit** (seul code : `logiciel/calculs_e08.py`, calculs). Tous les
+chiffres sont des estimations. Relu et corrigé le 19/12/2026.
 
 ## Décisions prises
 
@@ -34,9 +35,10 @@ aucun essai, aucun programme écrit.** Tous les chiffres sont des estimations.
   d'équilibrage Ø 0,5 ; **piston graphite (ou fonte) rodé dans tube de vérin rodé Ø 40**, course 30, jeu
   diamétral 0,01-0,03 mm, sans joint ni huile ; calage **90°** (déplaceur en avance) ; volant acier
   Ø 150 × 10 (≈ 1,4 kg) ; volumes morts ≈ 40 cm³, taux de compression ≈ 1,34.
-- **Estimations** : chaleur dans le gaz ≈ 100 W ; Schmidt ≈ 1 J/cycle (≈ 8 W, limite haute) ; pression
-  ≈ 79-132 kPa ; arbre **0,5-2,3 W** (central 1,2 W à 480 tr/min) ; électrique **≈ 0,65 W**
-  (0,3-1,3 W) ; global ≈ 0,2 % ; Carnot ≈ 47 %.
+- **Estimations** : chaleur dans le gaz ≈ 100-110 W ; Schmidt ≈ 0,94-1,05 J/cycle (≈ 7,6-8,4 W, limite
+  haute) ; pression ≈ 78-131 kPa ; arbre **0,3-2,3 W** (valeur de calcul 1,2 W à 480 tr/min, plus probable
+  0,3-1,2 W) ; électrique **≈ 0,65 W** (0,15-1,3 W ; X8 ≥ 0,3 W non garanti) ; global ≈ 0,2 % ; Carnot
+  ≈ 47 % (le moteur en réalise ≈ 2,5 %). Calculs refaits par `logiciel/calculs_e08.py` (19/12/2026).
 - **Refroidissement** : serpentin cuivre extérieur + mini-pompe 12 V (≈ 3 W, alimentée à part, comptée
   dans le bilan net → puissance nette négative assumée) + bidon 10 L à l'ombre.
 - **Génératrice** : moteur CC 12-24 V par courroie GT2 60/20 (rapport 3) ; fusible 1 A, diode 1N5819,
@@ -51,13 +53,15 @@ aucun essai, aucun programme écrit.** Tous les chiffres sont des estimations.
   sans actionneur, minuterie 5 kHz pour le p-V, tâche 1 Hz, `verifierSecurite()` / `alarme()`, CSV ;
   simulation Wokwi (S0) d'abord.
 - **Plan B** : kit Stirling du commerce (référence de mesure, démonstration de secours ; pas au plein foyer).
-- **Sécurité** : essais au soleil **seulement avec un encadrant**, lunettes de soudage **teinte 5**, zone
-  interdite, housse pour défocaliser en < 10 s, bouclier inox anti-débordement, extincteur ; PETG loin de
-  la chaleur ; essais le matin.
+- **Sécurité** : essais au soleil **seulement avec un encadrant**, lunettes de soudage **teinte 10 minimum** (la teinte 5 ne suffit pas : un
+  miroir renvoie le soleil à ≈ 85 % de sa brillance), jamais regarder l'antenne, zone interdite (rayon ≥ 3 m
+  autour du foyer + cône côté soleil), **défocaliser en tournant la parabole** (poignée côté arrière) en
+  < 10 s, housse en secours, bouclier inox anti-débordement, extincteur ; PETG loin de la chaleur ; essais
+  le matin ; ≥ 2 personnes + encadrant (README § 13, `docs/calculs.md` § 12).
 
 ## Budget
 
-≈ 940 USD ≈ 167 000 FDJ (≈ 1 080 USD ≈ 192 100 FDJ avec 15 % d'imprévus), hors port, douane et usinage
+≈ 965 USD ≈ 171 500 FDJ (≈ 1 110 USD ≈ 197 200 FDJ avec 15 % d'imprévus), hors port, douane et usinage
 extérieur. Détail : `docs/materiel.md`.
 
 ## Ce qui manque (à demander à l'équipe)

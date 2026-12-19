@@ -6,7 +6,7 @@ vers le drone. Les étapes ci-dessous sont dans l'ordre, chacune se termine par 
 
 ## Étape 1 · Installer et lancer le simulateur (essai S0)
 
-Sur le PC (Windows, Linux ou macOS), avec Node.js 20 ou plus récent installé :
+Sur le PC (Windows, Linux ou macOS), avec Node.js 20.19 ou plus récent (ou 22.12+) installé (exigence de Vite ; à vérifier au `npm install`) :
 
 ```bash
 cd E-06-drone-doigts/logiciel/drone-gestes

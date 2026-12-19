@@ -11,7 +11,7 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
 
 | N° | Essai | Critère de réussite | Statut |
 |---|---|---|---|
-| V0 | Tests automatiques de la logique | 15 tests sur 15 réussis | **Partiel** : 15/15 avec un remplaçant de vitest (19/12/2026) ; `npm test` à lancer |
+| V0 | Tests automatiques de la logique | 15 tests sur 15 réussis | **Partiel** : 15/15 avec Bun et un remplaçant de vitest (19/12/2026) ; `npm test` à lancer |
 | S0 | Installation et lancement du simulateur | Page affichée, caméra active, points de la main dessinés | À faire |
 | S1 | Taux de gestes mal interprétés | ≤ 5 % par geste en lumière normale | À faire |
 | S2 | Effet de l'éclairage et de la distance | Taux ≤ 10 % dans chaque condition testée | À faire |
@@ -20,6 +20,7 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
 | S5 | Atterrissage d'urgence et priorités | Espace / bouton rouge prioritaire sur tout, 10 fois sur 10 | À faire |
 | A0 | Réglementation et autorisation de la salle | Réponse écrite obtenue | À faire |
 | D0 | Réception et inspection du drone | Drone et batteries en bon état, charge sans échauffement anormal | À faire |
+| D0b | Briefing et exercice de sécurité | Répéter à sec (hélices démontées) arrêt d'urgence, incident LiPo, premiers secours | À faire |
 | D1 | Passerelle au clavier, décollage/atterrissage | 10 décollages/atterrissages sans incident | À faire (passerelle à écrire) |
 | D2 | Chien de garde de la passerelle | Le drone s'arrête en < 0,5 s et atterrit en < 1,5 s si le simulateur se tait | À faire |
 | D3 | Gestes → vrai drone, vitesse limitée à 30 % | Toutes les commandes obéies, aucune sortie de zone | À faire |
@@ -33,15 +34,18 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
 
 - **But :** vérifier que la reconnaissance des gestes, la stabilisation et la simulation font ce qui est prévu.
 - **Méthode prévue :** `npm install` puis `npm test` dans `logiciel/drone-gestes/` (vitest, 15 tests).
-- **Fait le 19/12/2026 (vérification partielle) :** sans installer les bibliothèques npm, les 3 fichiers de tests
-  (`reconnaitre.test.ts`, `stabiliser.test.ts`, `simulateur.test.ts`) ont été exécutés directement avec Node.js 24
-  (lecture native du TypeScript) et un petit remplaçant de `describe` / `it` / `expect` écrit pour l'occasion.
-- **Résultat :** **15 tests sur 15 réussis** (gestes de base, main inclinée, sens de l'inclinaison, zone morte,
+- **Lanceur sans npm :** `logiciel/drone-gestes/` n'en contient pas (seul `npm test` = vitest existe ; le seul script est
+  `scripts/copier-mediapipe.mjs`).
+- **Fait le 19/12/2026 (vérification partielle, relue) :** sans `npm install`, copie de `src/` dans un dossier de travail
+  hors dépôt, avec un module `vitest` de remplacement qui réexporte `bun:test` ; commande `bun test src/gestes src/drone`
+  avec **Bun 1.4.4** (Node.js 22.23.5 disponible ici, non utilisé). Le code du dépôt n'est pas modifié.
+- **Résultat exact :** `15 pass, 0 fail, 35 expect() calls, 3 fichiers` ; **15 tests sur 15 réussis** (gestes de base, main inclinée, sens de l'inclinaison, zone morte,
   vitesse à 26° et au-delà de 40°, geste unique ignoré, confirmation, poing plus rapide, main perdue, décollage
   à 1 m, plafond et murs, priorité de l'atterrissage, inertie).
 - **Non vérifié :** la compilation TypeScript complète (`npm run build`), l'interface React, la caméra et la
   scène 3D. Commande à lancer : `npm install && npm test && npm run build`.
-- **Conclusion :** la logique est correcte ; à confirmer avec vitest.
+- **Conclusion :** la logique passe ses tests avec un autre lanceur ; à confirmer avec vitest (`npm test`). Les tests ne
+  prouvent rien sur la caméra ni sur le vrai drone.
 
 ## S0 · Installation et lancement du simulateur
 
@@ -124,12 +128,24 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
   température de la salle pendant la charge : ___ °C ; durée de charge : ___ min ; échauffement anormal : oui / non
 - **Critère de réussite :** tout en bon état, charge sans échauffement.
 
+## D0b · Briefing et exercice de sécurité
+
+- **Méthode :** avant tout vol, avec l'encadrant : lire à voix haute les règles du README (rubrique 13) ; **hélices
+  démontées**, chaque participant joue son rôle (pilote, personne à l'arrêt d'urgence, observateur de la zone) ;
+  simuler une main qui fonce vers quelqu'un, une batterie qui gonfle (sac + seau de sable), une coupure de lèvre
+  (trousse de premiers secours, qui appelle qui).
+- **Mesures :** temps entre « stop » et appui sur la touche d'urgence : ___ s ; emplacement de la trousse et du numéro
+  d'urgence connu de tous : oui / non ; encadrant présent : ___
+- **Critère de réussite :** arrêt d'urgence enclenché en moins de 2 s ; chacun sait quoi faire ; règles signées par l'encadrant.
+- **Conclusion :**
+
 ## D1 · Passerelle au clavier, décollage et atterrissage
 
 - **Montage :** zone de vol préparée (`docs/fabrication.md` étape 4), protège-hélices montés, opérateur derrière la ligne à 2 m.
 - **Méthode :** (a) hélices démontées : connexion, lecture de la batterie, commandes `rc` sans effet dangereux ;
   (b) hélices remontées : 10 cycles décollage → vol stationnaire 10 s → atterrissage au clavier.
 - **Mesures :** batterie lue : ___ % ; dérive en stationnaire (cm en 10 s) : ___ ; incidents : ___
+  ; vitesse réelle du Tello à `rc` 30 % (distance en 2 s au mètre ruban ÷ 2) : ___ m/s (hypothèse : 0,5 m/s, `docs/calculs.md` § 5)
 - **Critère de réussite :** 10 cycles sans incident ; refus de décoller si batterie < 30 %.
 - **Conclusion :**
 

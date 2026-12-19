@@ -209,6 +209,7 @@ Détail (caractéristiques, rôle, alternatives, matériel à éviter) : [`docs/
 | Webcam 640 × 480, 30 images/s | 1 | Filme la main | 0 à ≈ 30 $ | À compléter | À commander si pas de webcam intégrée |
 | Mini-drone Ryze/DJI Tello | 1 | Drone piloté | ≈ 100-130 $ | À compléter (Djibouti ou en ligne) | À commander après la réglementation |
 | Batteries Tello 1100 mAh | 2 | Rechange | ≈ 40 $ | À compléter | À commander |
+| Lampe LED d'appoint (facultatif) | 1 | Lumière devant l'opérateur | ≈ 10 $ | À compléter | Facultatif |
 | Hub de charge | 1 | Recharge | ≈ 15-20 $ | À compléter | À commander |
 | Hélices et protège-hélices de rechange | 1 + 1 jeu | Pièces d'usure, sécurité | ≈ 16 $ | À compléter | À commander |
 | Sac ignifugé LiPo | 1 | Charge et rangement sûrs | ≈ 12 $ | À compléter | À commander |
@@ -248,7 +249,7 @@ modèle MediaPipe **avant**, ou utiliser un PC avec deux cartes réseau.
 Détail des étapes et réglages : [`docs/fabrication.md`](docs/fabrication.md).
 
 Aucune pièce mécanique n'est à fabriquer pour la première démonstration. Les étapes sont :
-1. installer et lancer le simulateur (Node.js, `npm install`, modèle MediaPipe) ;
+1. installer et lancer le simulateur (Node.js 20.19+ ou 22.12+, `npm install`, modèle MediaPipe) ;
 2. régler le poste de pilotage (distance 0,5-1 m, lumière devant l'opérateur, fond uni) ;
 3. démarches avant l'achat (réglementation, salle, validation de la sécurité) ;
 4. préparer la zone de vol (4 m × 4 m, ligne à 2 m, filet, sol texturé pour le capteur de flux optique) ;
@@ -309,9 +310,11 @@ npm run dev          # http://localhost:5173, puis « Activer la caméra »
 Les réglages (angles, délais, vitesses) sont des constantes en haut de chaque fichier. Aucun mot de passe ni
 fichier de configuration secret n'est nécessaire (pas de `config.h` dans ce projet).
 
-**Vérification faite le 19/12/2026** : sans `npm install` (consigne : pas de dépendances lourdes ici), les
-3 fichiers de tests ont été exécutés avec Node.js 24 et un petit remplaçant de vitest : **15 tests sur 15
-réussis**. La compilation complète (`npm run build`), l'interface et la caméra n'ont **pas** été vérifiées ici.
+**Vérification faite le 19/12/2026** : le dossier ne contient pas de lanceur sans npm (seul `npm test` existe).
+Sans `npm install`, les 3 fichiers de tests ont été lancés par `bun test` (Bun 1.4.4) sur une copie de `src/` hors
+dépôt, avec un module `vitest` de remplacement qui réexporte `bun:test` : **15 pass, 0 fail** (35 vérifications).
+`npm test` (vitest), la compilation complète (`npm run build`), l'interface, la caméra, la scène 3D : **non lancés ici**.
+Aucune passerelle ni aucun vol réel n'existe encore.
 
 **Modifications par rapport au code d'origine** : nom d'étudiant retiré de la balise `description` de
 `index.html` (dépôt public) ; ligne `public/modeles/*.task` ajoutée au `.gitignore` ; fichier
@@ -358,7 +361,7 @@ Du plus simple au plus complet ; chaque étape est finie quand son essai passe. 
 
 | Étape | Contenu | Preuve que c'est fini | Durée estimée | Dépend de |
 |---|---|---|---|---|
-| 0 | Logique du simulateur (déjà écrite) | V0 : 15 tests sur 15 (fait partiellement le 19/12/2026, à refaire avec `npm test`) | — | — |
+| 0 | Logique du simulateur (déjà écrite) | V0 : 15 tests sur 15 (15/15 avec Bun le 19/12/2026, à refaire avec `npm test`) | — | — |
 | 1 | Installer et lancer le simulateur, régler le poste | S0 réussi | 1 séance | PC, webcam |
 | 2 | Mesurer la fiabilité des gestes (lumière, distance) ; ajuster les réglages | S1 et S2 réussis | 2 séances | 1 |
 | 3 | Mesurer le temps de réponse ; tester main perdue et urgence | S3, S4, S5 réussis | 1-2 séances | 1 |
@@ -377,7 +380,7 @@ Fiches détaillées et à remplir : [`docs/essais.md`](docs/essais.md).
 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
-| V0 | Tests automatiques | `npm test` (vitest) | 15/15 | **Partiel** : 15/15 avec un remplaçant de vitest (19/12/2026) |
+| V0 | Tests automatiques | `npm test` (vitest) | 15/15 | **Partiel** : 15/15 avec Bun et un remplaçant de vitest (19/12/2026) |
 | S0 | Lancement du simulateur | Installation complète, caméra | Points de la main affichés, drone obéit | À faire |
 | S1 | Gestes mal interprétés | 5 gestes × 50, tableau de confusion | ≤ 5 % par geste, aucun poing manqué | À faire |
 | S2 | Éclairage et distance | 20 essais par geste et par condition | ≤ 10 % par condition | À faire |
@@ -386,6 +389,7 @@ Fiches détaillées et à remplir : [`docs/essais.md`](docs/essais.md).
 | S5 | Urgence et priorités | Espace / bouton pendant d'autres commandes | Prioritaire 10 fois sur 10 | À faire |
 | A0 | Réglementation et salle | Démarches écrites | Autorisation obtenue | À faire |
 | D0 | Réception du drone | Inspection, charge | Bon état | À faire |
+| D0b | Briefing et exercice de sécurité | Répéter à sec (hélices démontées) arrêt d'urgence, incident LiPo, premiers secours | Chaque rôle sait quoi faire ; arrêt d'urgence < 2 s | À faire |
 | D1 | Passerelle au clavier | 10 cycles décollage/atterrissage | Sans incident | À faire |
 | D2 | Chien de garde | Couper le simulateur, le Wi-Fi, la passerelle | Arrêt < 0,5 s, atterrissage < 1,5 s | À faire |
 | D3 | Gestes → drone (30 %) | Séquence écrite × 5 | Tout obéi, aucune sortie de zone | À faire |
@@ -414,12 +418,38 @@ c'est là qu'on s'entraîne d'abord (exigence du dossier : « s'entraîner sans 
 | Réglementation | Infraction, saisie du drone | Vérification **avant l'achat** (essai A0) ; vol en intérieur uniquement ; jamais à l'extérieur (aéroport et bases militaires proches) |
 | Vie privée (caméra) | Images de personnes diffusées | L'image reste sur le PC ; vidéos d'essai sans visage ; accord des participants ; aucun nom dans le dépôt |
 
+### Hélices : rotation rapide (détail)
+
+Ordre de grandeur (estimation, `docs/calculs.md` § 8) : à ≈ 15 000 tr/min (hypothèse), le bout d'une pale de 38 mm
+de rayon va à ≈ 60 m/s. L'énergie est faible mais suffit pour couper la peau ou blesser un œil.
+
+1. **Montage / démontage** : batterie **retirée** et drone éteint avant de toucher aux hélices ou aux protège-hélices ;
+   respecter le sens (hélices horaires et anti-horaires marquées, ne jamais les inverser : le drone se retournerait au décollage) ;
+   changer **toute** hélice fendue, tordue ou ébréchée ; ne jamais piloter sans protège-hélices.
+2. **Au sol, batterie branchée** : le drone est considéré comme « armé ». Aucune main, aucun câble, aucun cheveu près des hélices ;
+   le poser sur une surface plane, à l'écart du bord de la table ; ne pas le porter allumé.
+3. **Personnes** : cheveux longs attachés, pas d'écharpe, de bracelet ni de manche flottante près de la zone ;
+   lunettes de protection à moins de 3 m ; aucun enfant ni spectateur dans la zone ; opérateur et public derrière la ligne à 2 m.
+4. **Interdit** : attraper ou arrêter le drone en vol avec la main ; décoller « à la main » (lancer) ; voler au-dessus de quelqu'un ;
+   réessayer un décollage si le drone est bloqué (couper d'abord).
+5. **Arrêt** : la commande `land` pose le drone (arrêt normal) ; la commande `emergency` coupe les moteurs net, donc le drone
+   tombe : à utiliser seulement s'il fonce vers une personne ou s'il est coincé. Hélices immobiles avant de s'approcher.
+6. **Le Tello garde sa dernière consigne `rc`** tant qu'il n'en reçoit pas une nouvelle : si le programme se fige, il continue
+   donc sur sa lancée. C'est pourquoi le chien de garde de la passerelle (300 ms) est obligatoire (essai D2), et la
+   passerelle doit envoyer `rc 0 0 0 0` à l'arrêt.
+7. **En cas de blessure** : couper le drone, comprimer la plaie avec un linge propre, prévenir l'encadrant ; blessure à l'œil :
+   ne pas frotter, rincer à l'eau propre et consulter immédiatement. Trousse de premiers secours dans la salle et numéro
+   d'urgence affiché (**à compléter** : numéro et centre de santé les plus proches).
+8. **Répétition** : l'essai D0b (briefing et exercice, hélices démontées) précède tout vol.
+
 **Règles pendant chaque vol (à afficher dans la salle)**
 1. Encadrant présent, salle fermée, ventilateurs de plafond arrêtés.
 2. Annoncer « décollage » à voix haute ; vérifier que la zone est vide.
 3. Une seule personne pilote ; une deuxième garde la main sur la touche d'urgence.
 4. Batterie > 30 % au décollage, atterrissage à 20 %.
 5. Après un choc : atterrir, inspecter hélices et batterie avant de repartir.
+6. Lunettes de protection portées par toute personne à moins de 3 m ; hélices à l'arrêt avant d'approcher le drone.
+7. Premier vol de la journée : vérification à vide (hélices, protège-hélices, batterie, sol dégagé) cochée par l'encadrant.
 
 ## 14. Coût, énergie et impact
 
@@ -450,7 +480,7 @@ c'est là qu'on s'entraîne d'abord (exigence du dossier : « s'entraîner sans 
 
 **Ce qui marche (vérifié)** : la logique du simulateur (reconnaissance des 5 gestes, inclinaison, zone morte,
 stabilisation, main perdue, phases du drone, inertie, limites de la pièce) passe ses 15 tests automatiques
-(vérification du 19/12/2026 avec un remplaçant de vitest).
+(vérification du 19/12/2026 avec Bun et un remplaçant de vitest ; `npm test` non lancé).
 
 **Ce qui n'est pas encore vérifié** : l'application complète avec la caméra, les mesures promises (temps de
 réponse, taux de gestes mal interprétés), le vol réel. Écart estimations / mesures : **à compléter** après les
@@ -471,6 +501,7 @@ essais S1 à S5 et D1 à D6.
 |---|---|
 | Avant 12/2026 (date exacte à compléter) | Simulateur 3D réalisé (dépôt `Engineering-Project`, dossier `drone-gestes/`) ; projet présenté dans le dossier comme « conception en cours », faisabilité élevée |
 | 19/12/2026 | Dossier E-06 créé selon `MODELE_PROJET.md` ; code du simulateur copié dans `logiciel/drone-gestes/` (sans le modèle MediaPipe de 7,8 Mo) ; tests de logique exécutés : 15/15 ; architecture de la passerelle Tello définie ; protocole d'essais écrit |
+| 19 décembre 2026 | Relu et corrigé : tests relancés avec Bun 1.4.4 (15 pass, 0 fail) à la place de la mention « Node 24 » non reproductible ; calcul des 20 séances corrigé (0,59 $ ≈ 104 FDJ au lieu de 0,55 $ ≈ 100 FDJ) ; vitesse du Tello à 100 % corrigée (jusqu'à 8 m/s annoncés, et non 1,5-2 m/s) avec ligne à 60 % et mesure de la vitesse réelle à l'essai D1 ; ajout du calcul de vitesse de bout de pale (docs/calculs.md § 8) ; sécurité hélices détaillée (rubrique 13) et essai D0b ; Node.js 20.19+/22.12+ (exigence de Vite) ; lampe LED ajoutée à la nomenclature |
 
 ## 18. Références et licences
 

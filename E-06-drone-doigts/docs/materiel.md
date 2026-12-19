@@ -8,7 +8,7 @@ Tous les prix sont des **estimations** (prix courants en ligne, fin 2026), conve
 
 | Pièce | Qté | Caractéristiques utiles | Rôle | Prix estimé | Statut |
 |---|---|---|---|---|---|
-| Ordinateur (portable ou fixe) | 1 | Navigateur récent (Chrome, Edge ou Firefox), Node.js 20 ou plus récent pour le développement ; carte graphique conseillée (MediaPipe plus rapide) | Fait tourner la vision et le simulateur 3D | 0 (PC existant, à confirmer) | À compléter : PC du fablab ou personnel ? |
+| Ordinateur (portable ou fixe) | 1 | Navigateur récent (Chrome, Edge ou Firefox), Node.js 20.19+ ou 22.12+ pour le développement (exigence de Vite, à vérifier) ; carte graphique conseillée (MediaPipe plus rapide) | Fait tourner la vision et le simulateur 3D | 0 (PC existant, à confirmer) | À compléter : PC du fablab ou personnel ? |
 | Webcam | 1 | 640 × 480 minimum, 30 images/s, ≈ 70° de champ | Filme la main | 0 si webcam intégrée ; sinon ≈ 20-30 $ (≈ 3 600-5 300 FDJ) | À commander si besoin |
 | Lampe d'appoint (LED) | 1 | Lumière diffuse devant l'opérateur | Réduit les erreurs en contre-jour | ≈ 10 $ (≈ 1 800 FDJ) | Facultatif |
 
@@ -30,7 +30,7 @@ Tous les prix sont des **estimations** (prix courants en ligne, fin 2026), conve
 
 | Logiciel | Version | Licence | Rôle |
 |---|---|---|---|
-| Node.js + npm | 20 ou plus récent | MIT | Installer et lancer le simulateur |
+| Node.js + npm | 20.19+ ou 22.12+ | MIT | Installer et lancer le simulateur |
 | React, Vite, TypeScript, Three.js, @react-three/fiber et drei | Versions fixées dans `logiciel/drone-gestes/package.json` | MIT / Apache 2.0 | Interface et scène 3D |
 | MediaPipe Tasks Vision + modèle `hand_landmarker.task` | `@mediapipe/tasks-vision` ^1.2.3 | Apache 2.0 | Détection des 21 points de la main |
 | Python 3 + `djitellopy` + `websockets` | À fixer au moment d'écrire la passerelle | MIT / BSD | Passerelle vers le Tello (phase 2, pas encore écrite) |

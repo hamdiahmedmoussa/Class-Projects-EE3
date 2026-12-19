@@ -11,7 +11,7 @@ Vigilance : **vérifier la réglementation des drones à Djibouti avant l'achat*
 
 | Phase | Partie | Statut |
 |---|---|---|
-| 1 | Simulateur 3D (webcam + MediaPipe, navigateur) | Code repris dans `logiciel/drone-gestes/` ; logique 15/15 (19/12/2026, remplaçant de vitest) ; essais S0-S5 à faire |
+| 1 | Simulateur 3D (webcam + MediaPipe, navigateur) | Code repris dans `logiciel/drone-gestes/` ; logique 15/15 (19/12/2026, Bun + remplaçant de vitest) ; essais S0-S5 à faire |
 | 2 | Passerelle Python → DJI Tello, au clavier | À écrire (architecture : README rubrique 10) |
 | 3 | Gestes → vrai drone, mesures, démonstration | À faire |
 
@@ -23,6 +23,7 @@ Vigilance : **vérifier la réglementation des drones à Djibouti avant l'achat*
 - Simulateur : inertie du premier ordre k = 4 s⁻¹ (τ = 0,25 s), pièce ± 3 m, plafond 2,5 m, décollage à 1 m.
 - Drone réel : **Ryze/DJI Tello** (≈ 80 g). Plan B : Crazyflie 2.1. Plus tard possible : ESP-Drone.
 - Liaison : navigateur → WebSocket `localhost:8765` → passerelle Python (`djitellopy`) → UDP. Envoi 20 fois/s, vitesse `rc` limitée à 30 % au début, chien de garde 300 ms (arrêt) / 1 s (atterrissage), batterie < 30 % refus de décoller, < 20 % atterrissage, Échap = `land`, 2e appui = `emergency`, journal CSV pour mesurer la latence.
+- Hélices : protège-hélices toujours, lunettes < 3 m, jamais attraper le drone en vol, `emergency` = chute (voir README rubrique 13) ; le Tello garde sa dernière consigne `rc` → chien de garde obligatoire ; vitesse réelle à mesurer (D1).
 - Vol **en intérieur seulement**, salle climatisée ≥ 4 m × 4 m, opérateur à 2 m, encadrant présent, protège-hélices, lunettes, LiPo chargées sous surveillance en sac ignifugé.
 
 ## Fichiers
@@ -31,7 +32,7 @@ Vigilance : **vérifier la réglementation des drones à Djibouti avant l'achat*
 - Le modèle `hand_landmarker.task` (7,8 Mo) **n'est pas dans le dépôt** : le télécharger (commande dans le README, rubrique 10).
 
 ## Vérifications
-- 19/12/2026 : 3 fichiers de tests exécutés avec Node 24 (TypeScript natif) + petit remplaçant de `describe/it/expect` : 15/15. `npm install`, `npm test`, `npm run build` et l'interface **non vérifiés ici**.
+- 19/12/2026 : `bun test` (Bun 1.4.4) sur une copie de `src/` avec un module `vitest` qui réexporte `bun:test` : 15 pass, 0 fail. Pas de lanceur sans npm dans le dossier. `npm install`, `npm test`, `npm run build`, interface, caméra : **non vérifiés ici**.
 
 ## Estimations clés (docs/calculs.md)
 - Temps de réponse : ≈ 0,28-0,42 s en simulation, ≈ 0,4-0,8 s avec le Tello. Objectifs < 0,5 s et < 0,8 s.

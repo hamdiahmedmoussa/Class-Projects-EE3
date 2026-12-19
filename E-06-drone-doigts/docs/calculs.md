@@ -139,7 +139,12 @@ distance d'arrêt ≈ v × L + v × τ
 |---|---|---|---|---|
 | Simulateur, pleine vitesse | 1,5 m/s | 0,3 s | 0,25 s | ≈ 0,83 m |
 | Tello, commande `rc` limitée à 30 % (≈ 0,5 m/s, à mesurer) | 0,5 m/s | 0,6 s | ≈ 0,3 s | ≈ 0,45 m |
-| Tello, commande à 100 % (déconseillé en salle) | ≈ 1,5-2 m/s | 0,6 s | ≈ 0,3 s | ≈ 1,4-1,8 m |
+| Tello, commande `rc` à 60 % (hypothèse prudente : ≈ 1 m/s) | 1 m/s | 0,6 s | ≈ 0,3 s | ≈ 0,9 m |
+| Tello, commande à 100 % (**interdit en salle**) | de ≈ 2 m/s à plusieurs m/s (le constructeur annonce jusqu'à 8 m/s en pointe) | 0,6 s | ≈ 0,3 s | ≥ 1,8 m, jusqu'à plus de 7 m |
+
+**Attention :** la vitesse réelle du Tello pour une valeur `rc` donnée n'est pas connue (la ligne « 30 % ≈ 0,5 m/s »
+est une hypothèse). Elle se **mesure** à l'essai D1 (mètre ruban et chronomètre : distance parcourue en 2 s à 30 %)
+avant tout vol de geste ; si elle dépasse 0,5 m/s, réduire le pourcentage.
 
 Conséquences pour les essais réels :
 - vitesse limitée à **30 %** de la commande `rc` (réglage dans la passerelle) jusqu'à l'essai D5 ;
@@ -188,11 +193,25 @@ on prévoit **3 batteries** au total (celle du drone + 2 de rechange). Une recha
 |---|---|---|
 | Une recharge de batterie (rendement du chargeur ≈ 85 %) | 4,2 / 0,85 ≈ 4,9 Wh = 0,0049 kWh × 0,28 $ | ≈ 0,14 cent ≈ 0,24 FDJ |
 | PC portable pendant une séance de 2 h (≈ 45 W) | 0,09 kWh × 0,28 $ | ≈ 2,5 cents ≈ 4,5 FDJ |
-| 20 séances dans l'année | 20 × (3 recharges + PC) | ≈ 0,55 $ ≈ 100 FDJ |
+| 20 séances dans l'année | 20 × (0,09 kWh de PC + 3 × 0,0049 kWh de recharge ≈ 0,105 kWh) × 0,28 $ | ≈ 0,59 $ ≈ 104 FDJ |
 
 Le coût d'utilisation est négligeable : le budget du projet est presque entièrement l'achat du matériel.
 
-## 8. Chaleur
+## 8. Énergie des hélices (ordre de grandeur, pour la sécurité)
+
+Le Tello a 4 hélices d'environ 76 mm de diamètre (à vérifier sur la notice). Si une hélice tourne à environ
+15 000 tr/min (**hypothèse illustrative**, valeur réelle non publiée par le constructeur à notre connaissance), la vitesse du bout de pale est
+
+```
+v = 2π × (n / 60) × r = 2π × (15 000 / 60) × 0,038 ≈ 60 m/s ≈ 215 km/h
+```
+
+Les hélices sont légères (quelques grammes), donc l'énergie est faible, mais cette vitesse suffit pour couper la
+peau et blesser un œil. D'où les protège-hélices, les lunettes et la distance de 2 m (README, rubrique 13).
+Le drone entier (≈ 80 g) à 1 m/s a une énergie cinétique ½ m v² = 0,5 × 0,08 × 1² = 0,04 J : un choc de la
+coque est sans danger ; le danger vient des hélices et de la batterie.
+
+## 9. Chaleur
 
 - Le Tello est donné pour fonctionner entre 0 et 40 °C (à vérifier sur la notice) ; une batterie LiPo
   ne doit pas être chargée au-dessus d'environ 40-45 °C.

@@ -155,10 +155,10 @@ Règles pour tous les essais :
 |---|---|---|
 | Temps de charge 0 → 3 000 tr/min | ≤ 2 min (≈ 90 s) | |
 | Courant maximal | ≤ 5 A | |
-| Énergie prise au réseau pour la charge | ≈ 1,5 kJ ≈ 0,42 Wh | |
-| Puissance de maintien à 3 000 tr/min | ≈ 9 W | |
+| Énergie prise au réseau pour la charge | ≈ 1,9 kJ ≈ 0,53 Wh | |
+| Puissance de maintien à 3 000 tr/min | ≈ 9,4 W | |
 | Températures après 10 min | < seuils | |
-| Freinage d'urgence 3 000 → 300 tr/min | ≤ 90 s (≈ 65 s) | |
+| Freinage d'urgence 3 000 → 300 tr/min | ≤ 90 s (≈ 62 s) | |
 | Arrêt sur survitesse simulée | Oui | |
 
 - **Conclusion :**
@@ -210,11 +210,11 @@ Règles pour tous les essais :
 | Mesure | Estimation | Mesuré |
 |---|---|---|
 | ½ J ω² à 3 000 tr/min (J de E0) | ≈ 1 217 J | |
-| Énergie électrique dans la résistance | ≈ 850 J | |
-| Pertes mécaniques pendant la décharge (de E5) | ≈ 250 J | |
-| Pertes diodes + bobinage | ≈ 120 J | |
+| Énergie électrique dans la résistance | ≈ 880 J | |
+| Pertes mécaniques pendant la décharge (de E5) | ≈ 160 J | |
+| Pertes diodes du pont (+ bobinage, non compté) | ≈ 180 J | |
 | Écart | ≤ 20 % | |
-| Rendement aller-retour (énergie électrique rendue / énergie prise en E4) | ≈ 55 % (résistance, sans convertisseur) | |
+| Rendement aller-retour (énergie électrique rendue / énergie prise en E4) | ≈ 45 % (résistance, sans convertisseur) | |
 
 - **Conclusion :**
 

@@ -42,7 +42,7 @@ programme écrit** (architecture décrite en rubrique 10). Tous les chiffres son
   Mode générateur **passif** : phases → **pont triphasé** → nœud G → D2 → bus. Aucune commutation.
 - **Frein** : relais auto **K1 fermé au repos** + résistance **2,2 Ω 100 W** sur le nœud G ;
   bobine alimentée par le 12 V via le contact B de l'arrêt d'urgence et un IRLZ44N (GPIO 32).
-  Arrêt d'urgence 2 NF : A sur EN du ZS-X11H, B sur K1. 3 000 → 300 tr/min en ≈ 65 s.
+  Arrêt d'urgence 2 NF : A sur EN du ZS-X11H, B sur K1. 3 000 → 300 tr/min en ≈ 62 s.
 - **Mesures** : TCRT5000 (marque alu sur fond noir), tachymètre laser de référence, MPU-6050 (vibrations,
   arrêt automatique), 3 DS18B20, INA226 (0x40) + INA219 (0x41). ESP32 alimenté par un **portable sur
   batterie** pendant les mesures. Broches : rubrique 8 du README.
@@ -52,8 +52,9 @@ programme écrit** (architecture décrite en rubrique 10). Tous les chiffres son
 
 Pertes à 3 000 tr/min ≈ 7,5 W (paliers 0,006 + moteur 0,013 + air 0,005 N·m) ; moitié de l'énergie
 perdue en ≈ 100 s, arrêt ≈ 6 min (perte par heure = 100 %). Maintien : ≈ 57 s à 5 W utiles, ≈ 40 s à
-10 W (+ 2,5 W d'auxiliaires, jusqu'à bus 6 V ≈ 1 450 tr/min). Charge 0 → 3 000 en ≈ 90 s, ≈ 2,2 A,
-≈ 1,5 kJ. Rendement aller-retour ≈ 25-35 %. Budget ≈ 500 USD (≈ 575 avec imprévus, ≈ 102 200 FDJ).
+10 W (+ 2,5 W d'auxiliaires, jusqu'à bus 6 V ≈ 1 520 tr/min, il reste ≈ 26 % de l'énergie). Charge 0 → 3 000 en
+≈ 90 s, ≈ 2,2 A, ≈ 1,9 kJ au réseau. Rendement aller-retour ≈ 20 % (15-25 %). Vitesse d'éclatement idéale
+≈ 18 200 tr/min (6 × la vitesse de service) ; énergie à absorber par le carter si le disque se libère ≤ 1,2 kJ. Budget ≈ 500 USD (≈ 575 avec imprévus, ≈ 102 200 FDJ).
 
 ## Prochaines étapes
 

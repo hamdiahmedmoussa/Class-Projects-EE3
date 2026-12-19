@@ -88,6 +88,7 @@ Statuts possibles : À commander / Commandé / Reçu / Fablab (prêté).
 | Batterie de comparaison | ≈ 50 USD |
 | Mécanique | ≈ 210 USD |
 | **Total** | **≈ 500 USD ≈ 88 900 FDJ** |
+| Pièces de secours (2ᵉ ESP32, 2ᵉ ZS-X11H, relais, araignée : non comptées ci-dessus) | ≈ + 20 USD |
 | Avec 15 % d'imprévus | ≈ 575 USD ≈ 102 200 FDJ |
 | Port et douane | À compléter |
 | **Budget réel** | **À compléter (factures)** |

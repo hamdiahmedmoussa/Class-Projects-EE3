@@ -61,13 +61,37 @@ Avec un alésage central petit devant R, la contrainte tangentielle au bord du t
 double : **σ ≈ 6,4 MPa** à 3 000 tr/min. À la vitesse maximale physique (4 560 tr/min), elle vaut
 ≈ 6,4 × (4 560/3 000)² ≈ **15 MPa**.
 
+Vérification avec la formule exacte d'un disque percé (alésage `a` = 10 mm, rayon extérieur `b` = 100 mm) :
+`σ_t(a) = (3 + ν)/4 × ρ ω² [b² + (1 − ν)/(3 + ν) a²]` ≈ 6,41 MPa à 3 000 tr/min et ≈ 14,8 MPa à 4 560 tr/min :
+la formule simplifiée (« deux fois le centre ») est bonne.
+
+Cas défavorable « anneau mince » (toute la masse au rayon extérieur) : `σ = ρ ω² R² = ρ v²` =
+7 850 × 31,4² ≈ **7,7 MPa** à 3 000 tr/min (≈ 18 MPa à 4 560 tr/min). C'est la contrainte tangentielle qui
+s'exerce dans une jante ; notre disque plein est légèrement moins sollicité.
+
+Rainure de clavette : une entaille multiplie la contrainte locale par un coefficient `K_t` ≈ 2 à 3
+(ordre de grandeur) : ≈ 13 à 19 MPa à 3 000 tr/min, ≈ 30 à 45 MPa à 4 560 tr/min, toujours très inférieur à 235 MPa.
+
 Marge par rapport à la limite élastique : 235 / 15 ≈ **16** dans le pire cas (≈ 37 en service). Le disque
 lui-même n'est donc pas le point faible : ce sont la **fixation sur l'arbre** (clavette, bagues), le
 **balourd** et les défauts de matière (d'où l'acier laminé contrôlé, et le refus de la fonte).
 
 Vitesse de bord à laquelle un disque plat en acier atteindrait la limite élastique (ordre de grandeur) :
 au bord de l'alésage, `σ = (3 + ν)/4 × ρ v²`, donc `v = √(4 Re / ((3 + ν) ρ))` ≈ √(4 × 235·10⁶ / (3,3 × 7 850)) ≈ 190 m/s, soit
-≈ 18 000 tr/min pour R = 0,1 m. Nous restons à 31 m/s.
+≈ 18 200 tr/min pour R = 0,1 m. Nous restons à 31 m/s.
+
+**Vitesse d'éclatement (estimation idéale, sans défaut)** :
+
+| Critère | Contrainte | Vitesse du bord | Vitesse de rotation (R = 0,1 m) | Rapport à 3 000 tr/min |
+|---|---|---|---|---|
+| Début de déformation permanente (`Re` = 235 MPa) | 235 MPa | ≈ 190 m/s | ≈ 18 200 tr/min | ≈ 6 |
+| Rupture (`Rm` ≥ 360 MPa, S235) | 360 MPa | ≈ 236 m/s | ≈ 22 500 tr/min | ≈ 7,5 |
+| Anneau mince, `σ = ρ v²` = `Re` | 235 MPa | ≈ 173 m/s | ≈ 16 500 tr/min | ≈ 5,5 |
+
+Énergie stockée à 18 200 tr/min : 1 217 × (18 200 / 3 000)² ≈ 45 kJ. Dans la réalité, un défaut de matière,
+une soudure ou une entaille feraient éclater le disque bien plus bas : c'est la raison du contrôle de l'acier,
+du refus de la fonte et de la limite de vitesse. Avec le maximum physique (4 560 tr/min), la marge sur la
+vitesse reste ≈ 4.
 
 ## 4. Arbre, roulements, vitesse critique
 
@@ -109,8 +133,8 @@ K_e = K_t = 60 / (2π × KV) = 60 / (2π × 190) ≈ 0,050 V·s/rad   (≈ 5,3 V
 f.é.m. à 3 000 tr/min ≈ 0,050 × 314 ≈ 15,8 V
 Tension redressée sur le bus ≈ 15,8 − 2,0 ≈ 13,8 V
 Vitesse maximale à vide sous 24 V ≈ 24 × 190 ≈ 4 560 tr/min (en pratique un peu moins)
-Vitesse minimale utile (bus à 6 V) : (6 + 2) / 0,050 ≈ 160 rad/s ≈ 1 450 tr/min (estimation retenue)
-Énergie récupérable 3 000 → 1 450 tr/min : 1 − (1 450/3 000)² ≈ 77 % ≈ 930 J
+Vitesse minimale utile (bus à 6 V) : (6 + 2,0) / 0,0503 ≈ 159 rad/s ≈ 1 520 tr/min (estimation retenue)
+Énergie récupérable 3 000 → 1 520 tr/min : 1 − (1 520/3 000)² ≈ 74 % ≈ 905 J (il reste ≈ 26 % ≈ 310 J)
 ```
 
 `K_e` réel à mesurer en E1 (tension à vide redressée ou crête entre phases, à vitesse connue au tachymètre).
@@ -161,15 +185,15 @@ couple de pertes du § 7. Simulation jusqu'à `U_bus = 6 V` :
 
 | Charge utile | P_12 totale | Durée de maintien (estimation) | Énergie rendue au 12 V | Vitesse finale |
 |---|---|---|---|---|
-| 0 W (auxiliaires seuls) | 2,5 W | ≈ 100 s | ≈ 260 J | ≈ 1 450 tr/min |
-| **5 W** | 7,5 W | **≈ 57 s** | ≈ 430 J | ≈ 1 450 tr/min |
-| **10 W** | 12,5 W | **≈ 40 s** | ≈ 500 J | ≈ 1 450 tr/min |
+| 0 W (auxiliaires seuls) | 2,5 W | ≈ 100 s | ≈ 255 J | ≈ 1 520 tr/min |
+| **5 W** | 7,5 W | **≈ 57 s** | ≈ 430 J | ≈ 1 520 tr/min |
+| **10 W** | 12,5 W | **≈ 40 s** | ≈ 500 J | ≈ 1 520 tr/min |
 
 Plus la charge est forte, plus la part d'énergie qui lui revient est grande (les frottements ont moins
 de temps pour agir). Exigences retenues avec une marge : ≥ 45 s à 5 W, ≥ 30 s à 10 W.
 
-Bilan à 5 W utiles : 1 217 J stockés ≈ 285 J (lampe) + 140 J (auxiliaires) + ≈ 80 J (diodes et
-convertisseur) + ≈ 430 J (frottements) + ≈ 280 J (restent dans le disque).
+Bilan à 5 W utiles (recalculé le 19/12/2026) : 1 217 J stockés ≈ 286 J (lampe) + 143 J (auxiliaires) +
+≈ 100 J (diodes) + ≈ 60 J (convertisseur) + ≈ 316 J (frottements) + ≈ 312 J (restent dans le disque) ≈ 1 217 J.
 
 | Mesuré | Valeur |
 |---|---|
@@ -186,15 +210,17 @@ Accélération de 0 à 3 000 tr/min en ≈ 90 s :
 C_accél = J α ≈ 0,086 N·m ; avec les pertes : ≈ 0,11 N·m en fin de charge
 I_moteur ≈ C / K_t ≈ 0,11 / 0,050 ≈ 2,2 A
 P_méca en fin de charge ≈ 0,11 × 314 ≈ 35 W ; côté alimentation ≈ 45 W (rendement ≈ 80 %)
-Énergie prise au réseau ≈ 1 217 J + pertes pendant la charge (≈ 300 J) ≈ 1,5 kJ
+Énergie mécanique à fournir ≈ 1 217 J + frottements pendant la charge (≈ 315 J) ≈ 1,53 kJ
+Énergie prise au réseau ≈ 1,53 kJ / 0,8 (moteur + contrôleur, hypothèse) ≈ 1,9 kJ ≈ 0,53 Wh
 ```
 
 L'alimentation 24 V 6,5 A (150 W) suffit largement ; limite logicielle du courant fixée à 5 A.
-Maintien à 3 000 tr/min : ≈ 7,5 W / 0,8 ≈ 9 W pris au réseau.
+Maintien à 3 000 tr/min : ≈ 7,5 W / 0,8 ≈ 9,4 W pris au réseau.
 
-**Rendement aller-retour attendu** : énergie rendue à la lampe (≈ 285 J) / énergie prise au réseau
-(≈ 1,5 kJ) ≈ 19 % pour la lampe seule ; ≈ 28 % en comptant aussi les auxiliaires (≈ 430 J). Fourchette
-annoncée : ≈ 25 à 35 % pour l'ensemble de la sortie 12 V.
+**Rendement aller-retour attendu** : énergie rendue à la lampe (≈ 286 J) / énergie prise au réseau
+(≈ 1,9 kJ) ≈ 15 % pour la lampe seule ; ≈ 23 % en comptant aussi les auxiliaires (≈ 430 J). Fourchette
+annoncée : ≈ 20 % (15 à 25 %) pour l'ensemble de la sortie 12 V. (Une version précédente donnait 25 à 35 %,
+en oubliant le rendement du moteur et du contrôleur à la charge.)
 
 ## 10. Frein électrique
 
@@ -203,8 +229,9 @@ Résistance `R_f = 2,2 Ω` sur le nœud G (après le pont redresseur) :
 ```
 I_0 = (15,8 − 1,6) / 2,2 ≈ 6,4 A ;  P_0 ≈ 6,4² × 2,2 ≈ 92 W
 Constante de temps électrique : τ ≈ J R / K_e² ≈ 0,0247 × 2,25 / 0,050² ≈ 22 s (plus les pertes)
-3 000 → 300 tr/min : ≈ 65 s (simulation)
-Pire cas (4 560 tr/min) : I_0 ≈ 9,7 A, énergie ≤ 2,8 kJ ; résistance à boîtier aluminium (≈ 0,1 kg,
+3 000 → 300 tr/min : ≈ 62 s, arrêt complet en ≈ 100 s (simulation) ; énergie : ≈ 880 J dans la
+résistance, ≈ 180 J dans les diodes du pont, ≈ 160 J en frottements
+Pire cas (4 560 tr/min) : I_0 ≈ (24 − 1,6) / 2,2 ≈ 10 A, énergie ≤ 2,8 kJ ; résistance à boîtier aluminium (≈ 0,1 kg,
 c ≈ 900 J/(kg·K)) : échauffement ≈ + 30 °C sans compter la plaque de refroidissement
 ```
 
@@ -214,9 +241,15 @@ doux : un frein trop fort (court-circuit des phases) ferait chauffer le moteur e
 
 ## 11. Carter (ordre de grandeur, non vérifié par un essai)
 
-- Énergie dans le pire cas où le disque se libère et roule contre l'anneau à 3 000 tr/min :
-  rotation + translation ≈ 1,2 + 2,4 ≈ 3,6 kJ (vitesse 31 m/s, masse 4,9 kg répartie sur un grand
-  diamètre, pas un projectile pointu).
+- Énergie à absorber si le disque se libère de l'arbre et heurte l'anneau : au plus l'**énergie cinétique
+  stockée**, soit ≈ 1,2 kJ à 3 000 tr/min (≈ 2,8 kJ à 4 560 tr/min), à laquelle s'ajoute celle du petit rotor du
+  moteur si l'accouplement transmet un à-coup (≈ 1 à 2 %). Le centre du disque ne se déplace pas à 31 m/s : seul
+  le bord a cette vitesse, et l'énergie ne peut que se convertir (rotation → choc, frottement, déformation). *(Une
+  première version de ce calcul ajoutait à tort une énergie de translation de 2,4 kJ, soit 3,6 kJ : c'était
+  compter l'énergie deux fois ; corrigé le 19/12/2026.)* Pour comparaison, si le disque se brisait en 4 quarts
+  (cas improbable : vitesse d'éclatement ≈ 6 fois la vitesse de service), chaque quart (≈ 1,2 kg), dont le centre
+  de masse se déplace à ≈ 19 m/s, porterait ≈ 220 J de translation en plus de sa rotation : ordre de grandeur,
+  à ne pas prendre pour une valeur précise.
 - Anneau en tube d'acier de 6,3 mm, serré entre deux plaques d'acier de 8 et 10 mm par 4 tiges M12
   classe 8.8 : les fabricants de meuleuses et de machines-outils utilisent des carters d'acier de
   quelques millimètres pour des meules de plus haute énergie. On estime que l'anneau se déformerait sans
@@ -226,8 +259,8 @@ doux : un frein trop fort (court-circuit des phases) ferait chauffer le moteur e
 ## 12. Énergie et coût
 
 - Prix de l'électricité : ≈ 0,28 USD/kWh (Africa Energy Portal, 2022) ≈ 50 FDJ/kWh (1 USD ≈ 177,7 FDJ).
-- Maintien permanent à 3 000 tr/min : ≈ 9 W × 8 760 h ≈ 82 kWh/an ≈ 23 USD ≈ 4 100 FDJ par an.
-- Une charge : ≈ 1,5 kJ ≈ 0,0004 kWh ≈ 0,02 FDJ.
+- Maintien permanent à 3 000 tr/min : ≈ 9,4 W × 8 760 h ≈ 82 kWh/an ≈ 23 USD ≈ 4 100 FDJ par an.
+- Une charge : ≈ 1,9 kJ ≈ 0,0005 kWh ≈ 0,03 FDJ.
 
 ## 13. Batterie de comparaison
 

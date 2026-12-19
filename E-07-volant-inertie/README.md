@@ -115,17 +115,17 @@ et une batterie (énergie stockée, pertes par heure, temps de réponse).
 | N° | Exigence | Valeur visée | Vérification |
 |---|---|---|---|
 | V1 | Énergie stockée à la vitesse de service | ≈ 1,2 kJ (0,34 Wh) à 3 000 tr/min (calcul) ; mesure à ± 20 % du calcul | E0, E6 |
-| V2 | Vitesse de service | **≤ 3 000 tr/min** (limite logicielle, arrêt à 3 150) ; vitesse maximale physique ≈ 4 500 tr/min (fixée par la tension 24 V) | E1, E4 |
-| V3 | Maintien d'une charge utile de **5 W** pendant une coupure | ≥ 45 s (estimation ≈ 55 s) avec le 12 V ≥ 11,4 V | E7 |
+| V2 | Vitesse de service | **≤ 3 000 tr/min** (limite logicielle, arrêt à 3 150) ; vitesse maximale physique ≈ 4 560 tr/min (fixée par la tension 24 V) | E1, E4 |
+| V3 | Maintien d'une charge utile de **5 W** pendant une coupure | ≥ 45 s (estimation ≈ 57 s) avec le 12 V ≥ 11,4 V | E7 |
 | V4 | Maintien d'une charge utile de **10 W** | ≥ 30 s (estimation ≈ 40 s) | E7 |
 | V5 | Temps de réponse à la coupure | Aucune interruption du 12 V : creux < 0,6 V (5 %), retour stable en < 10 ms (oscilloscope) | E7 |
 | V6 | Pertes (ralentissement sans charge) | Courbe mesurée de 3 000 tr/min à l'arrêt ; perte de vitesse et d'énergie exprimée en % par minute et par heure (estimation : moitié de l'énergie perdue en ≈ 100 s, arrêt en ≈ 6 min) | E5 |
 | V7 | Temps de charge 0 → 3 000 tr/min | ≤ 2 min, courant d'alimentation ≤ 5 A | E4 |
-| V8 | Rendement aller-retour (énergie rendue à la charge / énergie prise au réseau) | Mesuré ; estimation ≈ 25 à 35 % | E6, E7 |
+| V8 | Rendement aller-retour (énergie rendue à la charge / énergie prise au réseau) | Mesuré ; estimation ≈ 20 % (15 à 25 %) | E6, E7 |
 | V9 | Équilibrage du disque | Balourd résiduel ≤ 1 g à 90 mm du centre (qualité G6.3) | E2 |
 | V10 | Vibrations | Amplitude mesurée à chaque palier de vitesse ; seuil d'arrêt automatique fixé en E3 | E3, E4 |
 | V11 | Températures | Roulements < 60 °C, moteur < 70 °C, résistance de freinage < 120 °C | E4 |
-| V12 | Arrêts de sécurité | Commande moteur coupée en < 100 ms ; frein électrique : 3 000 → 300 tr/min en ≤ 90 s (estimation ≈ 65 s) | E4 |
+| V12 | Arrêts de sécurité | Commande moteur coupée en < 100 ms ; frein électrique : 3 000 → 300 tr/min en ≤ 90 s (estimation ≈ 62 s) | E4 |
 | V13 | Comparaison batterie | Les 3 grandeurs (énergie, pertes par heure, temps de réponse) mesurées avec la même charge et le même convertisseur | E8 |
 
 **Contraintes :**
@@ -150,15 +150,15 @@ et une batterie (énergie stockée, pertes par heure, temps de réponse).
 1. **Charge :** l'alimentation 24 V (qui joue le rôle du réseau) fait tourner le moteur brushless, qui
    accélère le disque jusqu'à 3 000 tr/min. L'énergie électrique devient de l'énergie cinétique.
 2. **Attente :** le moteur fournit juste ce qu'il faut pour compenser les frottements (roulements, air,
-   pertes du moteur) : ≈ 9 W estimés.
+   pertes du moteur) : ≈ 7,5 W de pertes, soit ≈ 9,4 W pris au réseau (estimation).
 3. **Coupure :** l'alimentation disparaît. Le disque continue de tourner tout seul et entraîne le moteur.
    Un moteur à aimants permanents qui tourne produit une tension (force électromotrice) proportionnelle
    à sa vitesse : il devient **générateur** sans aucune commutation.
 4. **Restitution :** cette tension est redressée (pont de diodes) puis remise à 12 V fixe par un
    convertisseur abaisseur-élévateur (buck-boost), car elle baisse quand le disque ralentit. La lampe
    reste allumée.
-5. **Fin :** quand la vitesse tombe vers ≈ 1 450 tr/min, la tension devient trop faible pour le
-   convertisseur (≈ 6 V) : la lampe s'éteint. Il reste ≈ 23 % de l'énergie dans le disque, qui s'arrête
+5. **Fin :** quand la vitesse tombe vers ≈ 1 520 tr/min, la tension du bus devient trop faible pour le
+   convertisseur (≈ 6 V) : la lampe s'éteint. Il reste ≈ 26 % de l'énergie (≈ 310 J) dans le disque, qui s'arrête
    ensuite par frottement ou par le frein électrique.
 
 ### Les formules utiles
@@ -173,8 +173,13 @@ et une batterie (énergie stockée, pertes par heure, temps de réponse).
 - **Ralentissement :** `J dω/dt = − C_pertes(ω) − C_charge(ω)`. Sans charge, la pente de la courbe de
   vitesse donne directement le couple de pertes : `C_pertes = − J dω/dt`, et la puissance perdue
   `P = C_pertes × ω`.
-- **Contrainte dans un disque plein en rotation** (au centre) : `σ = (3 + ν)/8 × ρ ω² R²`. Avec un
-  alésage central, la contrainte au bord du trou est environ deux fois plus forte.
+- **Force centrifuge et contrainte.** Pour un anneau mince (le cas le plus simple) : `σ = ρ ω² r²` = `ρ v²`.
+  Pour un disque plein : `σ_centre = (3 + ν)/8 × ρ ω² R²` ; avec un alésage central, la contrainte au bord du
+  trou est environ deux fois plus forte (`≈ (3 + ν)/4 × ρ ω² R²`). La contrainte ne dépend **pas de la masse**,
+  seulement de la vitesse du bord `v = ω R` et du matériau.
+- **Vitesse d'éclatement** : vitesse du bord pour laquelle la contrainte atteint la limite du matériau.
+  Pour un disque percé : `v = √(4 Re / ((3 + ν) ρ))` (début de déformation permanente, `Re`) ; la rupture
+  (`Rm`) vient un peu plus haut.
 - **Énergie par unité de masse** : `E/m = K σ/ρ` (`K` ≈ 0,6 pour un disque plat) : c'est la résistance
   du matériau, pas sa masse, qui limite l'énergie qu'on peut stocker.
 
@@ -238,21 +243,22 @@ Détail complet, hypothèses et formules : [`docs/calculs.md`](docs/calculs.md).
 | Moment d'inertie `J = ½ m R²` | ≈ 0,0247 kg·m² (+ ≈ 1 % pour l'arbre, les bagues et l'accouplement) |
 | Vitesse de service | 3 000 tr/min, ω ≈ 314 rad/s, bord du disque à ≈ 31 m/s |
 | Énergie stockée | ≈ **1 217 J ≈ 0,34 Wh** |
-| Énergie récupérable de 3 000 à 1 450 tr/min | ≈ 77 % ≈ 930 J (avant pertes) |
-| Contrainte maximale (bord de l'alésage) | ≈ 6,4 MPa à 3 000 tr/min ; ≈ 15 MPa à 4 560 tr/min ; limite élastique ≥ 235 MPa : **marge ≥ 16** |
-| Vitesse maximale physique | ≈ 24 V × 190 KV ≈ **4 560 tr/min** à vide (≈ 2,8 kJ) : le carter est dimensionné pour ce cas |
+| Énergie récupérable de 3 000 à 1 520 tr/min | ≈ 74 % ≈ 905 J (avant pertes) |
+| Contrainte maximale (bord de l'alésage) | ≈ 6,4 MPa à 3 000 tr/min ; ≈ 15 MPa à 4 560 tr/min ; limite élastique ≥ 235 MPa : **marge ≥ 16** (≈ 37 en service). Anneau mince de même rayon (`ρ ω² R²`, cas défavorable) : ≈ 7,7 MPa à 3 000 tr/min |
+| Vitesse d'éclatement (début de déformation permanente) | ≈ 190 m/s ≈ **18 200 tr/min** (rupture, `Rm` ≥ 360 MPa : ≈ 22 500 tr/min), soit ≈ 6 fois la vitesse de service et ≈ 4 fois le maximum physique ; énergie stockée à cette vitesse ≈ 45 kJ. Valeurs idéales : sans défaut, sans entaille de clavette |
+| Vitesse maximale physique | ≈ 24 V × 190 KV ≈ **4 560 tr/min** à vide (≈ 2,8 kJ) : le carter est prévu pour ce cas (tenue **non démontrée**, § 11 de `docs/calculs.md`) |
 | Couple de pertes estimé à 3 000 tr/min | ≈ 0,024 N·m (roulements ≈ 0,006 ; pertes fer du moteur ≈ 0,013 ; air ≈ 0,005) → **≈ 7,5 W** |
 | Ralentissement sans charge (estimation) | moitié de l'énergie perdue en ≈ 100 s, arrêt en ≈ 6 min : la perte « par heure » est de 100 % |
-| Charge utile 5 W (+ ≈ 2,5 W d'auxiliaires) | maintien ≈ **55 s** |
+| Charge utile 5 W (+ ≈ 2,5 W d'auxiliaires) | maintien ≈ **57 s** |
 | Charge utile 10 W (+ ≈ 2,5 W) | maintien ≈ **40 s** |
-| Courant d'accélération (0 → 3 000 tr/min en 90 s) | ≈ 2,2 A côté moteur ; puissance ≈ 20 W en moyenne, ≈ 45 W en fin de charge |
-| Frein 2,2 Ω | courant initial ≈ 6,4 A, puissance initiale ≈ 92 W, 3 000 → 300 tr/min en ≈ 65 s ; énergie absorbée ≤ 2,8 kJ (échauffement ≈ + 30 °C) |
+| Courant d'accélération (0 → 3 000 tr/min en 90 s) | ≈ 2,2 A côté moteur ; puissance prise au réseau ≈ 21 W en moyenne, ≈ 45 W en fin de charge ; énergie prise ≈ 1,9 kJ ≈ 0,53 Wh |
+| Frein 2,2 Ω | courant initial ≈ 6,4 A, puissance initiale ≈ 92 W, 3 000 → 300 tr/min en ≈ 62 s (arrêt en ≈ 100 s) ; énergie absorbée ≤ 2,8 kJ (échauffement ≈ + 30 °C) |
 | Arbre Ø 20 mm, entraxe 120 mm | flèche ≈ 1 µm, vitesse critique ≈ 20 000 tr/min (≫ 3 000) |
 | Équilibrage | Qualité G6.3 : balourd admissible ≈ 99 g·mm, soit **≈ 1,1 g à 90 mm** ; force correspondante ≈ 9 N à 3 000 tr/min |
 
-**Bilan d'énergie d'une décharge à 5 W utiles (estimation) :** sur 1 217 J stockés, ≈ 280 J (5 W × 55 s)
-arrivent à la lampe, ≈ 140 J aux auxiliaires, ≈ 80 J sont perdus dans les diodes et le convertisseur,
-≈ 440 J dans les frottements, et ≈ 280 J restent dans le disque à la fin. C'est le cœur de la conclusion
+**Bilan d'énergie d'une décharge à 5 W utiles (estimation) :** sur 1 217 J stockés, ≈ 280 J (5 W × 57 s)
+arrivent à la lampe, ≈ 145 J aux auxiliaires, ≈ 160 J sont perdus dans les diodes (≈ 100 J) et le
+convertisseur (≈ 60 J), ≈ 315 J dans les frottements, et ≈ 310 J restent dans le disque à la fin. C'est le cœur de la conclusion
 scientifique attendue : **un petit volant restitue vite, mais perd beaucoup**.
 
 ## 7. Matériel (nomenclature)
@@ -325,7 +331,7 @@ Budget réel : **à compléter** (factures). Matériel refusé : voir [`docs/mat
 | GPIO 27 | Sortie numérique du TCRT5000 | Interruption sur front : 1 impulsion par tour |
 | GPIO 25 | Consigne PWM vers le ZS-X11H, via un adaptateur de niveau 3,3 → 5 V | Niveau et fréquence acceptés par le module à vérifier à réception |
 | GPIO 26 | Autorisation (EN) du ZS-X11H, via l'adaptateur de niveau et le **contact A** de l'arrêt d'urgence | Logique (active haute ou basse) à vérifier à réception |
-| GPIO 32 | Transistor MOSFET logique IRLZ44N → bobine de K1 (diode de roue libre 1N4007) | Haut = frein desserré |
+| GPIO 32 | Transistor MOSFET logique IRLZ44N → bobine de K1 (diode de roue libre 1N4007) | Haut = frein desserré ; **résistance de 10 kΩ grille-masse obligatoire** (sinon grille flottante si l'ESP32 est débranché : le frein doit se serrer seul) |
 | GPIO 33 | Image de l'état du bouton d'arrêt (pont diviseur sur la ligne de bobine) | Pour afficher la raison de l'arrêt |
 | GPIO 4 | Bus 1-Wire des 3 DS18B20 (résistance de rappel 4,7 kΩ vers 3,3 V) | Roulement bas, roulement haut, moteur |
 | GPIO 13 | DEL d'état + avertisseur sonore | Clignote quand le disque tourne |
@@ -365,7 +371,10 @@ moteur et accouplement (alignement) → capteurs → câblage → essais. Photos
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Voici l'architecture prévue ; le code sera écrit à l'étape 1
+**Aucun programme n'est encore écrit.** Il n'existe donc ni dossier `firmware/` ni test : rien n'a été
+compilé, téléversé ni simulé (compilation ESP32 non vérifiée ici). Le code ne vient d'aucun dépôt existant
+(pas de reprise du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`) ; seule
+l'**architecture** est reprise des projets voisins (E-02). Voici l'architecture prévue ; le code sera écrit à l'étape 1
 du plan (rubrique 11), d'abord testé sur **Wokwi** (le moteur y est remplacé par une DEL dont la luminosité
 suit la consigne, la vitesse par un générateur d'impulsions ou un potentiomètre, les tensions par des
 potentiomètres, le relais K1 par une DEL).
@@ -484,6 +493,55 @@ contient ≈ 1,2 kJ (jusqu'à 2,8 kJ à la vitesse maximale physique), l'énergi
 de ≈ 25 m. Les règles suivantes sont **obligatoires**, comme le demandent les points de vigilance du
 dossier (carter de protection, vitesse maximale limitée).
 
+### Ce qu'il faut avoir en tête (ordres de grandeur, estimations)
+
+| Grandeur | Valeur | Ce que ça veut dire |
+|---|---|---|
+| Vitesse du bord à 3 000 tr/min | ≈ 31 m/s ≈ 113 km/h (≈ 48 m/s ≈ 172 km/h à 4 560 tr/min) | Un éclat de ce disque va plus vite qu'une voiture en ville |
+| Énergie stockée | ≈ 1,2 kJ à 3 000 tr/min ; ≈ 2,8 kJ à 4 560 tr/min | Un objet de 5 kg tombant de ≈ 25 m (≈ 57 m au maximum physique) |
+| Contrainte dans l'acier | ≈ 6,4 MPa (≈ 15 MPa au maximum) pour ≥ 235 MPa | Le disque lui-même est très loin de casser (rupture ≈ 22 500 tr/min) |
+| Temps d'arrêt | ≈ 62 s avec le frein (3 000 → 300 tr/min), ≈ 6 min sans | Le danger **dure** après la coupure du moteur |
+| Balourd admissible (G6.3) | ≈ 1,1 g à 90 mm → ≈ 10 N à 3 000 tr/min ; 10 g donneraient ≈ 89 N | Un disque mal équilibré fait vibrer tout le banc et fatigue les paliers |
+
+- **Le vrai danger n'est donc pas l'éclatement du disque** (il faudrait ≈ 6 fois la vitesse de service), mais
+  la **perte d'une fixation** (clavette, bague d'arrêt, vis de palier, tige M12), un **balourd** qui grandit,
+  un **arbre qui plie** ou un **défaut de matière** (d'où le refus de la fonte). Si le disque se libère de
+  l'arbre, son énergie ne dépasse pas l'énergie stockée (≈ 1,2 kJ) ; le carter doit l'absorber (calculs, § 11).
+- **Le carter n'a pas été testé.** On suppose qu'un anneau d'acier de 6,3 mm serré entre deux plaques de
+  8 et 10 mm retient ce disque, **sans l'avoir démontré** : c'est pourquoi les règles de distance, de
+  position et de montée progressive en vitesse ci-dessous restent obligatoires, même avec le carter.
+- **Si on ne peut pas être sûr, on ne monte pas en vitesse.** Un bruit nouveau, une vibration qui grandit,
+  une odeur de chaud, un faux-rond qui a changé : arrêt immédiat (bouton), puis attendre l'arrêt complet.
+
+### Confinement et zone de sécurité
+
+1. **Carter fermé en permanence** pendant la rotation : anneau + 2 plaques + 4 tiges M12 serrées en croix ;
+   hublot en polycarbonate **derrière** la plaque d'acier seulement pour viser le tachymètre ; capot sur
+   l'accouplement. Aucune ouverture dans le plan du disque.
+2. **Zone interdite** : personne dans le plan du disque (bande de ≈ 0,5 m de part et d'autre, tout autour du
+   banc) ; pendant la montée en vitesse, tout le monde à ≥ 2 m, de préférence derrière un mur, une table
+   lourde ou une cloison ; opérateur à l'ordinateur portable, **pas penché au-dessus** du banc.
+3. **Local** : sol plan et dur, banc posé au sol ou sur une table très lourde et large (≈ 30 kg ne suffisent
+   pas à retenir un banc qui « marche » : le fixer ou le caler), porte du local fermée pour que personne
+   n'entre, éclairage suffisant. Le lieu doit être validé par l'encadrant (lieu : à compléter).
+4. **Pas de chaleur ni de produits inflammables** près du banc ; extincteur ou seau de sable à portée.
+5. **Matériaux** : acier uniquement pour le disque et le carter ; ni plastique ni fonte sur le trajet d'un
+   éclat. Le polycarbonate du hublot (8 mm, 60 × 60 mm) est un point faible accepté : il est caché derrière
+   la plaque haute et le trou est petit (Ø 20 mm).
+6. **Frein et arrêt** : le frein se serre seul si le courant disparaît (K1 fermé au repos) ; **résistance
+   10 kΩ entre grille et masse du MOSFET** pour que K1 retombe si l'ESP32 est débranché ; le bouton d'arrêt
+   agit sans passer par le programme.
+
+### Règles pendant la montée en vitesse
+
+- Toujours monter **par paliers** (250 tr/min jusqu'à 1 500, puis 1 750, 2 000, 2 500, 3 000), 2 min par
+  palier, en surveillant vibrations, bruit et températures. On ne saute pas de palier.
+- **Jamais** au-delà de 3 000 tr/min (arrêt automatique à 3 150) ; le programme de phase A ou B ne doit pas
+  être modifié pour « essayer un peu plus haut ».
+- Une personne a la main sur le **bouton d'arrêt** pendant toute la montée.
+- Ne pas laisser le banc tourner sans surveillance, ni à l'arrêt de la séance : le disque doit être arrêté
+  (tachymètre à 0) et S2 ouvert avant que l'équipe parte.
+
 ### Encadrement
 
 - **Tout essai avec le disque en rotation (E3 à E8) se fait en présence d'un encadrant**
@@ -497,7 +555,7 @@ dossier (carter de protection, vitesse maximale limitée).
 
 | Risque | Gravité | Protections |
 |---|---|---|
-| **Disque qui se libère de l'arbre** (clavette ou bague cassée) ou rupture du disque | Très grave | Disque en acier de résistance connue (marge ≥ 16 à la vitesse maximale physique) ; clavette + 2 bagues d'arrêt + frein filet ; **carter en acier fermé** (anneau 6,3 mm serré entre deux plaques de 8 et 10 mm) ; axe vertical (un disque libéré reste à plat) ; contrôle au comparateur avant chaque séance ; personne dans le **plan du disque** ; distance ≥ 2 m pendant la montée en vitesse |
+| **Disque qui se libère de l'arbre** (clavette ou bague cassée) ou rupture du disque | Très grave | Disque en acier de résistance connue (contrainte ≈ 15 MPa au maximum physique contre ≥ 235 MPa : marge ≥ 16 sur la contrainte, soit ≈ 4 sur la vitesse) ; clavette + 2 bagues d'arrêt + frein filet ; **carter en acier fermé** (anneau 6,3 mm serré entre deux plaques de 8 et 10 mm) ; axe vertical (un disque libéré reste à plat) ; contrôle au comparateur avant chaque séance ; personne dans le **plan du disque** ; distance ≥ 2 m pendant la montée en vitesse |
 | **Survitesse** | Grave | Limite logicielle par phase (1 000 / 1 500 / 3 000 tr/min) avec arrêt à + 5 % ; **limite physique** ≈ 4 560 tr/min fixée par la tension 24 V ; pas d'alimentation de plus de 24 V sur le banc |
 | **Balourd, vibrations, résonance** | Grave (desserrage, rupture de l'arbre) | Équilibrage E2 avant toute rotation ; vitesse critique ≈ 20 000 tr/min ; arrêt automatique sur seuil de vibrations ; banc sur pieds antivibratoires, posé sur une table lourde ou au sol |
 | Roulement qui chauffe ou se grippe | Moyen | Températures mesurées en continu, arrêt à 60 °C ; paliers neufs graissés ; vitesse limite des UCF204 (≈ 5 000 tr/min) jamais approchée |
@@ -528,8 +586,8 @@ dossier (carter de protection, vitesse maximale limitée).
 
 ### Coût d'utilisation (estimation)
 
-- Une charge complète (0 → 3 000 tr/min) prend ≈ 1,5 kJ au réseau, soit ≈ 0,0004 kWh : **≈ 0,02 FDJ**.
-- **Garder** le volant à 3 000 tr/min coûte ≈ 9 W en permanence (pertes ≈ 7,5 W et rendement du moteur
+- Une charge complète (0 → 3 000 tr/min) prend ≈ 1,9 kJ au réseau, soit ≈ 0,0005 kWh : **≈ 0,03 FDJ**.
+- **Garder** le volant à 3 000 tr/min coûte ≈ 9,4 W en permanence (pertes ≈ 7,5 W et rendement du moteur
   ≈ 80 %), soit ≈ 82 kWh par an, ≈ 23 USD ≈ 4 100 FDJ par an au prix de 2022 (≈ 0,28 USD/kWh ≈ 50 FDJ/kWh).
   C'est la grande faiblesse d'un petit volant : il faut payer pour qu'il reste plein.
 - Une campagne d'essais complète (≈ 30 h de fonctionnement à ≈ 30 W en moyenne) : ≈ 1 kWh ≈ 50 FDJ.
@@ -539,7 +597,7 @@ dossier (carter de protection, vitesse maximale limitée).
 | Grandeur | Volant (estimation) | Batterie 4S 18650 (estimation) |
 |---|---|---|
 | Énergie stockée | ≈ 0,34 Wh pour ≈ 5 kg de disque (≈ 0,07 Wh/kg) | ≈ 37 Wh pour ≈ 0,2 kg de cellules (≈ 180 Wh/kg) |
-| Pertes par heure | ≈ 100 % (vide en quelques minutes) | ≈ 0,1 %/h (autodécharge de quelques % par mois, plus la consommation du BMS) |
+| Pertes par heure | ≈ 100 % (vide en ≈ 6 minutes) | ≈ 0,1 %/h (autodécharge de quelques % par mois, plus la consommation du BMS) |
 | Temps de réponse | Aucune interruption (convertisseur en ligne, source passive) | Aucune interruption (même montage) |
 | Puissance possible | Élevée pour sa taille (limitée ici par le moteur, ≈ 100 W et plus) | Limitée par le courant admissible des cellules |
 | Nombre de cycles | Pratiquement illimité (usure des roulements seulement) | ≈ 300 à 1 000 cycles, moins à la chaleur |
@@ -597,6 +655,7 @@ comme troisième point de comparaison.
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (m, J, E, contraintes, simulation de décharge et de freinage) ; vitesse de fin de décharge 1 450 → **1 520 tr/min** (chute de 2,0 V cohérente), énergie restante 23 → 26 % ; bilan à 5 W corrigé (frottements ≈ 315 J, pas 440 J) ; durée à 5 W ≈ 57 s partout ; énergie de charge 1,5 → **1,9 kJ** (rendement moteur 80 % oublié) et rendement aller-retour 25-35 → ≈ 20 % ; énergie en cas de rupture du carter : 3,6 kJ (double comptage) → ≤ 1,2 kJ ; ajout de la contrainte `ρω²R²`, de la vitesse d'éclatement (≈ 18 200 tr/min) et d'une rubrique 13 détaillée (confinement, zones, règles) ; résistance 10 kΩ grille-masse de K1 ; 9 → 9,4 W de maintien ; tableau E6 recalculé ; origine du code précisée (aucun code) |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

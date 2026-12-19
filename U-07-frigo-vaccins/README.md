@@ -66,7 +66,9 @@ Les rubriques qui dépendent d'informations de l'équipe portent la mention **«
 - Les vaccins doivent rester **entre +2 et +8 °C**. Trop chaud, ils perdent leur efficacité ; **gelés**,
   plusieurs d'entre eux (notamment ceux qui contiennent un adjuvant à base d'aluminium, comme les vaccins
   contenant les valences diphtérie-tétanos-coqueluche ou hépatite B) sont **détruits**, souvent sans que
-  cela se voie.
+  cela se voie. (D'autres vaccins, lyophilisés comme le BCG ou la rougeole, supportent le gel mais pas
+  la chaleur, et leurs diluants ne doivent pas geler : le prototype vise donc 2-8 °C pour tous ;
+  liste exacte et seuils : à confirmer avec le Programme élargi de vaccination.)
 - Les réfrigérateurs solaires « classiques » stockent l'énergie dans une **batterie**, qui **se dégrade
   rapidement** au chaud et doit être remplacée régulièrement.
 
@@ -141,8 +143,8 @@ prouver par des mesures.
 Le jour, le compresseur tourne sur le panneau et **fabrique de la glace** autour d'un serpentin plongé
 dans un bac d'eau. La nuit, le compresseur s'arrête : la **glace fond** et absorbe la chaleur qui
 traverse l'isolant. Faire fondre 1 kg de glace absorbe **334 kJ ≈ 93 Wh** : 15 kg de glace stockent
-autant de « froid » qu'une batterie de ≈ 1 kWh en stockerait d'énergie électrique pour un
-réfrigérateur, mais sans s'user.
+≈ 1,4 kWh de froid ; avec un COP d'environ 1,4, c'est le froid que ≈ 1 kWh d'électricité
+stockée dans une batterie produirait pour un réfrigérateur, mais sans s'user.
 
 ### L'eau à 4 °C protège les vaccins du gel
 
@@ -247,7 +249,9 @@ Détail, hypothèses et formules : [`docs/calculs.md`](docs/calculs.md). Résum�
 | Glace | Anneau de 6 cm × 14 cm le long des parois ≈ **14,5 kg** |
 | Froid stocké | ≈ 1 345 Wh (glace) + ≈ 300 Wh (eau) ≈ **1 640 Wh** |
 | Autonomie sans soleil | ≈ **70 h** à 35 °C, ≈ **58 h** à 43 °C (exigence ≥ 24 h) |
-| Température du compartiment | ≈ 4,4 à 5,3 °C (sensible au joint du couvercle : à mesurer) |
+| Température du compartiment | ≈ 4,4 à 5,3 °C (sensible au joint du couvercle : à mesurer) ; marge ≈ 2,4 K avant 2 °C et ≈ 2,7 K avant 8 °C |
+| Bilan thermique sur 24 h (35 °C / 43 °C dehors) | Fuite ≈ 541 / 672 Wh + ouvertures et produits ≈ 7,5 Wh → besoin ≈ 550 / 680 Wh ; la nuit fait fondre ≈ 4,2 / 5,2 kg de glace (≈ 30-36 % de l'anneau), refaite le jour (`calculs.md`, section 4 bis) |
+| Fluide | R134a ≈ 0,2-0,3 kg (frigoriste) ; ≈ 15 bar abs. à 55 °C de condensation ; GWP ≈ 1 300-1 430 |
 | Puissance froide nécessaire | ≈ 80 à 100 W pendant ≈ 7 h de soleil |
 | Compresseur | Secop BD50F (provisoire), évaporation ≈ −10 °C, COP ≈ 1,25 à 1,5 |
 | Électricité consommée | ≈ **0,42 à 0,57 kWh/jour** |
@@ -277,6 +281,9 @@ Nomenclature complète (référence, caractéristiques, rôle, prix, statut, mat
 
 Prix en ligne courants convertis à 1 USD ≈ 177,7 FDJ, **port et douane non compris**. Le compresseur
 avec son unité électronique et la main-d'œuvre du frigoriste sont les postes les plus incertains.
+
+Équipements de sécurité (gants, lunettes, masque, extincteur, étiquettes) : à ajouter au budget
+(`docs/materiel.md`, section 9 bis ; prix **À compléter**).
 
 **Statut de tout le matériel : À commander.** Matériel déjà disponible au fablab ou à l'université
 (panneaux, multimètre, imprimante 3D, congélateur pour la phase 2) : **À compléter**.
@@ -313,6 +320,12 @@ Contact « thermostat » de l'unité (bornes de la notice) :
   referme vers +2 °C. C'est la sécurité **indépendante de l'ESP32**.
 - Polarité vérifiée au multimètre **avant** de brancher l'unité ; ordre : unité branchée, puis
   fermeture du sectionneur.
+- **Point à faire confirmer par le fabricant ou le frigoriste avant tout achat** : une unité
+  électronique « batterie » classique n'est pas faite pour un panneau sans batterie (sa protection de
+  tension peut couper quand le panneau « s'effondre » au démarrage) ; il faut une unité prévue pour le
+  solaire direct. Avec 2 panneaux « 12 V » en parallèle : un fusible par panneau (`calculs.md`, section 7).
+- Le contact du relais et celui du thermostat mécanique sont dans une boucle **à très faible courant** :
+  vérifier sur la notice de l'unité la tension et le courant de cette boucle (contacts adaptés).
 
 ### Surveillance : cellule de secours
 
@@ -331,6 +344,9 @@ Panneau ─► fusible 1 A ─► abaisseur 5-60 V → 5 V (XL7015 ou LM2596HV) 
   est forcément au repos (fermé), ce qui ne gêne pas puisque le compresseur ne peut pas tourner sans
   soleil.
 - La cellule n'alimente **que** la surveillance (≈ 20 mA en moyenne) : elle ne sert jamais au froid.
+  **Fusible 2 A** sur sa sortie (une cellule 26650 peut débiter plusieurs dizaines d'ampères en court-circuit) ;
+  charge **LiFePO4 uniquement** (3,6 V) ; cellule à l'ombre dans le boîtier (charge à éviter au-dessus
+  de ≈ 45 °C : valeur de la fiche à vérifier ; le logiciel pourra couper la charge si `BOITIER` est trop chaud).
 - **Masse commune** : le − du panneau (après le shunt, côté choisi pour l'INA228), le − de l'abaisseur
   et le GND de l'ESP32 se rejoignent en un seul point.
 
@@ -351,7 +367,9 @@ Panneau ─► fusible 1 A ─► abaisseur 5-60 V → 5 V (XL7015 ou LM2596HV) 
 | GPIO 16 / 17 | RX2 / TX2 du module SMS (option) | Alimentation du module à prévoir (pointes de courant) |
 
 On évite les broches de démarrage (0, 2, 5, 12, 15). Les sorties sont au repos tant que l'ESP32 n'a pas
-démarré (relais NF au repos = compresseur sous la garde du thermostat mécanique).
+démarré (relais NF au repos = compresseur sous la garde du thermostat mécanique). **Vérifier** si le
+module relais s'active à l'état haut ou bas, et que le contact NF est bien fermé pendant le démarrage
+de l'ESP32 (mesure au multimètre) ; ajouter une résistance de rappel si la broche flotte.
 
 ## 9. Fabrication et mécanique
 
@@ -429,7 +447,9 @@ Le thermostat mécanique reste en série dans tous les cas.
 
 On garde aussi, comme les enregistreurs 30 jours utilisés dans la chaîne du froid, le **cumul de minutes
 hors plage** par jour. Les seuils de ces enregistreurs (OMS, PQS E006) serviront de référence : **à
-vérifier**.
+vérifier**. Nos seuils (gel < 2 °C pendant 5 min, chaud > 8 °C pendant 30 min) sont volontairement
+**plus stricts** que ceux de ces enregistreurs (qui tolèrent des durées plus longues et un gel
+légèrement sous 0 °C : valeurs à relever dans la norme) : on préfère une fausse alarme à un vaccin abîmé.
 
 ### Fichiers prévus
 
@@ -518,12 +538,12 @@ le demande le dossier de présentation. Les deux mesures promises sont : **heure
 | N° | Essai | Méthode (résumé) | Critère de réussite | Statut |
 |---|---|---|---|---|
 | E0 | Simulation Wokwi | Journée et nuit accélérées, glace à la limite, fond trop froid, capteur débranché | Toutes les décisions correctes ; jamais 2 démarrages à moins de 5 min | À faire |
-| E1 | Étalonnage | Bain eau + glace (0 °C), eau à ≈ 8 °C et à ≈ 25 °C, thermomètre de référence ; INA228 / multimètre | Compartiment ± 0,3 °C ; énergie ± 3 % | À faire |
+| E1 | Étalonnage | Bain eau + glace (0 °C), eau à ≈ 8 °C et à ≈ 25 °C, thermomètre de référence ; INA228 / multimètre | Écart ≤ 0,3 °C après correction (sondes du compartiment), ≤ 0,5 °C (autres sondes) ; énergie ± 3 % | À faire |
 | E2 | Caisson seul (UA) | Résistance chauffante de puissance connue dedans, régime établi | UA mesuré ≤ 0,9 W/K (estimation 0,68) | À faire |
 | E3 | Eau à 4 °C | Bain + glace du congélateur, 48 h de mesures | Fond du bain 3,5-4,5 °C tant qu'il reste de la glace ; compartiment entre 3 et 7 °C | À faire |
-| E4 | Autonomie passive | Masse de glace pesée (≈ 14 kg), aucun compresseur | Heures entre 2 et 8 °C mesurées ; froid stocké déduit ; comparaison à l'estimation | À faire |
-| E5 | Circuit frigorifique (frigoriste) | Étanchéité, vide, charge ; marche sur alimentation de laboratoire | Fiche du frigoriste ; glace qui se forme autour du serpentin ; puissance notée | À faire |
-| E6 | Entraînement direct sur panneau | 3 journées de soleil ; puissance, démarrages, jauge de glace | Démarrage sans batterie ; énergie/jour et glace/jour mesurées ; COP estimé | À faire |
+| E4 | Autonomie passive | Masse de glace pesée (≈ 14 kg), aucun compresseur | ≥ 24 h entre 2 et 8 °C ; froid stocké déduit ; écart avec l'estimation (ramenée à la température réelle) expliqué | À faire |
+| E5 | Circuit frigorifique (frigoriste) | Étanchéité, vide, charge ; marche sur alimentation de laboratoire | Aucune fuite ; fiche du frigoriste remplie ; glace sur tout le serpentin ; puissance électrique ≈ 60-130 W ; pas de bruit anormal | À faire |
+| E6 | Entraînement direct sur panneau | 3 journées de soleil ; puissance, démarrages, jauge de glace | Démarrage seul le matin, sans batterie ; énergie/jour mesurée ; glace/jour ≥ fuite du jour ; COP estimé | À faire |
 | E7 | Sécurités | Sonde limite refroidie, ESP32 débranché (thermostat seul), sonde débranchée, compartiment à 1 °C et 9 °C | Arrêts et alarmes conformes ; alarme gel en ≤ 5 min | À faire |
 | E8 | 7 jours automatiques | Fonctionnement normal, 4 ouvertures par jour | 100 % du temps entre 2 et 8 °C ; énergie/jour publiée | À faire |
 | E9 | Autonomie sans soleil + recharge | Glace pleine, panneau couvert jusqu'à 8 °C, puis recharge | ≥ 24 h (objectif 48 h) ; recharge en ≤ 3 jours | À faire |
@@ -533,22 +553,69 @@ le demande le dossier de présentation. Les deux mesures promises sont : **heure
 
 ## 13. Sécurité
 
-Ce projet est classé **à risque** : il utilise un **fluide frigorigène sous pression** (point de
-vigilance du dossier), du **brasage** à la flamme, une installation **solaire** et, surtout, il touche à
-la **santé** (vaccins). L'encadrement prévu par le dossier est **obligatoire**.
+Ce projet est classé **à risque** : **fluide frigorigène sous pression**, **brasage** à la flamme,
+installation **solaire** en courant continu, **isolant inflammable**, **eau et électricité** côte à
+côte, **charges lourdes**, travail **à la chaleur** et, surtout, il touche à la **santé** (vaccins).
+L'encadrement prévu par le dossier est **obligatoire**. Règle générale : en cas de doute, on s'arrête
+et on demande à un encadrant ou au frigoriste.
+
+### Tableau des risques
+
+| Risque | Gravité | Cause | Protection prévue | Qui |
+|---|---|---|---|---|
+| Fluide frigorigène sous pression | Élevée | R134a ≈ 15 bar abs. côté condenseur à 55 °C ; gelures et projection en cas de fuite | Circuit **ouvert, brasé, vidé, chargé et récupéré uniquement par le frigoriste** ; l'équipe ne dévisse rien ; zone des tubes marquée « NE PAS PERCER » | Frigoriste |
+| Décomposition du R134a | Élevée | Au contact d'une flamme ou d'une surface très chaude, il se décompose en gaz irritants et corrosifs | Aucune flamme près d'une fuite : aérer, quitter la zone ; brasage seulement par le frigoriste, circuit vidé et rincé à l'azote | Frigoriste |
+| Asphyxie | Faible ici | Gaz plus lourd que l'air, charge ≈ 0,3 kg (≈ 0,4 % dans 20 m³ fermés) | Local aéré ; ne jamais travailler dans une fosse ou un local clos sans ventilation | Tous |
+| Incendie | Élevée | XPS et mousse PU brûlent (fumées toxiques) ; flamme de brasage | XPS **jamais près d'une flamme** ; tubes brasés **avant** de les installer dans le caisson, ou écran thermique ; extincteur poudre / CO₂ à portée ; pas d'étincelle de meulage | Frigoriste, encadrant |
+| Surfaces chaudes | Moyenne | Compresseur et tube de refoulement ≈ 80-100 °C ; panneau et métal au soleil 60-70 °C | Gants ; carter ou grille autour du compresseur ; ne pas toucher un tube sans l'avoir mesuré (sonde) | Tous |
+| Pièces tournantes | Moyenne | Ventilateur du condenseur | Grille de protection ; couper le sectionneur avant de nettoyer | Tous |
+| Courant continu du panneau | Moyenne | ≈ 40 V à vide, courant disponible dès qu'il y a du soleil ; **un arc continu ne s'éteint pas** | Sectionneur DC 2 pôles ; **panneau couvert avant toute intervention** ; jamais débrancher un MC4 en charge ; fusible sur le + ; câbles UV ; polarité vérifiée | Tous |
+| Court-circuit de la cellule LiFePO4 | Moyenne | Cellule 26650 : plusieurs dizaines d'ampères en court-circuit | Fusible 2 A sur sa sortie ; chargeur LiFePO4 (3,6 V) ; cellule dans le boîtier, à l'ombre ; ne jamais la percer ni l'écraser | Équipe |
+| 230 V du secteur | Élevée | Alimentation de laboratoire (E5), adaptateur de l'E2, chargeur d'ordinateur | Seuls appareils sur le secteur ; prise avec terre et **disjoncteur différentiel** ; loin du bain ; pas de rallonge posée dans l'eau | Encadrant |
+| Eau et électronique | Moyenne | Bain de ≈ 64 L, condensation dans le coffre | Électronique **au-dessus** et **hors** du bain ; presse-étoupes en bas ; sondes étanches ; bain vidé avant de déplacer ; sol sec | Équipe |
+| Charges lourdes | Moyenne | Coffre plein ≈ 100 kg ou plus ; bain ≈ 64 kg ; panneau ≈ 22 kg | Vider le bain avant de déplacer ; chariot ; à plusieurs ; jamais seul pour le panneau | Équipe |
+| Chute en hauteur, vent | Moyenne | Pose du panneau | À deux, jamais par vent fort ; toit seulement avec l'accord de l'université et un encadrant ; lestage ou fixation solide | Encadrant |
+| Poussière, colle, mousse | Faible à moyenne | Découpe de l'XPS ; mousse PU non durcie (irritante, isocyanates) ; colle | Lunettes, gants, masque ; local aéré ; fiches de données de sécurité des produits lues avant usage | Équipe |
+| Coupures | Faible | Cutter long, tôle inox du bac | Gants de découpe, lame rétractée après usage | Équipe |
+| Gelure | Faible | Contact avec la glace dense, le serpentin à −10 °C ou une fuite de R134a | Gants ; ne jamais toucher le serpentin ni les tubes givrés | Tous |
+| Chaleur (coup de chaud) | Moyenne | Essais de saison chaude, panneau au soleil | Essais à l'ombre ; eau à boire ; pauses ; ne pas travailler seul | Tous |
+| Produits | Faible | Glycol des flacons témoins | **Propylène-glycol alimentaire** seulement (jamais d'éthylène-glycol) ; flacons étiquetés « NE PAS BOIRE » | Équipe |
+| Eau stagnante | Faible | Algues, bactéries | Bain fermé et opaque ; changement annuel ; ne jamais boire l'eau du bain ; mains lavées après contact | Équipe |
+| **Santé : gel ou chaleur des vaccins** | **Élevée** | Panne de la glace, du compresseur ou d'un capteur | Bain à 4 °C (protection **physique** contre le gel) ; thermostat mécanique **indépendant** de l'ESP32 ; relais NF ; alarmes ; enregistrement continu ; **aucun vrai vaccin** dans le prototype | Équipe |
+
+### Règles pour tous les essais
+
+1. **Aucun vrai vaccin**, jamais : flacons témoins seulement, étiquetés. Aucun médicament, aucun
+   produit biologique dans le coffre.
+2. **Encadrant présent** pour : première mise en route, E5 (circuit frigorifique), E6 (panneau), E7
+   (sécurités) et toute intervention sur le câblage de puissance.
+3. **Avant chaque séance** : relire la liste de contrôle de `docs/fabrication.md` (section 9) ; vérifier
+   que le compartiment est bloqué, que le sectionneur est ouvert et le panneau couvert pendant le câblage.
+4. **Jamais seul** sur un essai avec le panneau, le compresseur ou le bain plein.
+5. **Pontage du thermostat (E7)** : seulement pour tester la sécurité de l'ESP32, avec un encadrant, avec
+   des flacons témoins, un pont court repéré par une étiquette rouge, **≤ 10 min**, retiré aussitôt et
+   noté dans la fiche.
+6. **Arrêt d'urgence** : ouvrir le sectionneur DC (le compresseur s'arrête), puis couvrir le panneau. Tout
+   le monde connaît son emplacement avant le premier essai.
+7. Une odeur de brûlé, de la fumée, un bruit anormal, de l'eau sur l'électronique : **arrêt immédiat**,
+   sectionneur ouvert, panneau couvert, on prévient l'encadrant.
+8. Les valeurs de sécurité (seuils, pressions, courants) de ce rapport sont des **estimations** : les
+   notices du fabricant et les consignes du frigoriste passent toujours avant.
 
 ### Fluide frigorigène et brasage
 
 - **L'équipe ne manipule jamais le fluide frigorigène** : pas de brasage, de tirage au vide, de charge
   ni d'ouverture du circuit. Tout est fait par un **frigoriste qualifié** (attestation de capacité pour
   les fluides : **À compléter**), qui remplit la fiche de l'essai E5.
-- Le R134a n'est pas inflammable mais il est **sous pression** (plusieurs bars ; plus de 10 bars côté
-  condenseur par forte chaleur) et peut provoquer des **gelures** en cas de fuite ; dans une petite
-  pièce fermée, il prend la place de l'air. C'est aussi un gaz à **fort effet de serre** : jamais
-  relâché dans l'air, récupéré par le frigoriste en fin de vie.
+- Le R134a n'est pas inflammable mais il est **sous pression** (≈ 10 bar absolus à 40 °C, ≈ 15 bar à 55 °C) et
+  peut provoquer des **gelures** en cas de fuite ; dans une petite pièce fermée, il prend la place de
+  l'air. C'est aussi un gaz à **fort effet de serre** : jamais relâché dans l'air, récupéré par le
+  frigoriste en fin de vie.
 - Le brasage (flamme, ≈ 600-800 °C) se fait par le frigoriste, loin de l'XPS (**inflammable**) :
   tubes brasés **avant** de les installer dans le caisson, ou écran thermique.
 - Personne ne perce ni ne visse dans la zone où passent les tubes (zones marquées sur le caisson).
+- **En cas de fuite suspectée** (sifflement, givre sur un raccord, huile) : couper le sectionneur, aérer,
+  s'éloigner de toute flamme, appeler le frigoriste ; ne pas serrer un raccord sous pression.
 
 ### Électricité (courant continu)
 
@@ -559,6 +626,8 @@ la **santé** (vaccins). L'encadrement prévu par le dossier est **obligatoire**
   avant le premier branchement.
 - Pose du panneau en hauteur : à deux, avec un encadrant, jamais par vent fort ; travail sur un toit
   seulement avec l'accord de l'université.
+- **Ordre de mise sous tension** : unité branchée, puis fermeture du sectionneur. **Ordre de coupure** :
+  sectionneur ouvert, puis panneau couvert, puis seulement débrancher.
 
 ### Eau et électronique
 
@@ -566,10 +635,18 @@ la **santé** (vaccins). L'encadrement prévu par le dossier est **obligatoire**
   condensation possible dans le coffre.
 - Vider le bain (≈ 64 kg) avant tout déplacement ; le coffre plein pèse **≈ 100 kg** ou plus : à
   déplacer à plusieurs, sur un chariot.
+- La glace prend ≈ 9 % de volume en plus : garder **4 cm** entre le niveau d'eau et le bord du bac,
+  ne jamais laisser la surface se couvrir entièrement de glace (le bac pourrait se fendre) : la jauge de
+  glace et la sonde `HAUT` servent aussi à cela.
 
-### Santé et vaccins
+### Santé et vaccins (chaîne du froid)
 
 - **Aucun vrai vaccin** dans le prototype : flacons témoins uniquement.
+- La conception empile **trois protections indépendantes** contre le gel : (1) l'eau à 4 °C, qui éloigne
+  physiquement la glace du compartiment ; (2) le thermostat mécanique à bulbe, sans électronique ;
+  (3) l'ESP32 (limite de glace, fond du bain, produit) et ses alarmes. Contre la chaleur : la réserve de
+  glace (≈ 58-70 h), l'alarme CHAUD et l'enregistrement continu.
+- Aucune de ces protections n'a été essayée : **E3, E4, E7 doivent réussir** avant d'imaginer un vrai usage.
 - Une utilisation réelle demanderait au minimum : des essais longs dans les conditions de la norme de
   l'OMS (PQS), l'accord du **ministère de la Santé** et du **Programme élargi de vaccination**, et un
   enregistreur de température indépendant homologué. Ce n'est **pas** l'objectif de ce projet étudiant.
@@ -644,6 +721,7 @@ une compétence locale (dimensionnement, mesure, entretien) utile pour les appar
 | Date | Avancée |
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits (UA 0,68 W/K, 22,5 W à 35 °C, 14,5 kg de glace, autonomie 59-71 h et 47-58 h, 0,47 mm/kg, T compartiment 4,4-5,3 °C : tous confirmés) ; corrigés : volume d'XPS 0,43 → 0,36 m³ (13 panneaux + marge), autonomie avec UA +50 % 47 → 48 h, glace pour 72 h (≈ 15 kg à 35 °C, ≈ 19 kg à 43 °C, et non « ≈ 20 kg »), température sans manchon ≈ 3,5-4,2 °C (et non 3 °C), équivalence glace/batterie précisée (COP) ; ajouts : bilan thermique sur 24 h (`calculs.md` 4 bis), pressions et GWP du R134a, fusibles (cellule 2 A, un par panneau), mise en garde sur l'unité « batterie » sur panneau, propylène-glycol, rubrique 13 réécrite (tableau des risques, règles d'essai, arrêt d'urgence), critères E1/E4/E5/E6 alignés sur `docs/essais.md`, statut « À faire » sur chaque fiche d'essai. Aucun code dans ce projet (rien à tester). |
 | À compléter | Avis des encadrants sur le dossier |
 | À compléter | Frigoriste trouvé ; choix final du compresseur (BD35F ou BD50F) et du fluide |
 | À compléter | Commande du matériel |

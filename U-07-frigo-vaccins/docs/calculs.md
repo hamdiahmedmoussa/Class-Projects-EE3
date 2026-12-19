@@ -155,9 +155,10 @@ Autonomie (h) = froid stocké (Wh) / (fuite + charges d'utilisation) (W)
 
 Exigence retenue : **≥ 24 h** (une nuit + une matinée sans soleil) ; objectif : **≥ 48 h** à 35 °C.
 L'estimation (≈ 58 à 70 h) laisse une marge pour les erreurs : si l'UA réel est 50 % plus grand que
-prévu, l'autonomie à 35 °C tombe à ≈ 47 h. Trois jours (72 h), ordre de grandeur des réfrigérateurs
-solaires préqualifiés par l'OMS (valeur exacte à vérifier dans la norme), demanderaient ≈ 20 kg de
-glace ou un meilleur isolant.
+prévu, l'autonomie à 35 °C tombe à ≈ 48 h. Trois jours (72 h), ordre de grandeur des réfrigérateurs
+solaires préqualifiés par l'OMS (valeur exacte à vérifier dans la norme), demanderaient
+≈ (72 × 22,9 − 300) / 92,8 ≈ 15 kg de glace à 35 °C, mais ≈ 19 kg à 43 °C (ou un meilleur isolant) :
+l'anneau prévu (14,5 kg) est donc juste à la limite des 72 h à 35 °C.
 
 ### La jauge de glace (mesure de la masse de glace sans ouvrir)
 
@@ -172,6 +173,33 @@ Anneau complet (14,5 kg) : ≈ 6,8 mm
 Un tube de niveau transparent avec une règle graduée au millimètre donne la masse de glace à
 ± 2 kg environ (lecture ± 1 mm). La dilatation de l'eau liquide entre 4 et 20 °C (≈ 0,2 %) fait
 varier le niveau d'environ 0,6 mm : lire la jauge à température de bain stable.
+
+## 4 bis. Bilan thermique sur 24 h (résumé, estimations)
+
+Chaleur à évacuer et froid disponible pour une journée type (UA ≈ 0,68 W/K, intérieur ≈ 2 °C) :
+
+| Poste | 35 °C dehors | 43 °C dehors | Calcul |
+|---|---|---|---|
+| Fuite par les parois (avec ponts thermiques) | ≈ 541 Wh | ≈ 672 Wh | 0,683 × ΔT × 24 h |
+| 4 ouvertures du couvercle | ≈ 5 Wh | ≈ 5 Wh | 4 × 1,3 Wh |
+| Produits chargés chauds (≈ 1 kg/semaine) | ≈ 2,5 Wh | ≈ 2,5 Wh | 17 Wh/kg ÷ 7 |
+| **Besoin de froid par jour** | **≈ 550 Wh** | **≈ 680 Wh** | somme (arrondie) |
+| Fuite pendant les ≈ 7 h de marche du compresseur | ≈ 160 Wh | ≈ 200 Wh | 22,9 W (28,4 W) × 7 h |
+| **Glace fondue la nuit (≈ 17 h) puis refaite le jour** | **≈ 390 Wh ≈ 4,2 kg** | **≈ 480 Wh ≈ 5,2 kg** | 22,9 W (28,4 W) × 17 h ÷ 92,8 Wh/kg |
+| Part de l'anneau de glace (14,5 kg) utilisée par jour | ≈ 29 % | ≈ 36 % | |
+| Variation de la jauge de glace sur la journée | ≈ 2,0 mm | ≈ 2,4 mm | kg × 0,47 mm/kg |
+| Électricité du compresseur | ≈ 390 Wh | ≈ 545 Wh | froid ÷ COP (1,4 / 1,25) |
+| Électricité totale (+ ventilateur + surveillance) | ≈ 0,42 kWh | ≈ 0,57 kWh | |
+
+Lecture : un jour de soleil normal ne fait **fondre que le tiers environ de la glace** ; le reste est la
+réserve pour les jours sans soleil (≈ 58 à 70 h). Si la jauge descend d'un jour à l'autre, la
+production de glace est inférieure à la fuite : à chercher (nettoyage du panneau et du condenseur,
+joint du couvercle). Ces valeurs seront comparées aux mesures de E6 (glace formée) et E8 (jauge à 17 h).
+
+**Marges par rapport aux limites des vaccins** (estimations) : compartiment ≈ 4,4 à 5,3 °C en régime
+normal, soit ≈ 2,4 K au-dessus de la limite basse (2 °C, gel) et ≈ 2,7 K sous la limite haute (8 °C) ;
+c'est pourquoi les alarmes sont réglées à 3 / 7 °C (pré-alerte) et 2 / 8 °C (alarme) et pourquoi E3
+mesure les températures **haut et bas** du compartiment.
 
 ## 5. Température du compartiment des vaccins
 
@@ -198,7 +226,10 @@ T_comp = Σ (UA_i × T_i) / Σ UA_i
 Estimation : **≈ 4,4 à 5,3 °C**, au milieu de la plage 2-8 °C. Mais le résultat est **sensible** :
 
 - si le joint du couvercle fuit deux fois plus (UA couvercle = 0,06 W/K), on monte à ≈ 7 °C à 43 °C ;
-- sans manchon isolant en haut des parois, le compartiment descendrait vers 3 °C (trop près de 2 °C).
+- sans manchon isolant en haut des parois (UA de cette zone ≈ 0,33 W/K au lieu de 0,125), le
+  compartiment descendrait vers ≈ 3,5 °C (25 °C dehors) à ≈ 4,2 °C (43 °C dehors) : moins de marge
+  avant 2 °C quand le bain est très froid ; le manchon sert surtout à **ne pas laisser le haut des
+  parois à la température de la couche de glace**.
 
 **Boutons de réglage** si l'essai E3 montre un écart : hauteur du manchon isolant, épaisseur du
 couvercle au-dessus du compartiment, petit ventilateur intérieur (option) pour homogénéiser l'air.
@@ -301,8 +332,15 @@ nuageux et à la recharge de la glace.
 Courant de fonctionnement ≈ 100 à 120 W / ≈ 30 V ≈ 4 A (≈ 6-7 A avec 2 panneaux « 12 V » à ≈ 18 V)
 Chute de tension, câble 4 mm², 2 × 10 m : R = 2 × 10 × 0,0172 / 4 ≈ 0,086 Ω
 ΔU ≈ 0,086 × 4 ≈ 0,34 V ≈ 1,1 % (≈ 0,6 V ≈ 3 % avec 7 A à 18 V : acceptable)
-Fusible : 15 A (au-dessus du courant de court-circuit d'un panneau, en dessous de ce que tient le câble 4 mm²)
+Fusible : 15 A (au-dessus du courant de court-circuit d'un panneau de ≈ 10-11 A, en dessous de ce que tient le câble 4 mm²)
 ```
+
+Avec **2 panneaux « 12 V » ≈ 200 Wc en parallèle**, le courant de court-circuit cumulé (≈ 2 × 11 A =
+22 A) dépasse 15 A : mettre **un fusible par panneau** (valeur d'après la fiche : environ
+1,25 à 1,5 × Isc du panneau, **À compléter**) et vérifier la tenue du câble. Isc réel : à mesurer (E6).
+Si l'unité du compresseur est une unité « batterie » classique, elle n'est pas faite pour un panneau
+sans batterie (sa protection de tension peut couper dès que le panneau « s'effondre » au démarrage) :
+**à faire confirmer par le fabricant ou le frigoriste** avant tout achat.
 
 ## 8. Surveillance : énergie de la cellule de secours
 
@@ -318,6 +356,20 @@ Avec une carte basse consommation (veille ≈ 0,01-0,1 mA), la marge devient tr�
 ```
 
 À mesurer en **E12** (courant moyen réel, durée réelle).
+
+## 8 bis. Fluide frigorigène (ordres de grandeur pour la sécurité)
+
+```
+Charge R134a ≈ 0,2 à 0,3 kg (fixée par le frigoriste)
+Pression de saturation du R134a ≈ 6,6 bar abs. à 25 °C ; ≈ 10 bar abs. à 40 °C ; ≈ 15 bar abs. à 55 °C
+   (≈ 14 bar relatifs côté condenseur à 55 °C ; circuit à l'arrêt à 43 °C : ≈ 10 bar abs.)  (à vérifier sur un diagramme)
+Effet de serre (GWP) ≈ 1 300 à 1 430 selon la source : 0,3 kg relâché ≈ 400 kg de CO₂ équivalent
+Volume d'air d'une petite pièce de 20 m³ : 0,3 kg de R134a ≈ 0,07 m³ de gaz → ≈ 0,4 % en volume si la pièce
+   est fermée (non toxique à cette dose, mais le gaz est plus lourd que l'air et reste au sol)
+```
+
+C'est pour ces pressions que **le circuit n'est ouvert, brasé, tiré au vide et chargé que par un
+frigoriste** ; l'équipe ne manipule jamais le fluide (rubrique 13 du README).
 
 ## 9. Coût d'utilisation (comparaison)
 

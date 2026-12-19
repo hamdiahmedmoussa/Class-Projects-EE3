@@ -3,7 +3,7 @@
 Le protocole est **écrit avant les essais** (demande du dossier de présentation). Remplir une fiche par
 essai : date, heure, air ambiant, ciel (soleil, nuages, poussière), montage, mesures, ce qui a marché,
 ce qui n'a pas marché. Ajouter une photo ou une vidéo dans `docs/photos/` et le fichier CSV du journal
-quand il existe. **Aucun essai n'a encore été fait** (11/12/2026).
+quand il existe. **Aucun essai n'a encore été fait** (19/12/2026) : toutes les fiches ci-dessous sont à l'état « À faire » et les tableaux sont vides.
 
 Règles pour tous les essais :
 
@@ -12,11 +12,16 @@ Règles pour tous les essais :
 - Les deux mesures promises par le dossier : **heures entre 2 et 8 °C sans soleil** et **énergie
   consommée par jour**. Toujours noter la température ambiante moyenne, pour pouvoir ramener les
   résultats à 35 °C et 43 °C (voir `calculs.md`).
+- **Sécurité** : lire la rubrique 13 du README avant chaque essai ; un encadrant présent pour E5, E6,
+  E7 (en particulier le pontage du thermostat) et la première mise en route ; panneau couvert ou
+  sectionneur ouvert avant toute intervention électrique.
 - Une valeur mesurée qui s'écarte de plus de 30 % de l'estimation : chercher pourquoi avant de continuer.
 
 ---
 
 ## E0 : simulation Wokwi
+
+- **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** vérifier la logique du programme avant d'avoir le matériel.
 - **Montage :** `firmware/frigo_vaccins/` avec `diagram.json` (DS18B20 = sondes, potentiomètre =
@@ -40,6 +45,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E1 : étalonnage des mesures
+
+- **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** connaître la précision de chaque capteur (exigence X9 : ± 0,3 °C au compartiment).
 - **Méthode :**
@@ -68,6 +75,8 @@ Règles pour tous les essais :
 
 ## E2 : caisson seul (coefficient UA)
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** mesurer la fuite de chaleur réelle du caisson (estimation UA ≈ 0,68 W/K).
 - **Montage :** caisson vide fermé, résistance 10 Ω 50 W sur un petit dissipateur posée au centre,
   alimentée en 12 V (≈ 14 W, mesurer U et I), petit ventilateur intérieur pour mélanger l'air,
@@ -85,6 +94,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E3 : l'eau à 4 °C (sans compresseur)
+
+- **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** vérifier le principe physique et la température du compartiment avant d'acheter le
   circuit frigorifique.
@@ -106,6 +117,8 @@ Règles pour tous les essais :
 
 ## E4 : autonomie passive (sans compresseur)
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** mesurer les **heures entre 2 et 8 °C** avec une masse de glace connue, et en déduire le
   froid réellement stocké. C'est la validation du dimensionnement de la glace.
 - **Montage :** comme E3, glace **pesée** (≈ 14 kg, sortie du congélateur à une température notée).
@@ -122,12 +135,14 @@ Règles pour tous les essais :
 
 ## E5 : circuit frigorifique (fiche du frigoriste)
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** garder la trace du travail du professionnel et vérifier le premier fonctionnement.
 - **À remplir par le frigoriste :** nom de l'entreprise (pas de nom de personne dans ce dépôt public :
   **chez le coordinateur**), fluide, masse chargée, pression d'essai d'étanchéité et durée, niveau de
   vide atteint, longueur du capillaire / réglage du détendeur, pressions en marche.
-- **Méthode équipe :** marche sur une **alimentation de laboratoire** 24 V (ou le panneau en plein
-  soleil) pendant 2 h, bain plein ; mesurer puissance, températures, et observer la glace qui se
+- **Méthode équipe :** marche sur une **alimentation de laboratoire** 24 V (≥ 6 A, prise avec terre, loin
+  de l'eau) ou le panneau en plein soleil pendant 2 h, bain plein ; mesurer puissance, températures, et observer la glace qui se
   forme autour du serpentin.
 - **Critère de réussite :** aucune fuite ; glace visible sur tout le serpentin ; puissance électrique
   dans la plage attendue (≈ 60-130 W) ; aucun bruit ni vibration anormale.
@@ -145,6 +160,8 @@ Règles pour tous les essais :
 
 ## E6 : entraînement direct sur le panneau
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** vérifier le fonctionnement **sans batterie** et mesurer l'**énergie consommée par jour**.
 - **Méthode :** 3 journées de soleil, réglage normal ; noter l'heure du premier démarrage et du dernier
   arrêt, le nombre de démarrages, la puissance (INA228), la jauge de glace à 8 h et à 17 h.
@@ -161,11 +178,14 @@ Règles pour tous les essais :
 
 ## E7 : sécurités
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** vérifier que **rien ne peut geler les vaccins** et que les alarmes fonctionnent (X2, X8).
 - **Méthode :**
   1. Refroidir la sonde `LIMITE` (et le bulbe) avec un verre d'eau + glace + sel : le compresseur doit
      être interdit par l'ESP32 **et** par le thermostat mécanique (tester chacun seul : ESP32 débranché
-     puis thermostat ponté **temporairement**, avec un encadrant).
+     puis thermostat ponté **temporairement**, avec un encadrant : pont court, repéré par une étiquette
+     rouge, ≤ 10 min, **seulement avec des flacons témoins**, retiré aussitôt et noté dans la fiche).
   2. ESP32 débranché en plein soleil : le compresseur tourne et s'arrête par le thermostat mécanique.
   3. Débrancher une sonde : défaut capteur, compresseur interdit.
   4. Flacon « produit » mis dans un bain à 1 °C : alarme GEL en ≤ 5 min ; puis à 9 °C : alarme CHAUD
@@ -187,6 +207,8 @@ Règles pour tous les essais :
 
 ## E8 : 7 jours automatiques
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** prouver le fonctionnement normal (X1, X2, X5, X7).
 - **Méthode :** 7 jours sans intervention, 4 ouvertures de 30 s par jour (heures notées), journal
   complet.
@@ -200,6 +222,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E9 : autonomie sans soleil et recharge
+
+- **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** mesurer l'**autonomie réelle** (X3) et le temps de recharge (X6).
 - **Méthode :** après au moins 2 jours de plein soleil (jauge au maximum), **couvrir le panneau ou
@@ -216,6 +240,8 @@ Règles pour tous les essais :
 
 ## E10 : utilisation (ouvertures et produits chauds)
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** vérifier le comportement en usage réel.
 - **Méthode :** (a) 10 ouvertures de 30 s espacées de 10 min ; (b) ajout de 1 kg de flacons témoins à
   25 °C.
@@ -225,6 +251,8 @@ Règles pour tous les essais :
 
 ## E11 : saison chaude
 
+- **Statut : À faire** (aucune mesure, aucun résultat).
+
 - **But :** vérifier les exigences dans les conditions les plus dures (X11).
 - **Méthode :** répéter E8 et E9 entre mai et septembre, air ambiant ≥ 38 °C ; noter aussi la
   température du boîtier électronique et du compartiment technique.
@@ -233,6 +261,8 @@ Règles pour tous les essais :
 - **Conclusion :**
 
 ## E12 : surveillance sur la cellule
+
+- **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** vérifier que l'enregistrement continue la nuit et pendant 3 jours sans soleil (X7).
 - **Méthode :** cellule chargée, panneau débranché, 72 h en régime nuit ; mesurer le courant moyen

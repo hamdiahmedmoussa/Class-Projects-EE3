@@ -13,9 +13,9 @@ enregistrement continu de la température, alerte en cas de dépassement. Compos
 **heures entre 2 et 8 °C sans soleil**, **énergie consommée par jour**. Faisabilité « bonne ».
 Vigilance : **charge du fluide par un professionnel**, **précision du contrôle de température**.
 
-## Statut (11/12/2026)
+## Statut (19/12/2026)
 
-Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
+Conception : dossier complet rédigé et relu/corrigé le 19/12/2026 (README 18 rubriques + docs ; calculs refaits avec python3 : voir journal, rubrique 17). **Rien de commandé, rien de fabriqué, aucun essai,
 aucun programme écrit.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
@@ -48,6 +48,12 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
   TPS63020 3,3 V ; ESP32 en veille, réveil toutes les 5 min.
 - **Capteurs** : 2 × TMP117 (compartiment haut 0x48 / bas 0x49), 7 × DS18B20 (PRODUIT en flacon
   glycolé, LIMITE, FOND, HAUT, COFFRE, EXT, BOITIER), INA228 (85 V, 0x40), DS3231, OLED.
+- **Bilan thermique** (`docs/calculs.md`, 4 bis) : besoin ≈ 550 Wh/jour (35 °C), ≈ 680 Wh (43 °C) ; la nuit
+  fond ≈ 4,2-5,2 kg de glace (≈ 30-36 % de l'anneau) ; glace pour 72 h ≈ 15 kg (35 °C), ≈ 19 kg (43 °C).
+- **Sécurité** (README rubrique 13) : tableau des risques ; fluide R134a (≈ 15 bar abs. à 55 °C) seulement par le
+  frigoriste ; fusible 2 A sur la cellule ; un fusible par panneau si 2 en parallèle ; unité « batterie »
+  classique non prévue pour un panneau sans batterie : à faire confirmer ; pontage du thermostat (E7) ≤ 10 min,
+  avec encadrant, flacons témoins ; propylène-glycol seulement.
 - **Aucun vrai vaccin** dans le prototype. PETG pour les pièces imprimées.
 
 ## Broches prévues (ESP32 DevKit V1)

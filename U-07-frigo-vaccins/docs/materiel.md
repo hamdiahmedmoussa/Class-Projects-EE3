@@ -27,14 +27,14 @@ déjà disponible au fablab ou à l'université (panneau, outillage, imprimante 
 | Support de panneau (cornières acier galvanisé ou alu, visserie inox) | 1 | Inclinaison 10-15°, tenue au vent | Fixation | ≈ 40 USD | À commander | À compléter |
 | Câble solaire 4 mm² (rouge + noir) + connecteurs MC4 | 2 × 10 m | Résistant aux UV | Liaison panneau → coffre | ≈ 25 USD | À commander | À compléter |
 | Sectionneur DC 2 pôles | 1 | ≥ 32 A DC, tension DC ≥ 2 × Voc | Couper le panneau pour intervenir | ≈ 15 USD | À commander | À compléter |
-| Porte-fusible + fusibles 15 A (et 1 A pour la surveillance) | 1 lot | Fusibles DC | Protection des câbles | ≈ 6 USD | À commander | À compléter |
+| Porte-fusible + fusibles 15 A (et 1 A pour la surveillance, 2 A sur la sortie de la cellule LiFePO4) | 1 lot | Fusibles DC ; un fusible par panneau si 2 panneaux en parallèle (valeur : fiche du panneau, **À compléter**) | Protection des câbles et de la cellule | ≈ 6 USD | À commander | À compléter |
 | **Sous-total** | | | | **≈ 216 USD ≈ 38 400 FDJ** | | |
 
 ## 3. Caisson, bain et compartiment
 
 | Pièce | Qté | Caractéristiques utiles | Rôle | Prix estimé | Statut | Prix payé |
 |---|---|---|---|---|---|---|
-| Panneaux de polystyrène extrudé (XPS) 50 mm, ≈ 1,25 × 0,6 m | ≈ 15 | λ ≈ 0,034 W/(m·K) ; ≈ 0,43 m³ d'isolant + 30 % de chutes | Isolant 3 × 50 mm | ≈ 135 USD | À commander (fournisseur local : À compléter) | À compléter |
+| Panneaux de polystyrène extrudé (XPS) 50 mm, ≈ 1,25 × 0,6 m | ≈ 15 | λ ≈ 0,034 W/(m·K) ; volume d'isolant ≈ 0,90 × 0,80 × 0,65 − 0,60 × 0,50 × 0,35 ≈ 0,36 m³ ; + 30 % de chutes ≈ 0,47 m³ ≈ 13 panneaux de 0,0375 m³ (15 prévus : marge pour les erreurs de découpe) | Isolant 3 × 50 mm | ≈ 135 USD | À commander (fournisseur local : À compléter) | À compléter |
 | Contreplaqué 12 mm extérieur (122 × 244 cm) + peinture blanche | 2 + 1 | Peinture extérieure claire | Coque du caisson et du compartiment technique | ≈ 70 USD | À commander | À compléter |
 | Colle **sans solvant** pour polystyrène (MS polymère ou PU), mousse PU expansive, ruban aluminium | 1 lot | Sans solvant (les solvants dissolvent l'XPS) | Assemblage et étanchéité à l'air | ≈ 25 USD | À commander | À compléter |
 | Charnières inox, fermeture à levier (grenouillère), joint de congélateur (ou EPDM) | 1 lot | Inox (air salin) | Couvercle étanche | ≈ 25 USD | À commander | À compléter |
@@ -65,7 +65,7 @@ déjà disponible au fablab ou à l'université (panneau, outillage, imprimante 
 | Abaisseur 5-60 V → 5 V (XL7015 ou LM2596HV) | 1 | Entrée ≥ Voc du panneau | 5 V pris sur le panneau | ≈ 5 USD | À commander | À compléter |
 | Cellule LiFePO4 26650 3,2 V 3 Ah + support + chargeur LiFePO4 (CN3058E ou TP5000) + élévateur-abaisseur 3,3 V (TPS63020) | 1 lot | Chargeur **réglé pour LiFePO4** (3,6 V), pas un chargeur Li-ion 4,2 V | Surveillance la nuit (pas le froid) | ≈ 20 USD | À commander | À compléter |
 | Boîtier IP65, presse-étoupes, vernis de protection des cartes | 1 lot | | Électronique à l'abri | ≈ 25 USD | À commander | À compléter |
-| Flacons 10-20 mL + glycol | 2 | | Sonde « produit » (simule un flacon de vaccin) | ≈ 5 USD | À commander | À compléter |
+| Flacons 10-20 mL + **propylène-glycol** (qualité alimentaire, jamais d'éthylène-glycol : toxique) | 2 | | Sonde « produit » (simule un flacon de vaccin) | ≈ 5 USD | À commander | À compléter |
 | **Sous-total** | | | | **≈ 175 USD ≈ 31 100 FDJ** | | |
 
 ## 5. Impression 3D
@@ -112,6 +112,13 @@ Multimètre (calibre 10 A DC), pince ampèremétrique DC si possible, fer à sou
 cosses, cutter à lame longue + règle métallique (XPS), scie, visseuse, imprimante 3D (PETG), niveau à
 bulle. Outillage du frigoriste : chalumeau de brasage, pompe à vide, manomètres, balance de charge,
 détecteur de fuite. Disponibilité au fablab : **À compléter**.
+
+## 9 bis. Équipements de sécurité (à prévoir, prix : À compléter)
+
+Gants et lunettes (découpe, mousse PU, brasage vu de loin), gants isolants pour le panneau au soleil,
+masque anti-poussière (découpe de l'XPS), extincteur à poudre ou CO₂ près de la zone de travail,
+trousse de premiers secours, eau à boire. Étiquettes « ZONE TUBES : NE PAS PERCER » et « PANNEAU :
+COUVRIR AVANT D'INTERVENIR ». Ces équipements sont à ajouter au budget (non inclus dans le total).
 
 ## 10. Matériel à éviter, et pourquoi
 

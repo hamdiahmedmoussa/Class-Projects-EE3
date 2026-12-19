@@ -4,11 +4,17 @@ Ordre de fabrication : du plus simple au plus complet, chaque partie étant essa
 reliée aux autres (voir le plan de réalisation, rubrique 11 du README). Prendre une **photo à chaque
 étape** et la ranger dans `docs/photos/` (nom : `AAAA-MM-JJ_etape.jpg`).
 
-> **Statut :** rien n'est fabriqué (11/12/2026).
+> **Statut :** rien n'est fabriqué (19/12/2026).
 
 > **Règle n°1 :** l'équipe ne brase pas, ne tire pas au vide et ne charge pas le circuit
 > frigorifique. Tout ce qui touche au fluide frigorigène est fait par un **frigoriste qualifié**
 > (rubrique 13 du README). L'équipe prépare le caisson pour qu'il puisse travailler facilement.
+
+> **Sécurité pendant la fabrication** (détail : rubrique 13 du README) : lunettes et masque pour couper
+> l'XPS ; mousse PU et colle MS/PU avec gants, lunettes et local aéré (la mousse non durcie irrite la
+> peau et les yeux) ; **aucune flamme, soudure chaude ni décapeur près de l'XPS** (il brûle et dégage
+> des fumées toxiques) ; extincteur à portée ; remplir ou vider le bain à plusieurs, en tuyau, sans
+> soulever un bac plein ; garder le sol sec autour du coffre.
 
 Les cotes ci-dessous sont celles du dimensionnement (`calculs.md`). **Adapter** les cotes du caisson au
 bac en polypropylène réellement trouvé (mesurer d'abord le bac, puis découper l'isolant).
@@ -22,7 +28,8 @@ bac en polypropylène réellement trouvé (mesurer d'abord le bac, puis découpe
 3. Noter l'adresse 1-Wire unique de chaque DS18B20 et la coller sur une étiquette à côté de la sonde :
    `PRODUIT`, `LIMITE`, `FOND`, `HAUT`, `COFFRE`, `EXT`, `BOITIER`.
 4. Préparer la **sonde « produit »** : DS18B20 plongée dans un flacon de 10-20 mL rempli d'eau
-   glycolée (≈ 30 % de glycol, pour que le flacon lui-même ne gèle pas), bouchon percé et collé.
+   glycolée (≈ 30 % de **propylène-glycol alimentaire**, jamais d'éthylène-glycol qui est toxique ; pour
+   que le flacon lui-même ne gèle pas), bouchon percé et collé.
 5. Câbler l'alimentation de la surveillance (abaisseur 5 V → chargeur LiFePO4 → cellule →
    élévateur-abaisseur 3,3 V). **Régler la tension de sortie de l'abaisseur à 5,0 V au multimètre
    avant** de brancher le reste. Vérifier que le chargeur est bien un chargeur **LiFePO4** (fin de
@@ -165,4 +172,9 @@ technique ; vérifier qu'aucune pièce ne gêne la formation de la glace.
 - [ ] Relais NF : contact fermé au repos (vérifié au multimètre).
 - [ ] Thermostat mécanique : contact qui s'ouvre quand on refroidit le bulbe (verre d'eau + glace + sel).
 - [ ] Grille et filtre du condenseur dégagés.
+- [ ] Fusible de 2 A sur la sortie de la cellule LiFePO4 ; chargeur réglé LiFePO4 (3,6 V) ; cellule à
+      l'ombre, boîtier < 45 °C (valeur de la fiche de la cellule : à vérifier).
+- [ ] Relais : polarité du module vérifiée (certains modules s'activent à l'état BAS) ; contact NF fermé
+      ESP32 éteint **et** pendant son démarrage.
+- [ ] Étiquettes « ZONE TUBES », « COUVRIR LE PANNEAU », « AUCUN VACCIN » posées.
 - [ ] Un encadrant présent pour la première mise en route.

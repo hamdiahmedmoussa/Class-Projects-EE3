@@ -122,3 +122,109 @@ But et résultats attendus : [`gant.md`](gant.md), section 8.
 
 - **Méthode :** débrancher la batterie du gant pendant que la main est à moitié fermée.
 - **Observations :** la main garde sa position : oui / non ; message « Gant perdu » : oui / non ; reprise au rebranchement : oui / non
+
+---
+
+# Essais de la commande par caméra (C0 à C7)
+
+Code : `logiciel/bras-gestes/` (page web) et `firmware/bras_gestes/` (ESP32), repris du dépôt
+`hamdiahmedmoussa/Engineering-Project` (branche `claude/projets-ingenierie`). Voir README, sections 3.2, 4, 10.4, 10.5 et 12.2.
+
+> **Avant C1 à C7 sur la main câblée :** les canaux de `bras_gestes` (0-3 bras, 4-8 doigts) ne sont pas
+> ceux de `main_robotique_pca9685` (0-4 doigts, 5 poignet). Faire d'abord l'harmonisation (README,
+> section 10.5) ou câbler un banc séparé.
+
+## C0 : vérifications logicielles (sur ordinateur)
+
+- **Date :** 19/12/2026.
+- **Compilation du firmware** `firmware/bras_gestes/` avec `arduino-cli compile --fqbn esp32:esp32:esp32`
+  (carte esp32:esp32 4.0.0, bibliothèque Adafruit PWM Servo Driver Library 3.0.3) :
+  **réussie** (code de sortie 0). Programme : 318 905 octets (24 % de 1 310 720) ; variables globales :
+  24 864 octets (7 % de 327 680). Compilation **refaite** le même jour lors de la relecture du dossier :
+  même résultat (code de sortie 0, 318 905 octets). Cela prouve que le code se compile, pas qu'il
+  fonctionne sur le matériel.
+- **Copie conforme :** les fichiers copiés ont été comparés un par un au dépôt d'origine (19/12/2026) :
+  identiques, sauf les adaptations de chemin annoncées (`.gitignore`, `#include` du test C++,
+  `limites-identiques.test.ts`, commentaire de `reglages.ts`) ; `package-lock.json` identique (même empreinte git).
+- **Tests C++ du protocole** (`firmware/tests_bras_gestes/test_protocole.cpp`) : **non vérifiés ici**,
+  aucun compilateur C++ pour ordinateur (g++) n'est installé sur le poste utilisé. Commande à lancer
+  depuis `E-02-bras-main/` :
+  `g++ -std=c++17 -o test firmware/tests_bras_gestes/test_protocole.cpp && ./test`
+  (résultat attendu : « Tous les tests passent. »).
+- **Tests de la page** : les 3 fichiers `src/bras/*.test.ts` (16 tests) ont été exécutés le 19/12/2026 avec
+  Node 24.21.0 et un **mini-remplaçant de Vitest** (sans `npm install`, outil :
+  [`../logiciel/verif_tests_sans_npm/`](../logiciel/verif_tests_sans_npm/LISEZMOI.md)) :
+  **16 réussis, 0 échoué**, y compris `limites-identiques` (le chemin adapté vers
+  `firmware/bras_gestes/limites.h` fonctionne et les limites de la page et de l'ESP32 sont identiques).
+  Le remplaçant a été contrôlé avec un test volontairement faux (bien signalé en échec).
+  **Non vérifié ici :** le vrai Vitest (`cd logiciel/bras-gestes && npm install && npm test`), la
+  compilation TypeScript (`npm run build`) et la page dans le navigateur (caméra, MediaPipe, Web Serial).
+- **Essais déjà faits dans le dépôt d'origine :** le README d'origine annonce 16 tests Vitest et des
+  tests C++ du protocole ; aucun compte rendu d'essai sur le matériel n'y figure. Résultat à
+  reconfirmer ici.
+- **Conclusion :** le firmware compile et la logique de la page (angles, filtre, message, limites) passe ses
+  tests. Restent à faire : tests C++ du protocole (avec g++), `npm test` avec le vrai Vitest, puis C1 sur le matériel.
+
+## C1 : un servo seul, au Moniteur série
+
+- **Montage :** ESP32 + PCA9685 + **un** servo sur la sortie 5, rien d'attaché ; alimentation 6 V avec
+  interrupteur d'arrêt d'urgence ; masse commune.
+- **Méthode :** 115 200 bauds, « Nouvelle ligne ». Envoyer `A 90 90 90 90 20 20 20 20 20`, puis
+  `A 90 90 90 90 20 120 20 20 20`, puis `A 90 90 90 90 20 200 20 20 20` et `R`.
+- **Mesures :** mouvement doux : oui / non ; « Commande refusée » pour 200 : oui / non ; `R` ramène à 20° : oui / non
+- **Conclusion :**
+
+## C2 : 9 servos, correspondance des canaux
+
+| Angle envoyé (un seul à la fois) | Servo qui doit bouger | Servo qui a bougé | Bon sens ? |
+|---|---|---|---|
+| Base | | | |
+| Épaule | | | |
+| Coude | | | |
+| Poignet | | | |
+| Pouce | | | |
+| Index | | | |
+| Majeur | | | |
+| Annulaire | | | |
+| Auriculaire | | | |
+
+- **Courant** (multimètre en série sur le + 6 V) : repos ___ A ; mouvement ___ A ; tension mini ___ V
+
+## C3 : fluidité
+
+- **Méthode :** main immobile 30 s devant la caméra ; puis mouvements lents et rapides.
+- **Observations :** tremblement au repos : oui / non ; saccades en mouvement : oui / non
+- **Réglages retenus :** `FILTRE.coupureMin` = ___ ; `FILTRE.beta` = ___
+- **Conclusion :**
+
+## C4 : images traitées par seconde
+
+| Ordinateur (modèle, processeur) | Navigateur | Éclairage | Images/s affichées |
+|---|---|---|---|
+| | | | |
+
+## C5 : retard main → robot
+
+- **Méthode :** voir `calculs.md` §6.1 (vidéo de la main et du robot dans la même image).
+
+| Essai | Fréquence vidéo (images/s) | Images de décalage | Retard (ms) |
+|---|---|---|---|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+| Moyenne | | | Estimation : ≈ 90 à 150 ms |
+
+## C6 : précision des angles
+
+- **Méthode :** envoyer des angles connus au Moniteur série (30°, 60°, 90°, 120°, 150°), mesurer l'angle
+  du palonnier au rapporteur.
+
+| Servo | Demandé (°) | Mesuré (°) | Écart (°) |
+|---|---|---|---|
+| | | | |
+
+## C7 : sécurité (main perdue, pause, câble)
+
+- **Observations :** main sortie de l'image → bras figé : oui / non ; <kbd>Espace</kbd> → pause : oui / non ;
+  câble USB débranché → message « Plus de commande » après 3 s et bras immobile : oui / non
+- **Conclusion :**

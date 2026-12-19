@@ -1,0 +1,503 @@
+# E-06 · Le drone piloté par les doigts
+
+Rapport de projet · Electric Engineering 3, Université de Djibouti (2026-2027).
+Catégorie II (exploration scientifique) du dossier de présentation.
+
+> **Question posée :** peut-on piloter un appareil volant d'un simple geste de la main ?
+
+| Phase | Partie | Statut |
+|---|---|---|
+| **1** | **Simulateur 3D** piloté par la webcam (vision MediaPipe + simulation) | **Réalisé en logiciel** (code repris, logique vérifiée 15/15) ; essais de mesure à faire |
+| 2 | Passerelle PC → mini-drone réel (DJI Tello), au clavier | À faire (architecture définie, rubrique 10) |
+| 3 | Gestes → vrai drone, mesures en vol, démonstration | À faire (après vérification de la réglementation) |
+
+## Sommaire
+
+1. [Fiche d'identité](#1-fiche-didentité)
+2. [Problème et contexte](#2-problème-et-contexte)
+3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+5. [Choix de conception](#5-choix-de-conception)
+6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
+7. [Matériel](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
+8. [Alimentation et câblage](#8-alimentation-et-câblage)
+9. [Fabrication et mise en œuvre](#9-fabrication-et-mise-en-œuvre) (détail : [`docs/fabrication.md`](docs/fabrication.md))
+10. [Programme](#10-programme)
+11. [Plan de réalisation](#11-plan-de-réalisation)
+12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
+13. [Sécurité](#13-sécurité)
+14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
+15. [Entretien et durabilité](#15-entretien-et-durabilité)
+16. [Résultats et conclusion](#16-résultats-et-conclusion)
+17. [Journal d'avancement](#17-journal-davancement)
+18. [Références et licences](#18-références-et-licences)
+
+---
+
+## 1. Fiche d'identité
+
+| | |
+|---|---|
+| Code et titre | **E-06 · Le drone piloté par les doigts** |
+| Catégorie | II · Projets d'exploration scientifique |
+| Statut dans le dossier | « Conception en cours » ; faisabilité **élevée** (« simulateur déjà réalisé ») |
+| Encadrants | Dr Fathi Farah Fadoul, Mme Hamda Abdi Atteyeh |
+| Équipe | Liste chez le coordinateur (pas de noms dans ce dépôt public) |
+| Date de début | Simulateur déjà réalisé avant la rédaction du dossier ; date exacte **à compléter** |
+| Date visée de fin | **À compléter** (dates de présentation et de soutenance) |
+| Budget estimé | ≈ 250-290 $, soit ≈ 44 000-51 500 FDJ (estimation, [`docs/materiel.md`](docs/materiel.md)) |
+| Budget réel | **À compléter** |
+| Origine du code | Dossier `drone-gestes/` du dépôt public `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, copié dans [`logiciel/drone-gestes/`](logiciel/drone-gestes/) le 19/12/2026 |
+
+## 2. Problème et contexte
+
+**Le défi** (dossier de présentation) : reconnaître les gestes de façon fiable et garantir la sécurité du vol.
+
+Piloter un drone demande d'habitude une radiocommande à deux manches et un apprentissage. Une commande
+**sans contact**, par gestes, est plus intuitive et sert dans des cas où l'on ne peut pas tenir une
+télécommande (mains occupées, gants, démonstration au public). Mais elle pose deux vraies questions
+d'ingénieur, que ce projet veut **mesurer** :
+
+1. **La fiabilité** : une caméra peut mal lire un doigt (main floue, contre-jour). Un geste mal compris
+   peut faire monter un drone au lieu de le poser.
+2. **Le temps de réponse** de toute la chaîne caméra → logiciel → liaison radio → moteurs. Trop lent,
+   le drone continue sa course et devient dangereux.
+
+**Pourquoi à Djibouti** : c'est un projet d'exploration (catégorie II) qui transforme une notion du cours
+(chaîne d'acquisition, traitement du signal, asservissement, temps de réponse d'un système) en
+démonstration mesurée, avec très peu de matériel. Il a été choisi aussi pour son coût faible : l'essentiel
+se fait sur un PC, et l'électricité consommée est négligeable (≈ 4,5 FDJ par séance, rubrique 14) alors que
+le kWh coûte ≈ 28 cents de dollar à Djibouti (Africa Energy Portal, 2022). Le contexte local impose aussi
+des contraintes : chaleur (batteries LiPo), poussière (moteurs), et une réglementation des drones à vérifier
+dans une ville qui accueille un aéroport international et plusieurs bases militaires.
+
+**Ce qui existe déjà**
+
+| Existant | Ce qu'il fait | Ce que le projet apporte |
+|---|---|---|
+| Drones grand public avec « gestes » (selfie, paume) | Quelques gestes fixes, sans mesure ni réglage | Chaîne ouverte, réglable, mesurée (temps de réponse, taux d'erreur) |
+| Démonstrations open source MediaPipe + Tello (GitHub) | Pilotage par gestes, souvent sans sécurités | Règles de sécurité explicites (poing prioritaire, main perdue, urgence), simulateur pour s'entraîner sans risque |
+| Simulateurs de vol (Gazebo, AirSim) | Physique réaliste, mais lourds à installer | Simulateur léger dans le navigateur, testé automatiquement |
+
+## 3. Objectif et cahier des charges
+
+**Objectif :** piloter un mini-drone (décoller, se déplacer, atterrir) par des gestes de la main filmés par
+une webcam, après validation dans un simulateur 3D, et mesurer le temps de réponse et le taux de gestes mal
+interprétés.
+
+| Exigence | Valeur visée | Vérification |
+|---|---|---|
+| Gestes reconnus | 5 : main ouverte (décoller / rester), main inclinée (gauche / droite), index (monter), deux doigts (descendre), poing (atterrir) | Essai S1 |
+| Taux de gestes mal interprétés | ≤ 5 % par geste en lumière normale ; aucun poing manqué | Essais S1, S2, D5 |
+| Temps de réponse geste → mouvement | < 0,5 s en simulation ; < 0,8 s avec le vrai drone (estimations : 0,28-0,42 s et 0,4-0,8 s) | Essais S3, D4 |
+| Geste de sécurité (poing → atterrir) | Confirmé en 0,08 s ; début de descente < 0,3 s en simulation, < 0,5 s en vrai | Essais S3, D4 |
+| Main perdue | Atterrissage automatique après 0,8 s sans main | Essai S4 |
+| Arrêt d'urgence | Touche Espace / bouton rouge, prioritaire sur tout | Essais S5, D2 |
+| Entraînement sans risque | Simulateur 3D qui obéit aux mêmes commandes que le vrai drone | Essai S0 |
+| Vie privée | L'image de la caméra reste sur le PC (rien n'est envoyé sur internet) | Lecture du code (`useCamera.ts`) |
+
+**Contraintes**
+- **Budget** : faible (≈ 250-290 $ estimés), le simulateur ne coûte rien si un PC et une webcam sont disponibles.
+- **Masse du drone** : moins de 250 g (Tello ≈ 80 g).
+- **Lieu** : vol **en intérieur uniquement**, salle fermée et climatisée d'au moins 4 m × 4 m.
+- **Climat** : chaleur (batteries chargées et utilisées en dessous de 40 °C), poussière (nettoyage des moteurs).
+- **Sécurité** : protège-hélices, distances, encadrement (rubrique 13).
+- **Réglementation** : vérifier les règles des drones à Djibouti **avant l'achat** (point de vigilance du dossier).
+- **Délai** : à compléter.
+
+## 4. Principe de fonctionnement
+
+### Schéma bloc
+
+```
+ Main de l'opérateur
+        │  (lumière)
+        ▼
+ Webcam 30 images/s ──► MediaPipe Hand Landmarker ──► 21 points de la main (x, y)
+                                                          │
+                                                          ▼
+                                   reconnaitre.ts : doigts tendus ? inclinaison ?
+                                                          │  geste brut (à chaque image)
+                                                          ▼
+                              stabiliser.ts : confirmation 0,2 s (poing 0,08 s), main perdue 0,8 s
+                                                          │  geste confirmé → commande (vertical, latéral, décoller, atterrir)
+                                                          ▼
+           Clavier / bouton d'urgence ──► pilotage.ts : priorités (urgence > clavier > main perdue > main)
+                                                          │  commande finale
+                                  ┌───────────────────────┴───────────────────────┐
+                                  ▼                                               ▼
+                 simulateur.ts + Scene.tsx (phase 1)               passerelle Python (phase 2, à écrire)
+                 drone 3D avec inertie, pièce limitée              WebSocket → djitellopy → Wi-Fi UDP → Tello
+```
+
+### La vision : 21 points de la main
+
+MediaPipe (Google) est un réseau de neurones déjà entraîné qui trouve, sur chaque image, 21 points de la main :
+le poignet (0), puis 4 points par doigt (base, deux articulations, bout). Le programme n'utilise pas
+d'intelligence artificielle de plus : il fait de la **géométrie** sur ces points.
+
+- **Doigt tendu** si le bout est nettement plus loin du poignet que l'articulation du milieu
+  (`d(poignet, bout) > 1,15 × d(poignet, PIP)`). Le pouce n'est pas utilisé (difficile à lire de face).
+- **Geste** selon le nombre de doigts tendus : 4 → main ouverte ; 0 → poing ; index seul → index ;
+  index + majeur → deux doigts ; autre → « inconnu » (le drone reste sur place).
+- **Inclinaison** : angle de la ligne poignet → base du majeur. Zone morte de 12° (pas de dérive quand la main
+  tremble), vitesse maximale à 40°.
+
+### Stabilisation : ne pas obéir à une seule image
+
+La caméra fournit ≈ 30 images par seconde ; sur une image, la détection peut se tromper. Un nouveau geste
+n'est accepté que s'il est vu **0,2 s sans interruption** (≈ 6 images). Le poing, geste de sécurité, est
+accepté en **0,08 s**. Si aucune main n'est vue pendant **0,8 s**, l'atterrissage est demandé. C'est un filtre
+temporel simple, un compromis entre temps de réponse et fiabilité, que les essais doivent chiffrer.
+
+### Le drone simulé
+
+Quatre phases : posé → décollage (jusqu'à 1 m) → en vol → atterrissage → posé. La vitesse ne suit pas la
+consigne instantanément : elle la rejoint comme un **système du premier ordre**,
+
+```
+v(t + dt) = v(t) + (v_consigne − v(t)) × (1 − e^(−k·dt)),   k = 4 s⁻¹, soit τ = 0,25 s
+```
+
+ce qui imite l'inertie d'un vrai drone. Le drone reste dans une pièce de 6 m × 2,5 m.
+
+### Le vrai drone (phase 2)
+
+Le Tello reçoit des commandes texte en UDP par son propre Wi-Fi (`takeoff`, `land`, `emergency`,
+`rc gauche/droite avant/arrière haut/bas rotation`, chaque valeur entre −100 et 100). Il tient sa position seul
+grâce à un capteur de flux optique et à sa centrale inertielle. Le navigateur ne pouvant pas envoyer d'UDP,
+une petite passerelle Python fera le lien (rubrique 10).
+
+## 5. Choix de conception
+
+| Question | Options étudiées | Critères | Retenu | Pourquoi |
+|---|---|---|---|---|
+| Détection de la main | MediaPipe Hand Landmarker ; OpenCV (couleur de peau, contours) ; gant à capteurs | Fiabilité, coût, sans contact | **MediaPipe** | Modèle entraîné fiable, gratuit, fonctionne hors ligne, aucun matériel en plus ; OpenCV « couleur de peau » échoue selon la lumière et la couleur de peau ; un gant n'est plus « sans contact » |
+| Où tourne la vision | Navigateur (JavaScript) ; Python sur PC ; carte embarquée (Raspberry Pi) | Simplicité, vie privée, affichage 3D | **Navigateur** | Pas d'installation pour l'utilisateur, affichage 3D facile (Three.js), image jamais envoyée sur internet, tests automatiques |
+| Reconnaissance du geste | Règles géométriques ; classifieur appris | Explicable, testable | **Règles géométriques** | Chaque décision s'explique et se teste ; suffit pour 5 gestes |
+| Anti-erreurs | Obéir à chaque image ; vote sur N images ; durée de confirmation | Simplicité, temps de réponse connu | **Durée de confirmation** (0,2 s, poing 0,08 s) | Retard connu et réglable, sécurité privilégiée pour le poing |
+| Simulateur | Gazebo / AirSim ; simulateur maison dans le navigateur | Installation, légèreté | **Maison (Three.js)** | Tourne sur n'importe quel PC, testé automatiquement, mêmes commandes que le vrai drone |
+| Mini-drone | DJI Tello ; Crazyflie 2.1 ; ESP-Drone (ESP32) ; drone > 250 g | Sécurité, prix, programmable, tient sa position | **DJI Tello** | ≈ 80 g, protégé, SDK simple, se stabilise seul en intérieur, ≈ 100-130 $ (comparaison dans [`docs/materiel.md`](docs/materiel.md)) |
+| Liaison navigateur → drone | WebSocket vers passerelle Python ; tout réécrire en Python | Réutiliser le code testé | **Passerelle Python** (`djitellopy`) | Les modules `gestes/` se réutilisent tels quels ; la passerelle reste petite et ajoute ses propres sécurités |
+
+**Écarté (pour ne pas reposer la question)** : vol à l'extérieur (vent, chaleur, réglementation) ;
+drones de course FPV (trop rapides) ; gant à capteurs de flexion (déjà étudié dans le projet E-02, et ne répond
+pas à la question « sans contact ») ; commande du pouce (mal vu de face).
+
+## 6. Dimensionnement et calculs
+
+Résumé ; détail, hypothèses et formules dans [`docs/calculs.md`](docs/calculs.md). **Toutes ces valeurs sont des estimations.**
+
+| Grandeur | Estimation | Commentaire |
+|---|---|---|
+| Temps de réponse en simulation | ≈ 0,28-0,42 s (poing ≈ 0,16-0,30 s) | Dominé par la confirmation volontaire de 0,2 s |
+| Temps de réponse avec le Tello | ≈ 0,4-0,8 s | + envoi toutes les 50 ms, Wi-Fi, réaction des moteurs |
+| Vitesse latérale à 26° d'inclinaison | 50 % de la vitesse maximale | `(26 − 12) / (40 − 12)` |
+| Distance d'arrêt, simulateur à pleine vitesse | ≈ 0,8 m | `v × L + v × τ` |
+| Distance d'arrêt, Tello limité à 30 % | ≈ 0,45 m | D'où opérateur à 2 m et zone de 4 m × 4 m |
+| Nombre de gestes pour mesurer un taux de 5 % ± 3 % | ≈ 203 par condition → 250 retenus | Marge à 95 % |
+| Énergie d'une batterie Tello | ≈ 4,2 Wh, ≈ 19 W en vol | 3 batteries pour une séance de 2 h |
+| Coût électrique d'une séance de 2 h | ≈ 4,5 FDJ | PC 45 W + recharges |
+
+## 7. Matériel (nomenclature)
+
+Détail (caractéristiques, rôle, alternatives, matériel à éviter) : [`docs/materiel.md`](docs/materiel.md).
+
+| Pièce | Qté | Rôle | Prix estimé | Où acheter | Statut |
+|---|---|---|---|---|---|
+| PC avec navigateur récent | 1 | Vision + simulateur + passerelle | 0 (existant) | — | À compléter : PC du fablab ou personnel |
+| Webcam 640 × 480, 30 images/s | 1 | Filme la main | 0 à ≈ 30 $ | À compléter | À commander si pas de webcam intégrée |
+| Mini-drone Ryze/DJI Tello | 1 | Drone piloté | ≈ 100-130 $ | À compléter (Djibouti ou en ligne) | À commander après la réglementation |
+| Batteries Tello 1100 mAh | 2 | Rechange | ≈ 40 $ | À compléter | À commander |
+| Hub de charge | 1 | Recharge | ≈ 15-20 $ | À compléter | À commander |
+| Hélices et protège-hélices de rechange | 1 + 1 jeu | Pièces d'usure, sécurité | ≈ 16 $ | À compléter | À commander |
+| Sac ignifugé LiPo | 1 | Charge et rangement sûrs | ≈ 12 $ | À compléter | À commander |
+| Filet de protection ≈ 4 m × 3 m | 1 | Sépare l'opérateur de la zone de vol | ≈ 40 $ | À compléter | À compléter (disponible à l'université ?) |
+| Ruban de marquage, seau de sable | 1 + 1 | Zone de vol, incendie de batterie | ≈ 5 $ | Fablab ? | À compléter |
+
+**Outillage** : téléphone qui filme au ralenti (120-240 images/s), mètre ruban, thermomètre.
+
+**Budget total estimé : ≈ 250-290 $ (≈ 44 000-51 500 FDJ). Budget réel : à compléter.**
+
+**Matériel refusé** : drones de plus de 250 g, drones de course FPV et batteries 3S/4S, drones jouets sans SDK,
+batteries et chargeurs de marque inconnue (raisons dans [`docs/materiel.md`](docs/materiel.md)).
+
+## 8. Alimentation et câblage
+
+Il n'y a pas de circuit électronique à câbler dans ce projet : tout passe par des appareils du commerce.
+
+| Élément | Alimentation | Liaison | Protection |
+|---|---|---|---|
+| PC | Secteur ou batterie du portable | — | Prise avec terre |
+| Webcam | USB 5 V du PC | USB | — |
+| Tello | Batterie LiPo 1 cellule 3,8 V, 1100 mAh (≈ 4,2 Wh) | Wi-Fi 2,4 GHz, le PC se connecte au réseau `TELLO-XXXXXX` ; UDP port 8889 (commandes), 8890 (état), 11111 (vidéo, non utilisée) | Batterie d'origine, protège-hélices, commande `emergency` (coupe les moteurs) |
+| Hub de charge | USB 5 V | — | Sac ignifugé, salle climatisée, surveillance |
+
+**Arrêts d'urgence prévus (de la plus douce à la plus brutale)** :
+1. Poing fermé → atterrissage.
+2. Touche **Espace** ou bouton rouge du simulateur → atterrissage prioritaire sur tout.
+3. Touche d'urgence de la passerelle (prévue : **Échap**) → commande `land` envoyée directement.
+4. Deuxième appui sur la touche d'urgence → commande `emergency` : **les moteurs s'arrêtent net et le drone tombe**
+   (à réserver au cas où le drone fonce vers une personne ; il ne pèse que ≈ 80 g).
+
+Remarque : quand le PC est connecté au Wi-Fi du Tello, il n'a plus internet. Installer les bibliothèques et le
+modèle MediaPipe **avant**, ou utiliser un PC avec deux cartes réseau.
+
+## 9. Fabrication et mise en œuvre
+
+Détail des étapes et réglages : [`docs/fabrication.md`](docs/fabrication.md).
+
+Aucune pièce mécanique n'est à fabriquer pour la première démonstration. Les étapes sont :
+1. installer et lancer le simulateur (Node.js, `npm install`, modèle MediaPipe) ;
+2. régler le poste de pilotage (distance 0,5-1 m, lumière devant l'opérateur, fond uni) ;
+3. démarches avant l'achat (réglementation, salle, validation de la sécurité) ;
+4. préparer la zone de vol (4 m × 4 m, ligne à 2 m, filet, sol texturé pour le capteur de flux optique) ;
+5. préparer le drone (inspection, mise à jour, charge en salle climatisée) ;
+6. écrire et installer la passerelle Python.
+
+**Pièce imprimée possible plus tard** : un support de webcam réglable en hauteur, à imprimer en **PETG**
+(le PLA ramollit vers 55-60 °C, température atteinte dans une voiture ou au soleil à Djibouti). Plans : à faire
+dans `plans/` si besoin.
+
+Photos de chaque étape : `docs/photos/` (à compléter).
+
+## 10. Programme
+
+### Ce qui existe : le simulateur (`logiciel/drone-gestes/`)
+
+Code repris du dépôt `hamdiahmedmoussa/Engineering-Project` (dossier `drone-gestes/`). Technologies :
+React 19, TypeScript, Vite, Three.js (`@react-three/fiber`, `drei`), MediaPipe Hand Landmarker
+(`@mediapipe/tasks-vision`). Tout tourne dans le navigateur.
+
+| Fichier | Rôle |
+|---|---|
+| `src/gestes/reconnaitre.ts` | 21 points → geste → commande (doigts tendus, inclinaison, zone morte) |
+| `src/gestes/stabiliser.ts` | Confirmation des gestes dans le temps, détection de la main perdue |
+| `src/gestes/useCamera.ts` | Webcam + MediaPipe (carte graphique, sinon processeur), dessin des points de la main |
+| `src/drone/simulateur.ts` | Le drone : phases, inertie, limites de la pièce |
+| `src/pilotage.ts` | État partagé et **règles de priorité** : urgence > clavier > main perdue > main |
+| `src/scene/Scene.tsx` | La pièce et le drone en 3D (voyant de couleur selon la phase, ombre au sol) |
+| `src/useClavier.ts` | Clavier : secours et tests sans caméra |
+| `src/App.tsx`, `src/styles.css` | Écran : tableau de bord, aide des gestes, caméra en miroir |
+| `src/**/*.test.ts` | 15 tests automatiques (vitest) |
+| `scripts/copier-mediapipe.mjs` | Copie le moteur MediaPipe (`.wasm`) dans `public/mediapipe` après `npm install` |
+
+**Gestes et commandes**
+
+| Geste | Action |
+|---|---|
+| Main ouverte | Décoller, puis rester sur place |
+| Main ouverte inclinée (plus de 12°) | Aller à gauche ou à droite (vitesse maximale à 40°) |
+| Index levé | Monter |
+| Deux doigts (V) | Descendre |
+| Poing fermé | Atterrir |
+| Autre position | Rester sur place |
+
+Clavier : `Entrée` décoller, flèches pour se déplacer, **`Espace` = atterrissage d'urgence**.
+
+**Lancer** (dans `logiciel/drone-gestes/`) :
+
+```bash
+npm install          # bibliothèques + copie du moteur MediaPipe
+# télécharger le modèle (≈ 7,8 Mo, non publié dans ce dépôt) :
+curl -L -o public/modeles/hand_landmarker.task \
+  https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
+npm test             # 15 tests
+npm run dev          # http://localhost:5173, puis « Activer la caméra »
+```
+
+Les réglages (angles, délais, vitesses) sont des constantes en haut de chaque fichier. Aucun mot de passe ni
+fichier de configuration secret n'est nécessaire (pas de `config.h` dans ce projet).
+
+**Vérification faite le 19/12/2026** : sans `npm install` (consigne : pas de dépendances lourdes ici), les
+3 fichiers de tests ont été exécutés avec Node.js 24 et un petit remplaçant de vitest : **15 tests sur 15
+réussis**. La compilation complète (`npm run build`), l'interface et la caméra n'ont **pas** été vérifiées ici.
+
+**Modifications par rapport au code d'origine** : nom d'étudiant retiré de la balise `description` de
+`index.html` (dépôt public) ; ligne `public/modeles/*.task` ajoutée au `.gitignore` ; fichier
+`public/modeles/LISEZMOI.md` ajouté (comment obtenir le modèle). Rien d'autre n'a été changé.
+
+### Ce qui reste à écrire : la passerelle vers le vrai drone (phase 2)
+
+Aucun code n'existe encore pour le vrai drone. Architecture prévue :
+
+```
+ Navigateur (simulateur actuel)                      PC : passerelle Python                 Tello
+ commandeFinale() toutes les 50 ms  ──WebSocket──►  reçoit, vérifie, limite  ──UDP 8889──►  rc / takeoff / land
+ (ws://localhost:8765, local seulement)             chien de garde, journal  ◄──UDP 8890──  état (batterie, hauteur)
+```
+
+**Côté navigateur** (petit ajout, fichier prévu `src/drone/liaison.ts`) :
+
+| Fonction à écrire | Rôle |
+|---|---|
+| `connecterPasserelle(adresse)` | Ouvre le WebSocket vers `ws://localhost:8765`, reconnexion automatique, état affiché dans le tableau de bord |
+| `envoyerCommande(commande, phase)` | Envoie toutes les 50 ms la commande finale en JSON (`vertical`, `lateral`, `decoller`, `atterrir`, `urgence`, numéro de message, heure) |
+| `recevoirEtat(message)` | Affiche la batterie, la hauteur et la phase du vrai drone ; le simulateur 3D peut suivre le vrai drone |
+
+**Côté passerelle** (fichier prévu `logiciel/passerelle_tello/passerelle.py`, bibliothèques `djitellopy` et `websockets`) :
+
+| Fonction à écrire | Rôle |
+|---|---|
+| `connecter_drone()` | Connexion au Tello, lecture de la batterie ; refus de décoller si batterie < 30 % |
+| `recevoir_commande()` | Lit les messages WebSocket, rejette ceux qui sont mal formés ou trop vieux (> 200 ms) |
+| `convertir_en_rc(commande)` | `lateral` et `vertical` (−1 à 1) → valeurs `rc` (−100 à 100) **multipliées par `VITESSE_MAX`** (30 % au début) |
+| `boucle_envoi()` | Envoie `send_rc_control(lateral, 0, vertical, 0)` 20 fois par seconde ; gère `takeoff` et `land` une seule fois par demande |
+| `chien_de_garde()` | Plus de message depuis 300 ms → `rc 0 0 0 0` (arrêt sur place) ; depuis 1 s → `land` |
+| `surveiller_batterie()` | Batterie < 20 % → atterrissage ; température trop haute signalée par le drone → atterrissage |
+| `arret_urgence()` | Touche Échap : `land` ; deuxième appui : `emergency` (moteurs coupés) |
+| `journaliser()` | Fichier CSV : heure de réception, commande, heure d'envoi, batterie, hauteur (pour mesurer le temps de réponse, essai D4) |
+
+Règles : la passerelle n'écoute que sur `localhost` ; elle ne fait **jamais** décoller le drone sans une demande
+explicite et une batterie suffisante ; ses sécurités s'ajoutent à celles du navigateur (elle ne leur fait pas
+confiance).
+
+## 11. Plan de réalisation
+
+Du plus simple au plus complet ; chaque étape est finie quand son essai passe. Durées : **estimations**.
+
+| Étape | Contenu | Preuve que c'est fini | Durée estimée | Dépend de |
+|---|---|---|---|---|
+| 0 | Logique du simulateur (déjà écrite) | V0 : 15 tests sur 15 (fait partiellement le 19/12/2026, à refaire avec `npm test`) | — | — |
+| 1 | Installer et lancer le simulateur, régler le poste | S0 réussi | 1 séance | PC, webcam |
+| 2 | Mesurer la fiabilité des gestes (lumière, distance) ; ajuster les réglages | S1 et S2 réussis | 2 séances | 1 |
+| 3 | Mesurer le temps de réponse ; tester main perdue et urgence | S3, S4, S5 réussis | 1-2 séances | 1 |
+| 4 | Réglementation, salle, validation de la sécurité ; achat du drone | A0 : réponses écrites ; D0 : drone inspecté | 2-6 semaines (délais administratifs et livraison, à compléter) | — (en parallèle des étapes 1-3) |
+| 5 | Passerelle Python au clavier ; décollage/atterrissage ; chien de garde | D1 et D2 réussis | 2-3 séances | 4 |
+| 6 | Gestes → vrai drone à 30 % de vitesse | D3 réussi | 1-2 séances | 3, 5 |
+| 7 | Mesures en vol réel (temps de réponse, erreurs) | D4 et D5 réussis | 2 séances | 6 |
+| 8 | Démonstration et rapport chiffré | D6 ; rubrique 16 remplie avec les mesures | 1 séance + rédaction | 7 |
+
+Jalons : **J1** simulateur mesuré (fin de l'étape 3) ; **J2** drone autorisé et reçu (étape 4) ;
+**J3** premier vol par gestes (étape 6) ; **J4** démonstration (étape 8). Dates : à compléter.
+
+## 12. Essais
+
+Fiches détaillées et à remplir : [`docs/essais.md`](docs/essais.md).
+
+| N° | Essai | Méthode | Résultat attendu | Statut |
+|---|---|---|---|---|
+| V0 | Tests automatiques | `npm test` (vitest) | 15/15 | **Partiel** : 15/15 avec un remplaçant de vitest (19/12/2026) |
+| S0 | Lancement du simulateur | Installation complète, caméra | Points de la main affichés, drone obéit | À faire |
+| S1 | Gestes mal interprétés | 5 gestes × 50, tableau de confusion | ≤ 5 % par geste, aucun poing manqué | À faire |
+| S2 | Éclairage et distance | 20 essais par geste et par condition | ≤ 10 % par condition | À faire |
+| S3 | Temps de réponse (simulation) | Vidéo au ralenti, 20 mesures par geste | < 0,5 s ; poing < 0,3 s | À faire |
+| S4 | Main perdue | Retrait de la main, 10 fois | Atterrissage entre 0,8 et 1,0 s | À faire |
+| S5 | Urgence et priorités | Espace / bouton pendant d'autres commandes | Prioritaire 10 fois sur 10 | À faire |
+| A0 | Réglementation et salle | Démarches écrites | Autorisation obtenue | À faire |
+| D0 | Réception du drone | Inspection, charge | Bon état | À faire |
+| D1 | Passerelle au clavier | 10 cycles décollage/atterrissage | Sans incident | À faire |
+| D2 | Chien de garde | Couper le simulateur, le Wi-Fi, la passerelle | Arrêt < 0,5 s, atterrissage < 1,5 s | À faire |
+| D3 | Gestes → drone (30 %) | Séquence écrite × 5 | Tout obéi, aucune sortie de zone | À faire |
+| D4 | Temps de réponse (réel) | Vidéo + journal CSV | < 0,8 s ; poing < 0,5 s | À faire |
+| D5 | Erreurs en vol réel | 20 essais par geste | ≤ 5 %, aucun décollage non voulu | À faire |
+| D6 | Démonstration | Parcours complet devant les encadrants | Réussi sans clavier | À faire |
+
+Essais déjà faits par l'équipe sur le simulateur (avant ce dossier) : **à compléter** (le dossier indique
+« simulateur déjà réalisé », sans mesure chiffrée publiée).
+
+## 13. Sécurité
+
+Projet **à risque** dès la phase 2 : **pièces en rotation rapide** (hélices) et **batteries LiPo**.
+Le vol réel se fait **uniquement en présence d'un encadrant** (Dr Fathi Farah Fadoul ou Mme Hamda Abdi Atteyeh,
+ou une personne qu'ils désignent), après validation écrite de ces règles. Le simulateur, lui, est sans risque :
+c'est là qu'on s'entraîne d'abord (exigence du dossier : « s'entraîner sans risque en simulation »).
+
+| Risque | Conséquence possible | Protection prévue |
+|---|---|---|
+| Hélices en rotation | Coupure des doigts, blessure à l'œil | Protège-hélices toujours montés ; personne dans la zone de vol ; opérateur et public derrière la ligne à 2 m (et le filet) ; **lunettes de protection** pour toute personne à moins de 3 m ; ne jamais attraper le drone en vol ; hélices démontées pour les essais de commandes au sol |
+| Geste mal compris, drone qui part dans une mauvaise direction | Choc contre une personne ou un mur | Vitesse limitée à 30 % jusqu'à l'essai D5 ; zone de 4 m × 4 m ; poing prioritaire ; arrêt d'urgence clavier ; chien de garde de la passerelle |
+| Perte de la main ou du programme | Drone incontrôlé | Main perdue → atterrissage (0,8 s) ; chien de garde 300 ms / 1 s ; sécurité propre du Tello (atterrissage après 15 s sans commande, à vérifier) |
+| Batterie LiPo | Incendie, fumées toxiques | Batteries et chargeur d'origine uniquement ; charge **sous surveillance** dans un sac ignifugé, en salle climatisée (< 30 °C conseillé) ; jamais de charge la nuit ou sans personne ; batterie gonflée, percée ou tombée → mise à l'écart dans le seau de sable ; laisser refroidir 15 min entre vol et charge ; stockage à mi-charge, à l'abri du soleil |
+| Chaleur | Batterie qui chauffe, drone qui se coupe | Vols en salle climatisée ; arrêt si la salle dépasse 35 °C ; pas de vol prolongé batterie chaude |
+| Vol au-dessus des personnes | Chute sur la tête | Interdit ; public assis derrière le filet pendant la démonstration |
+| Réglementation | Infraction, saisie du drone | Vérification **avant l'achat** (essai A0) ; vol en intérieur uniquement ; jamais à l'extérieur (aéroport et bases militaires proches) |
+| Vie privée (caméra) | Images de personnes diffusées | L'image reste sur le PC ; vidéos d'essai sans visage ; accord des participants ; aucun nom dans le dépôt |
+
+**Règles pendant chaque vol (à afficher dans la salle)**
+1. Encadrant présent, salle fermée, ventilateurs de plafond arrêtés.
+2. Annoncer « décollage » à voix haute ; vérifier que la zone est vide.
+3. Une seule personne pilote ; une deuxième garde la main sur la touche d'urgence.
+4. Batterie > 30 % au décollage, atterrissage à 20 %.
+5. Après un choc : atterrir, inspecter hélices et batterie avant de repartir.
+
+## 14. Coût, énergie et impact
+
+- **Coût de fabrication** : ≈ 250-290 $ (≈ 44 000-51 500 FDJ) estimés, presque tout pour le drone et la sécurité.
+  Réel : à compléter.
+- **Coût d'utilisation** : une recharge de batterie ≈ 4,9 Wh, soit ≈ 0,24 FDJ ; une séance de 2 h avec le PC
+  ≈ 4,5 FDJ ; 20 séances ≈ 100 FDJ (estimations, `docs/calculs.md` § 7). L'énergie n'est pas un enjeu ici.
+- **Service rendu** : démonstration mesurée de la notion de **temps de réponse d'une chaîne d'acquisition et
+  de commande**, et des règles de sécurité d'un appareil piloté sans contact. Le simulateur peut servir de
+  support de cours (gratuit, fonctionne hors ligne sur les PC de l'université).
+- **À plus grande échelle à Djibouti** : la même chaîne (caméra + MediaPipe + règles de sécurité) peut commander
+  d'autres machines sans contact : bras robotique du projet E-02, machines en milieu poussiéreux ou pour des
+  personnes à mobilité réduite. Les drones d'inspection (lignes électriques, panneaux solaires, port) sont un
+  débouché professionnel, à condition de respecter la réglementation locale.
+
+## 15. Entretien et durabilité
+
+| Élément | Risque à Djibouti | Entretien prévu |
+|---|---|---|
+| Batteries LiPo | Chaleur : vieillissement rapide, gonflement | Stockage à mi-charge (≈ 3,8 V) en salle fraîche ; contrôle visuel avant chaque charge ; remplacement après ≈ 200-300 cycles ou au moindre gonflement (estimation) |
+| Moteurs et hélices | Poussière et sable dans les moteurs | Souffler les moteurs (air sec) après chaque séance ; hélices remplacées si fendues ou déformées ; ranger le drone dans sa boîte |
+| Capteur de flux optique (sous le drone) | Poussière : dérive en stationnaire | Nettoyer la vitre avec un chiffon doux |
+| Air salin | Corrosion des contacts | Ranger à l'intérieur, dans une boîte avec un sachet déshydratant |
+| Logiciel | Bibliothèques qui évoluent | Versions fixées par `package-lock.json` ; garder le modèle MediaPipe dans `public/modeles/` sur le PC de démonstration |
+| Webcam | Poussière sur l'objectif | Nettoyer avant chaque séance de mesure (influence le taux d'erreur) |
+
+## 16. Résultats et conclusion
+
+**Ce qui marche (vérifié)** : la logique du simulateur (reconnaissance des 5 gestes, inclinaison, zone morte,
+stabilisation, main perdue, phases du drone, inertie, limites de la pièce) passe ses 15 tests automatiques
+(vérification du 19/12/2026 avec un remplaçant de vitest).
+
+**Ce qui n'est pas encore vérifié** : l'application complète avec la caméra, les mesures promises (temps de
+réponse, taux de gestes mal interprétés), le vol réel. Écart estimations / mesures : **à compléter** après les
+essais S1 à S5 et D1 à D6.
+
+**Améliorations possibles** :
+- gestes « avancer / reculer » (taille apparente de la main ou main en profondeur) et rotation ;
+- utilisation de la coordonnée de profondeur fournie par MediaPipe ;
+- confirmation adaptative (plus rapide quand la détection est très sûre) ;
+- version embarquée (ESP-Drone) pour travailler aussi le contrôleur de vol ;
+- relier la même vision au bras robotique E-02.
+
+**Conclusion** : à rédiger avec les mesures.
+
+## 17. Journal d'avancement
+
+| Date | Avancée |
+|---|---|
+| Avant 12/2026 (date exacte à compléter) | Simulateur 3D réalisé (dépôt `Engineering-Project`, dossier `drone-gestes/`) ; projet présenté dans le dossier comme « conception en cours », faisabilité élevée |
+| 19/12/2026 | Dossier E-06 créé selon `MODELE_PROJET.md` ; code du simulateur copié dans `logiciel/drone-gestes/` (sans le modèle MediaPipe de 7,8 Mo) ; tests de logique exécutés : 15/15 ; architecture de la passerelle Tello définie ; protocole d'essais écrit |
+
+## 18. Références et licences
+
+**Code d'origine** : dépôt public `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`,
+dossier `drone-gestes/` (même auteur que la coordination de ce dépôt). Ce dépôt d'origine n'indique pas de
+fichier de licence : **à compléter** (choisir une licence, par exemple MIT, pour le code du projet).
+
+**Bibliothèques utilisées**
+
+| Bibliothèque | Licence | Lien |
+|---|---|---|
+| MediaPipe Tasks Vision (Hand Landmarker) et modèle `hand_landmarker.task` | Apache 2.0 | https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker |
+| React, React DOM | MIT | https://react.dev |
+| Three.js | MIT | https://threejs.org |
+| @react-three/fiber, @react-three/drei | MIT | https://github.com/pmndrs |
+| Vite, Vitest | MIT | https://vite.dev, https://vitest.dev |
+| TypeScript | Apache 2.0 | https://www.typescriptlang.org |
+| djitellopy (passerelle prévue) | MIT | https://github.com/damiafuentes/DJITelloPy |
+
+**Documentation technique**
+- Ryze Tech, *Tello SDK User Guide* (versions 1.3 et 2.0) : commandes UDP `command`, `takeoff`, `land`,
+  `emergency`, `rc a b c d`, port 8889.
+- Ryze Tech / DJI, fiche technique du Tello (masse, batterie, autonomie, température de fonctionnement).
+- Bitcraze, documentation du Crazyflie 2.1 ; Espressif, projet ESP-Drone (alternatives).
+- Google, documentation MediaPipe Hand Landmarker (21 points de la main).
+
+**Contexte**
+- Africa Energy Portal : prix du kWh à Djibouti (≈ 0,28 $ en 2022).
+- Dossier de propositions de projets, Electric Engineering 3, 2026-2027, fiche E-06.
+- Réglementation des drones à Djibouti : **à compléter** (source officielle à obtenir, essai A0).

@@ -1,0 +1,545 @@
+# U-05 · La climatisation qui s'éteint quand la salle se vide
+
+Rapport de projet. Electric Engineering 3, Université de Djibouti (2026-2027).
+Catégorie I (projets utiles pour Djibouti), projet U-05 du dossier de présentation.
+
+> **La question posée :** combien coûte une salle de classe vide et climatisée ?
+
+Un petit boîtier posé dans chaque salle détecte les occupants avec un **radar** (qui voit même une
+personne immobile) et **éteint le climatiseur par infrarouge**, comme sa télécommande, quand la salle
+est vide depuis un certain temps ou à l'heure d'arrêt programmée. **Aucun fil 220 V n'est touché.**
+
+Le programme de base existe déjà : il vient du dossier `coupure-clim/` du dépôt public
+`hamdiahmedmoussa/Engineering-Project` (branche `claude/projets-ingenierie`), recopié ici dans
+`firmware/` et `tests/` (voir [rubrique 10](#10-programme) et [rubrique 18](#18-références-et-licences)).
+
+## Sommaire
+
+1. [Fiche d'identité](#1-fiche-didentité)
+2. [Problème et contexte](#2-problème-et-contexte)
+3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+5. [Choix de conception](#5-choix-de-conception)
+6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
+7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
+8. [Alimentation et câblage](#8-alimentation-et-câblage)
+9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
+10. [Programme](#10-programme)
+11. [Plan de réalisation](#11-plan-de-réalisation)
+12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
+13. [Sécurité](#13-sécurité)
+14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
+15. [Entretien et durabilité](#15-entretien-et-durabilité)
+16. [Résultats et conclusion](#16-résultats-et-conclusion)
+17. [Journal d'avancement](#17-journal-davancement)
+18. [Références et licences](#18-références-et-licences)
+
+---
+
+## 1. Fiche d'identité
+
+| | |
+|---|---|
+| Code et titre | **U-05 · La climatisation qui s'éteint quand la salle se vide** |
+| Catégorie | I, projets utiles pour Djibouti (proposition venue d'un membre de la promotion) |
+| Encadrants | Dr Fathi Farah Fadoul, Mme Hamda Abdi Atteyeh |
+| Équipe | Liste chez le coordinateur (pas de noms dans ce dépôt public) |
+| Faisabilité annoncée | **Élevée** : matériel peu coûteux, programme de base déjà écrit, terrain d'essai sur place |
+| Date de début | À compléter |
+| Date visée de fin | À compléter (dates de présentation et de soutenance) |
+| Budget estimé | ≈ 90 à 105 $ (≈ 16 000 à 18 700 FDJ) pour un prototype et deux salles pilotes (estimation, voir rubrique 7) |
+
+| Phase | Contenu | Statut |
+|---|---|---|
+| 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; compilation vérifiée le 11/12/2026, voir essai T1 |
+| 1 | Prototype sur plaque d'essai, mise au point des capteurs | À faire (matériel à commander) |
+| 2 | Adaptation aux salles de classe (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel) | À faire (code à écrire) |
+| 3 | Salle pilote : semaine de référence puis mois actif | À faire (**autorisation de l'administration** demandée) |
+| 4 | Deux salles + tableau de bord central | À faire |
+
+## 2. Problème et contexte
+
+Dans les établissements, des climatiseurs **restent allumés dans des salles vides** : pendant les
+pauses, entre deux cours, et le soir quand le dernier sorti oublie la télécommande. À Djibouti, cette
+consommation inutile coûte cher :
+
+- l'électricité est l'une des plus chères de la région : **≈ 0,28 $ le kWh** en 2022 (Africa Energy
+  Portal), soit ≈ 50 FDJ le kWh (1 USD ≈ 177,7 FDJ) ;
+- une partie de l'électricité est **importée** d'Éthiopie (Trésor français, fiche pays) : chaque kWh
+  évité allège aussi la facture du pays ;
+- avec la chaleur de Djibouti, une clim de salle tourne presque en continu : une heure de clim inutile
+  représente ≈ 1 kWh par appareil (voir rubrique 6).
+
+**Pour qui :** l'université d'abord (terrain d'essai sur place), puis les lycées, administrations et
+bureaux.
+
+**Ce qui existe déjà :**
+- Les thermostats et détecteurs de présence des **systèmes de gestion technique de bâtiment** : chers,
+  installés par des professionnels, souvent raccordés au 220 V.
+- Les **télécommandes Wi-Fi infrarouges** du commerce (pilotées depuis une application) : elles ne
+  savent pas si la salle est occupée et dépendent d'un service en ligne étranger.
+- Les **détecteurs PIR** : ils ne voient que les mouvements et éteindraient la clim pendant un examen
+  silencieux.
+- Projets libres : la bibliothèque **IRremoteESP8266** (protocoles de dizaines de marques de clim),
+  des montages domotiques (ESPHome, Home Assistant) qui combinent radar et infrarouge.
+
+**Ce que le projet apporte :** un boîtier à ≈ 25 $ (estimation) qui fonctionne **sans internet
+étranger ni abonnement**, sans toucher au 220 V, qui **respecte** les occupants (radar, aucune image)
+et surtout qui **mesure** l'économie réelle, en kWh et en francs, dans notre propre université.
+
+## 3. Objectif et cahier des charges
+
+**Objectif :** éteindre automatiquement la climatisation d'une salle vide, sans jamais l'éteindre
+devant des étudiants, et mesurer les heures, les kWh et les francs économisés par mois.
+
+| # | Exigence | Valeur visée | Vérification |
+|---|---|---|---|
+| 1 | Maintenir la clim tant que des étudiants sont présents, même immobiles | 0 extinction devant des étudiants sur un mois | T5, T12 |
+| 2 | Éteindre après une absence définie | Délai réglable, 15 min par défaut, précision ± 1 min | T8 |
+| 3 | Arrêter à heure fixe, avec préavis et possibilité de prolonger | Préavis 10 min avant ; « prolonger » = + 30 min | T14 |
+| 4 | Commande sans toucher au 220 V | Infrarouge uniquement ; fiabilité 10/10 à l'emplacement prévu | T3, T4 |
+| 5 | Suivre la vraie télécommande | Tableau de bord à jour après un réglage manuel | T8 |
+| 6 | Centraliser l'état des salles et l'énergie économisée | Une page qui montre toutes les salles | Étape 9 |
+| 7 | Mesurer l'économie | Heures évitées, kWh et FDJ par salle et par mois | T11, T12 |
+| 8 | Consommation propre du boîtier | ≤ 1,5 W | T9 |
+| 9 | Accès protégé | Mot de passe + refus des commandes venant d'autres sites | T13 |
+| 10 | Coût d'un boîtier | ≤ 30 $ | Factures |
+
+**Contraintes :**
+- **Budget :** faible (quelques dizaines de dollars par salle) ; réel à compléter.
+- **Climat :** salles chaudes (boîtier en **PETG**, pas en PLA), **poussière** (boîtier fermé, filtres
+  de clim encrassés), **air salin** (soudures protégées, connecteurs étamés).
+- **Sécurité :** aucune intervention sur le secteur ; chargeur USB certifié.
+- **Administratif :** **autorisation de l'administration** pour installer des boîtiers dans les salles
+  (point de vigilance du dossier) ; information des usagers.
+- **Délai :** à compléter.
+
+## 4. Principe de fonctionnement
+
+### Le radar voit la respiration
+
+Le radar **LD2410C** émet des ondes radio à **24 GHz** et analyse l'écho. Une personne, même assise
+sans bouger, déplace sa poitrine de quelques millimètres en respirant : le radar mesure ce petit
+changement de distance (effet Doppler et variation de phase). Il distingue ainsi une salle **vide**
+d'une salle **calme**. Il découpe la distance en « portes » de 0,75 m, jusqu'à ≈ 6 m. Sa sortie
+**OUT** passe à l'état haut quand quelqu'un est détecté.
+
+### L'infrarouge parle à la clim comme sa télécommande
+
+Une télécommande de clim envoie, à chaque appui, un **message complet** (marche/arrêt, mode,
+température, ventilation) codé en impulsions de lumière infrarouge à **940 nm**, modulées à
+**≈ 38 kHz**. Chaque marque a son codage (son « protocole »). La bibliothèque **IRremoteESP8266**
+connaît les protocoles de nombreuses marques (Gree, Midea, LG, Samsung, Daikin…) : le boîtier
+fabrique le même message et l'envoie avec une LED infrarouge.
+
+Le boîtier **écoute** aussi la vraie télécommande avec un **récepteur IR** : il sait toujours si la
+clim est allumée et à quelle température.
+
+### Les règles (fichier `regles.h`, testé sur ordinateur)
+
+Chaque seconde, le boîtier regarde la situation et décide :
+
+1. Clim éteinte → rien à faire.
+2. Personne depuis 15 min → **éteindre** (sauf pendant la plage « nuit », voir rubrique 5).
+3. Réglée plus froid que 24 °C → **remonter à 24 °C**, une seule fois par allumage (si quelqu'un la
+   rebaisse ensuite, on respecte son choix).
+4. Encore 32 °C après 45 min de clim → **alerte** : filtre encrassé (très fréquent avec la poussière),
+   fenêtre ouverte, ou manque de gaz.
+
+Énergie économisée affichée : `E (kWh) = PUISSANCE_CLIM_W × temps évité / 1000` (borne haute, voir
+rubrique 6).
+
+### Schéma bloc
+
+```
+  ENTRÉES                          TRAITEMENT (ESP32)                   SORTIES
+  Radar LD2410C (présence) ──┐                                     ┌──> LED IR 940 nm → climatiseur
+  Récepteur IR (télécommande)├──> règles (regles.h) chaque seconde ├──> Tableau de bord web (téléphone)
+  DHT22 (température)        │    + horloge (NTP, heure de Djibouti)├──> Journal des 12 derniers événements
+  Heure (internet / DS3231)  ┘    + compteur de temps évité         └──> (prévu) buzzer de préavis
+  (prévu) bouton « prolonger » ┘                                         (prévu) envoi vers le tableau central
+```
+
+## 5. Choix de conception
+
+| Question | Options étudiées | Retenu | Pourquoi |
+|---|---|---|---|
+| Comment couper la clim ? | Relais sur le 220 V ; prise connectée ; **infrarouge** | **Infrarouge** | Aucun travail sur le secteur (promis dans le dossier) ; pas de coupure brutale du compresseur ; permet aussi le mode éco (régler la température) |
+| Comment détecter les occupants ? | PIR ; caméra ; CO₂ ; **radar 24 GHz** | **Radar LD2410C** | Voit les personnes immobiles ; aucune image (vie privée) ; ≈ 4 $ |
+| Microcontrôleur | Arduino Uno ; ESP8266 ; **ESP32** | **ESP32** | Wi-Fi intégré (tableau de bord, heure par internet), assez de mémoire pour la bibliothèque IR et la page web ; même carte que les autres projets de la promotion |
+| Savoir ce que fait la clim | Ne rien savoir ; capteur de courant sur le câble ; **écouter la télécommande** | **Récepteur IR** | Sans toucher au câble ; complété par l'alerte de température (option future : 2e capteur de température dans le souffle de la clim pour confirmer qu'elle tourne) |
+| Température de la salle | DHT11 ; **DHT22** ; SHT31 | **DHT22** | Assez précis (± 0,5 °C), déjà géré par le code ; SHT31 possible plus tard |
+| Interface | Écran sur le boîtier ; application ; **page web servie par l'ESP32** | **Page web** | Rien à installer, lisible sur n'importe quel téléphone du réseau |
+| Alimentation | Pile ; batterie ; **chargeur USB sur prise** | **Chargeur USB 5 V certifié** | Le radar consomme en continu ; aucun entretien |
+
+**Écarté (pour ne pas reposer la question) :** le relais sur le 220 V, le PIR, la caméra, la prise
+connectée, le DHT11, le PLA (voir [`docs/materiel.md`](docs/materiel.md), § 5).
+
+**Différences entre le code d'origine et l'usage en salle de classe.** Le code repris a été écrit pour
+une **chambre** : il protège le sommeil avec un **mode nuit** (22 h – 7 h, jamais d'extinction
+automatique). Pour une salle de classe, c'est l'inverse : la nuit, la salle **doit** être vide.
+Décisions :
+- en salle, régler une plage « nuit » **courte et inoffensive** (par exemple `NUIT_DEBUT_H 3`,
+  `NUIT_FIN_H 4`) en attendant une option propre pour la désactiver. **Attention :** mettre la même
+  heure de début et de fin (par exemple 0 et 0) rend la plage « nuit » **permanente** dans
+  `estLaNuit()` : la clim ne s'éteindrait **jamais**. À corriger dans le code (étape 8) ;
+- ajouter l'**arrêt programmé avec préavis et « prolonger »**, le **mode observation**, le **compteur
+  mensuel en FDJ** et le **tableau de bord central**, promis dans le dossier mais absents du code de
+  base (rubrique 10).
+
+## 6. Dimensionnement et calculs
+
+Résumé (détail et formules : [`docs/calculs.md`](docs/calculs.md)). **Toutes ces valeurs sont des
+estimations.**
+
+| Grandeur | Formule | Valeur estimée |
+|---|---|---|
+| Puissance d'une clim 12 000 BTU/h | P = 3,5 kW / EER 3 | ≈ 1,2 kW |
+| Puissance moyenne (taux de charge 0,8) | P_moy = P × 0,8 | ≈ 0,96 kW |
+| Économie, 2 h/j évitées, 22 j/mois | E = P_moy × 2 × 22 | ≈ 42 kWh/mois ≈ 11,8 $ ≈ **2 100 FDJ/mois** |
+| Même calcul, salle à deux clims de 2 kW | — | ≈ 141 kWh/mois ≈ **7 000 FDJ/mois** |
+| Consommation du boîtier | ≈ 0,9 W côté 5 V, ≈ 1,2 W à la prise | ≈ 0,86 kWh/mois ≈ 43 FDJ (≈ 2 % de l'économie) |
+| Courant de la LED IR | (5 − 1,3 − 0,2) / 100 Ω | ≈ 35 mA (71 mA avec 47 Ω si la portée manque) |
+| Courant de base du 2N2222 | (3,3 − 0,7) / 1 kΩ | ≈ 2,6 mA |
+| Portée du radar | 8 portes × 0,75 m | ≈ 6 m |
+| Retour sur investissement (boîtier ≈ 25 $) | coût / économie mensuelle | ≈ 1 à 4 mois selon le scénario |
+
+**Marges et limites :** le compteur du tableau de bord multiplie le temps évité par une puissance
+fixe : c'est une **borne haute**. L'économie réelle est plus faible (la clim reconsomme pour refroidir
+la salle au retour) et se mesure par comparaison **semaine de référence / semaine active** au compteur
+d'énergie (essais T11 et T12).
+
+## 7. Matériel (nomenclature)
+
+Résumé (détail, caractéristiques et matériel refusé : [`docs/materiel.md`](docs/materiel.md)).
+
+| Pièce | Qté / boîtier | Rôle | Prix estimé | Statut |
+|---|---|---|---|---|
+| ESP32 DevKit V1 | 1 | Cerveau, Wi-Fi | ≈ 6 $ | À commander |
+| Radar HLK-LD2410C | 1 | Présence, même immobile | ≈ 4 $ | À commander |
+| LED IR 940 nm (TSAL6200) + 2N2222 + 100 Ω + 1 kΩ | 1 jeu | Envoyer les ordres | ≈ 1 $ | À commander |
+| Récepteur IR VS1838B / TSOP38238 | 1 | Lire la télécommande | ≈ 1 $ | À commander |
+| DHT22 (+ 10 kΩ) | 1 | Température de la salle | ≈ 4 $ | À commander |
+| Chargeur USB 5 V / 1 A certifié + câble | 1 | Alimentation | ≈ 4 $ | À commander |
+| Plaque à souder, barrettes, boîtier PETG, visserie | 1 lot | Montage | ≈ 3 $ | À commander / fablab |
+| *(étape 8)* Bouton, buzzer, LED | 1 jeu | Préavis, « prolonger » | ≈ 1 $ | À commander |
+| Wattmètre ou pince ampèremétrique | 1 (projet) | Mesurer la vraie puissance de la clim | ≈ 10–25 $ | À commander / emprunter |
+
+**Où acheter :** en ligne (AliExpress, Amazon) ou commerces d'électronique de Djibouti : **fournisseurs
+à compléter** (aucun n'a encore été contacté).
+
+**Outillage :** fer à souder, multimètre, imprimante 3D (PETG) si disponible, ordinateur, téléphone.
+Disponibilité au fablab : **à compléter**.
+
+**Budget :** ≈ 22 à 25 $ par boîtier ; ≈ 90 à 105 $ pour tout le projet (prototype + 2 salles +
+wattmètre). **Budget réel : à compléter.**
+
+## 8. Alimentation et câblage
+
+**Source :** un **chargeur USB 5 V / 1 A certifié** branché dans une prise existante de la salle.
+Le boîtier ne contient **que du 5 V et du 3,3 V**. Le régulateur de la carte ESP32 fournit le 3,3 V.
+
+**Règles :**
+- **Masse commune** : tous les GND (ESP32, radar, DHT22, récepteur, transistor) sont reliés.
+- Le **radar** est alimenté en **5 V** (il ne fonctionne pas bien en 3,3 V) ; sa sortie OUT est en
+  3,3 V, compatible avec l'ESP32.
+- Le **DHT22** et le **récepteur IR** sont alimentés en **3,3 V** : leurs sorties vont directement
+  sur l'ESP32, qui n'accepte pas plus de 3,3 V sur ses broches.
+- La **LED IR** est alimentée en 5 V à travers un **transistor** : une broche de l'ESP32 ne doit pas
+  fournir les ≈ 35 mA de la LED.
+- Pas de fusible nécessaire côté 5 V (le chargeur est limité et protégé) ; **aucune** liaison avec le
+  220 V de la clim.
+
+**Schéma (repris du dépôt d'origine) :**
+
+```
+  LED infrarouge (portée de plusieurs mètres grâce au transistor) :
+    GPIO4 ──[1 kΩ]── base du 2N2222
+    5 V ──[100 Ω]── (+) LED IR (−) ── collecteur du 2N2222
+    émetteur du 2N2222 ── GND
+
+  Récepteur VS1838B :  OUT → GPIO15   GND → GND   VCC → 3,3 V
+  Radar LD2410C :      OUT → GPIO27   GND → GND   VCC → 5 V
+  DHT22 :              DATA → GPIO26 (+ résistance 10 kΩ vers 3,3 V)   GND → GND   VCC → 3,3 V
+```
+
+| Élément | Broche ESP32 | Constante dans `config.h` |
+|---|---|---|
+| LED IR (via 2N2222) | GPIO4 | `BROCHE_IR_LED` |
+| Récepteur IR | GPIO15 | `BROCHE_IR_RECEPTEUR` |
+| Radar LD2410C (OUT) | GPIO27 | `BROCHE_PRESENCE` |
+| DHT22 (DATA) | GPIO26 | `BROCHE_DHT` |
+| *(réservé)* bouton « prolonger », buzzer, UART du radar | GPIO32, GPIO25, GPIO16/17 | à créer |
+
+**Placement :** la LED **face à la clim**, à moins de ≈ 6–8 m ; le radar **face aux tables**, à
+1,5–2 m de haut. Schéma électrique dessiné (KiCad ou Fritzing) : **à compléter** dans `plans/`.
+
+## 9. Fabrication et mécanique
+
+Détail des étapes et des réglages : [`docs/fabrication.md`](docs/fabrication.md).
+
+1. **Prototype sur plaque d'essai** : ESP32, récepteur IR, émetteur IR (contrôle de la LED avec
+   la caméra d'un téléphone), radar, DHT22, un élément à la fois.
+2. **Montage définitif** sur plaque à souder, ESP32 sur barrettes femelles (démontable).
+3. **Boîtier imprimé en PETG** (≈ 235 °C buse / 80 °C plateau, parois 2 mm, remplissage 20 %),
+   fenêtre pour l'infrarouge, aérations sur les côtés et en bas, fermeture par 4 vis. Le DHT22 est
+   placé **hors** du boîtier ou dans un compartiment ventilé (sinon la chaleur de l'électronique
+   fausse la mesure). Rien de métallique devant le radar.
+4. **Installation en salle** (après autorisation) : à ≈ 2 m de haut, câble USB attaché le long du
+   mur, étiquette d'information sans nom personnel.
+
+Fichiers 3D et photos : **à compléter** (`plans/`, `docs/photos/`).
+
+## 10. Programme
+
+### Origine
+
+Code repris du dépôt public **`hamdiahmedmoussa/Engineering-Project`**, branche
+**`claude/projets-ingenierie`**, dossier **`coupure-clim/`** (et `commun/securite.h`, dont une copie
+identique est dans le dossier du programme). Modifications faites en le recopiant ici :
+- dans `config.exemple.h`, l'identifiant d'exemple du tableau de bord a été remplacé par
+  `"responsable"` (pas de prénom dans un dépôt public) ;
+- `commun/test_securite.cpp` est recopié dans `tests/test_securite.cpp` avec le chemin d'inclusion
+  adapté. Rien d'autre n'a été modifié.
+
+Les commentaires de `securite.h` parlent de `commun/securite.h` et d'un script
+`outils/verifier-securite.sh` : ils existent dans le dépôt d'origine, pas dans celui-ci.
+
+### Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `firmware/coupure-clim/coupure-clim.ino` | Programme principal : infrarouge, capteurs, journal, serveur web |
+| `firmware/coupure-clim/regles.h` | Les règles de décision (sans rien qui dépende de l'ESP32, donc testables sur ordinateur) |
+| `firmware/coupure-clim/page.h` | Le tableau de bord (page web dans la mémoire de l'ESP32) |
+| `firmware/coupure-clim/securite.h` | Mots de passe obligatoires, authentification Digest, protection contre les commandes d'autres sites |
+| `firmware/coupure-clim/config.exemple.h` | Modèle des réglages, à copier en `config.h` (**jamais publié**, voir `.gitignore`) |
+| `tests/test_regles.cpp` | Tests des règles, sur ordinateur |
+| `tests/test_securite.cpp` | Tests des vérifications de mots de passe, sur ordinateur |
+
+### Architecture
+
+- **`loop()`** sans blocage : le serveur web répond en permanence ; la télécommande est écoutée en
+  continu ; la température est lue toutes les 5 s ; la présence, la remise à zéro de minuit et les
+  règles s'appliquent chaque seconde (`millis()`, pas de `delay()` dans la boucle).
+- **`decider()`** (dans `regles.h`) prend une `Situation` (clim allumée ? consigne, présence, minutes
+  sans présence, minutes depuis l'allumage, heure, température, mode éco déjà appliqué) et des
+  `Reglages`, et rend une `Decision` (rien / éteindre / remonter la consigne, + alerte).
+- **`envoyer()`** émet l'état voulu avec `IRac::sendAc()` (message complet, pas une simple bascule)
+  et le retient ; **`ecouterTelecommande()`** décode les messages de la vraie télécommande avec
+  `IRAcUtils::decodeToState()` pour garder l'état à jour.
+- **Page web** : `/` (tableau de bord), `/etat` (JSON lu chaque seconde), `/commande` (POST,
+  `action=allumer` ou `eteindre`, avec l'en-tête `X-Tableau: 1`). Toutes les pages demandent le mot
+  de passe (Digest).
+- **Mode simulation** (`MODE_SIMULATION true`) : sans capteurs ni clim, une « minute » dure une
+  seconde ; on voit tout le scénario en 3 minutes.
+- **Wi-Fi** : se connecte au réseau indiqué ; sinon crée son propre réseau (`Coupure-Clim`). L'heure
+  vient d'internet (NTP, UTC+3).
+
+### Bibliothèques (versions utilisées pour la vérification du 11/12/2026)
+
+| Bibliothèque | Version |
+|---|---|
+| Carte **esp32 by Espressif** | 4.0.0 |
+| **IRremoteESP8266** | 2.9.0 |
+| **DHT sensor library** (Adafruit) | 1.4.7 |
+| **Adafruit Unified Sensor** (demandée par la précédente) | 1.1.15 |
+
+Le README d'origine conseille, si la compilation échoue dans IRremoteESP8266, d'installer sa dernière
+version, puis en dernier recours la carte esp32 **2.0.17**.
+
+### Configuration (`config.h`, non publié)
+
+1. Copier `firmware/coupure-clim/config.exemple.h` en `config.h` (même dossier).
+2. Remplir le Wi-Fi ; choisir **`MOT_DE_PASSE_TABLEAU`** (10 caractères minimum) et
+   **`RESEAU_BOITIER_MOT_DE_PASSE`** (8 à 63 caractères). Avec les valeurs de l'exemple, **le
+   programme refuse de compiler** (c'est voulu : elles sont publiques).
+3. Régler `PROTOCOLE_CLIM` (étape de l'essai T3), `PUISSANCE_CLIM_W` (essai T10), les délais et
+   seuils (`DELAI_SANS_PRESENCE_MIN`, `CONSIGNE_MIN`, `SEUIL_SURCHAUFFE_C`, etc.).
+4. En salle de classe : plage « nuit » courte (par exemple 3 h – 4 h), **jamais la même heure de
+   début et de fin** (voir rubrique 5).
+
+### Compiler, téléverser, tester
+
+```bash
+# Bibliothèques
+arduino-cli lib install IRremoteESP8266 "DHT sensor library" "Adafruit Unified Sensor"
+# Compilation (après avoir créé config.h)
+arduino-cli compile --fqbn esp32:esp32:esp32 firmware/coupure-clim
+# Téléversement (adapter le port)
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 firmware/coupure-clim
+# Tests sur ordinateur (g++ nécessaire)
+g++ -std=c++17 -o test_regles tests/test_regles.cpp && ./test_regles
+g++ -std=c++17 -o test_securite tests/test_securite.cpp && ./test_securite
+```
+
+Avec l'Arduino IDE : installer les mêmes bibliothèques, ouvrir `coupure-clim.ino`, choisir la carte
+« ESP32 Dev Module », téléverser, puis ouvrir l'adresse affichée par le Moniteur série (115200 bauds).
+
+**Wokwi :** pas de fichier `diagram.json` pour l'instant (Wokwi ne simule ni le radar LD2410 ni le
+climatiseur) ; le **mode simulation** intégré remplace cette étape. Un `diagram.json` avec un bouton à
+la place du radar et une LED à la place de l'émetteur est possible plus tard.
+
+**Vérifié le 11/12/2026 :** voir essais T0 et T1 (rubrique 12).
+
+### Fonctions à écrire pour la salle de classe (pas encore codées)
+
+Ce que le dossier de présentation promet et que le code de base ne fait pas encore :
+
+| Fonction prévue | Rôle | Où |
+|---|---|---|
+| `arretProgrammeAtteint(heureMin, heureArret, reportMin)` | Règle « arrêt à heure fixe », **testable** comme `decider()` | `regles.h` + `tests/` |
+| `preavis()` | Buzzer + message sur le tableau de bord **10 min avant** l'arrêt programmé ou l'extinction | `.ino` |
+| `prolonger()` | Bouton physique (GPIO32) et bouton du tableau de bord : reporte l'arrêt de 30 min, noté dans le journal | `.ino`, `page.h` |
+| Option `PLAGE_PROTEGEE_ACTIVE` | Désactiver proprement le mode nuit ; corriger le cas début = fin | `regles.h`, `config.exemple.h` |
+| `modeObservation` | Le boîtier note tout mais **n'éteint rien** (semaine de référence, essai T11) | `.ino` |
+| `cumulMensuel()` | Heures évitées et kWh par mois, **enregistrés en mémoire** (`Preferences`) pour survivre à une coupure de courant ; affichage en **FDJ** (`PRIX_KWH_FDJ`) | `.ino`, `page.h` |
+| `envoyerAuCentral()` | Envoi périodique de l'état de la salle (JSON) vers un tableau de bord central | `.ino` |
+| Tableau de bord central | Une page qui affiche toutes les salles et le total économisé (petit serveur Python sur un PC, ou un ESP32 « central ») | `logiciel/` (à créer) |
+| `lireRadarUart()` *(option)* | Lire la distance et l'énergie mesurées par le LD2410 (bibliothèque « ld2410 » de ncmreynolds) pour régler les fausses présences | `.ino` |
+| Nom de la salle | Remplacer « ma chambre » et les textes de maison du tableau de bord par le nom de la salle (`NOM_SALLE`) | `page.h`, `config.exemple.h` |
+
+Règle de travail : chaque nouvelle règle va dans `regles.h` avec ses tests **avant** d'être branchée
+dans le `.ino`.
+
+## 11. Plan de réalisation
+
+Du plus simple au plus complet. Une étape n'est finie que lorsque son essai passe.
+Les durées sont des **estimations** pour une équipe à temps partiel.
+
+| Étape | Contenu | Preuve que c'est fini | Durée estimée | Dépend de |
+|---|---|---|---|---|
+| 0 | Tests des règles sur ordinateur, compilation | T0, T1 | 1 séance | — |
+| 1 | ESP32 seul en mode simulation, tableau de bord sur le téléphone | T2 | 1 séance | Étape 0, ESP32 reçu |
+| 2 | Récepteur IR : trouver le protocole de la clim de la salle d'essai | T3 | 1 séance | Accès à la salle et à sa télécommande |
+| 3 | Émetteur IR : allumer / éteindre la clim depuis le téléphone, mesurer la portée | T4 | 1–2 séances | Étape 2 |
+| 4 | Radar seul : personne immobile, fausses présences, réglage des sensibilités | T5, T6 | 2 séances | LD2410C reçu |
+| 5 | DHT22 contre un thermomètre | T7 | 1 séance | — |
+| 6 | Boîtier complet au laboratoire, scénario complet, consommation | T8, T9 | 2 séances | Étapes 1 à 5 |
+| 7 | Montage définitif et boîtier PETG | Boîtier fermé qui repasse T8 | 2–3 séances | Étape 6, imprimante 3D |
+| 8 | Code « salle de classe » : arrêt programmé, préavis, prolonger, mode observation, compteur mensuel en FDJ, correction du cas début = fin | Nouveaux tests sur ordinateur + T14 | 3–4 séances | Étape 6 |
+| 9 | Salle pilote : mesure de la clim (T10), semaine de référence (T11), mois actif (T12) | Rapport chiffré kWh et FDJ | ≈ 6 semaines | **Autorisation de l'administration**, étapes 7 et 8 |
+| 10 | Deuxième salle + tableau de bord central | Les deux salles visibles sur une seule page, sécurité (T13) | 3–4 séances + 1 mois de mesure | Étape 9 |
+
+**Jalons :** démonstration en simulation (fin étape 1) ; clim pilotée au labo (fin étape 6) ; premier
+mois mesuré (fin étape 9). Dates : **à compléter**.
+
+## 12. Essais
+
+Fiches détaillées : [`docs/essais.md`](docs/essais.md).
+
+| N° | Essai | Méthode (résumé) | Résultat attendu | Statut |
+|---|---|---|---|---|
+| T0 | Tests sur ordinateur | `g++` sur `tests/` | « Tous les tests passent. » | **Partiel** : syntaxe vérifiée et `static_assert` de sécurité passés ; `test_regles` non exécuté (pas de g++ pour ordinateur sur le poste) |
+| T1 | Compilation ESP32 | `arduino-cli compile` | Sans erreur | RESULTAT_T1_COURT |
+| T2 | Simulation | ESP32 seul, `MODE_SIMULATION true` | Scénario complet en 3 min | À faire |
+| T3 | Protocole IR | Récepteur + télécommande de la salle | Protocole reconnu | À faire |
+| T4 | Portée IR | 10 allumages / extinctions | 10/10 | À faire |
+| T5 | Radar, personne immobile | 10 min, 3 positions | Détectée 10/10 | À faire |
+| T6 | Radar, fausses présences | Salle vide, clim en marche | « Personne » < 2 min | À faire |
+| T7 | DHT22 | Contre thermomètre | Écart ≤ 1 °C | À faire |
+| T8 | Scénario complet | Labo, délai 5 min | 4 règles observées | À faire |
+| T9 | Consommation boîtier | Wattmètre USB | ≤ 1,5 W | À faire |
+| T10 | Puissance de la clim | Wattmètre / service technique | Valeur mesurée | À faire |
+| T11 | Semaine de référence | Mode observation | kWh de référence | À faire |
+| T12 | Mois actif | Mode actif | 0 extinction devant étudiants ; FDJ économisés | À faire |
+| T13 | Sécurité web | Sans mot de passe, sans en-tête | 401 puis 403 | À faire |
+| T14 | Arrêt programmé | Préavis et « prolonger » | Report de 30 min | À faire (code à écrire) |
+
+**Essais déjà faits par l'équipe sur du vrai matériel :** aucun n'est documenté pour l'instant
+(**à compléter** : le dossier de présentation indique que d'autres projets ont fait l'objet de
+premiers essais ; si c'est le cas pour U-05, ajouter les mesures et photos).
+
+## 13. Sécurité
+
+Projet à **faible risque électrique** (5 V seulement), à condition de respecter la règle principale :
+**on ne touche jamais au 220 V.**
+
+| Risque | Protection prévue |
+|---|---|
+| Électrocution, incendie (secteur) | Aucune intervention sur la clim, sa prise ou le tableau électrique ; seul un **chargeur USB certifié (CE)** est branché sur une prise existante. Toute mesure sur le câble de la clim (pince ampèremétrique) est faite par le **service technique** de l'université. |
+| Chaleur dans le boîtier | ≈ 1 W seulement ; boîtier PETG aéré ; pas au soleil direct. |
+| Chute ou arrachement | Boîtier fixé solidement à ≈ 2 m ; câble attaché le long du mur ; travail sur escabeau à deux. |
+| **Clim coupée devant des étudiants** (inconfort, malaise par forte chaleur) | Radar qui voit les personnes immobiles ; délai de 15 min ; réglage des sensibilités **du côté de la présence** ; préavis et bouton « prolonger » (étape 8) ; la **télécommande reste toujours prioritaire** ; essai T12 avec suivi des plaintes. En cas de doute, le boîtier est débranché. |
+| Usure du compresseur (redémarrages trop fréquents) | Délai minimal de 5 min, 15 min par défaut ; ordres IR « propres » (comme la télécommande), jamais de coupure de courant. |
+| LED infrarouge et radar | Puissances très faibles (LED de télécommande ; radar 24 GHz de quelques milliwatts, bande libre) : pas de risque connu pour les yeux ni la santé. |
+| Piratage (quelqu'un éteint toutes les clims) | Mots de passe obligatoires (le programme refuse de compiler avec ceux de l'exemple), authentification Digest, en-tête `X-Tableau` contre les commandes venant d'autres sites, pas de mise à jour par le Wi-Fi. À faire : réseau séparé pour les boîtiers, mots de passe différents par boîtier, boîtier fermé par vis (pas d'accès au port USB). Détail dans `SECURITE.md` du dépôt d'origine. |
+| Vie privée | Le radar ne fait **aucune image** ; le journal ne contient que « présence / absence » de la salle, jamais de nom. Les relevés ne sont pas publiés avec des horaires de cours nominatifs. |
+
+**Règles pendant les essais :** débrancher l'USB avant de modifier un fil ; jamais d'essai sur une
+clim sans l'accord du responsable de la salle ; un enseignant ou le service technique est prévenu
+avant toute installation ; **autorisation écrite de l'administration** avant l'étape 9.
+
+## 14. Coût, énergie et impact
+
+| | Estimation |
+|---|---|
+| Coût d'un boîtier | ≈ 22 à 25 $ (≈ 3 900 à 4 400 FDJ) |
+| Consommation du boîtier | ≈ 1,2 W, ≈ 0,86 kWh/mois ≈ 43 FDJ/mois |
+| Économie d'une salle (1 clim, 2 h/j évitées) | ≈ 42 kWh/mois ≈ **2 100 FDJ/mois** |
+| Économie d'une salle (2 clims de 2 kW, 2 h/j) | ≈ 141 kWh/mois ≈ **7 000 FDJ/mois** |
+| Retour sur investissement | ≈ 1 à 4 mois de cours |
+| 100 salles (scénario 2 h/j, 1 clim) | ≈ 4 200 kWh/mois ≈ **210 000 FDJ/mois** |
+
+Ce sont des **estimations brutes** (sans effet rebond). Le vrai chiffre viendra de l'essai T12 : c'est
+le cœur du projet (« mesurer les économies réelles, en francs, dans notre propre université »).
+
+**À grande échelle :** moins d'électricité importée ou produite, des factures plus basses pour les
+établissements publics, et une habitude d'**économie mesurée** plutôt que supposée. Le nombre de salles
+climatisées à Djibouti n'est pas connu : **à compléter**.
+
+## 15. Entretien et durabilité
+
+- **Chaleur :** boîtier en PETG, électronique ≈ 1 W ; composants choisis pour plus de 60 °C
+  (DHT22 jusqu'à 80 °C ; ESP32 et LD2410 jusqu'à 85 °C d'après leurs fiches, à vérifier sur les
+  modules achetés).
+- **Poussière :** boîtier fermé, aérations sur les côtés et en bas ; **essuyer la fenêtre infrarouge**
+  chaque mois. L'alerte « la clim ne refroidit plus » rappelle aussi de **nettoyer les filtres de la
+  clim**, très vite encrassés à Djibouti (gain d'énergie supplémentaire).
+- **Air salin :** soudures propres, vernis de protection (tropicalisation) possible sur la carte ;
+  éviter les salles ouvertes face à la mer pour le pilote.
+- **Pièces d'usure :** aucune pièce mobile. Le chargeur USB est la pièce la plus fragile (le
+  remplacer s'il chauffe).
+- **Logiciel :** pas de mise à jour par le Wi-Fi (choix de sécurité) : une mise à jour se fait au câble
+  USB. Garder `config.h` de chaque salle en lieu sûr (hors du dépôt).
+- **Changement de clim :** si la marque change, refaire l'essai T3 et changer `PROTOCOLE_CLIM`.
+
+## 16. Résultats et conclusion
+
+**À compléter** au fil des essais. État au 11/12/2026 :
+- **Ce qui existe :** un programme complet pour une pièce (règles testables, infrarouge, radar,
+  tableau de bord protégé, compteur de temps évité), repris du dépôt d'origine ; sa compilation pour
+  ESP32 a été vérifiée (essai T1).
+- **Ce qui manque :** le matériel, les essais réels, les fonctions propres à la salle de classe
+  (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel en FDJ, tableau de bord
+  central), et l'autorisation de l'administration.
+- **Écart estimations / mesures :** pas encore de mesure.
+- **Améliorations possibles :** réunir ce boîtier et le compteur d'énergie de la promotion dans un seul
+  boîtier qui **mesure** la consommation et **pilote** la clim ; capteur de CO₂ pour la qualité de
+  l'air ; 2e capteur de température dans le souffle de la clim pour confirmer qu'elle tourne.
+
+## 17. Journal d'avancement
+
+| Date | Avancée |
+|---|---|
+| Avant 12/2026 | Programme de base écrit (dépôt `Engineering-Project`, dossier `coupure-clim/`). Date exacte : à compléter. |
+| 11/12/2026 | Création de ce dossier : code recopié, rapport selon le modèle, nomenclature, calculs, fiches d'essais. Compilation ESP32 (T1) et vérification des tests (T0) faites sur le poste du coordinateur. Point relevé : plage « nuit » permanente si début = fin. |
+| À compléter | Commande du matériel, demande d'autorisation à l'administration. |
+
+## 18. Références et licences
+
+- **Code d'origine :** dépôt GitHub public `hamdiahmedmoussa/Engineering-Project`, branche
+  `claude/projets-ingenierie`, dossiers `coupure-clim/` et `commun/`, et `SECURITE.md`. Licence du
+  dépôt : **à compléter** (aucun fichier de licence repéré).
+- **IRremoteESP8266** (crankyoldgit) : bibliothèque des protocoles infrarouges de climatiseurs, licence
+  LGPL-2.1. <https://github.com/crankyoldgit/IRremoteESP8266>
+- **DHT sensor library** et **Adafruit Unified Sensor** (Adafruit) : licence MIT / Apache-2.0
+  (voir chaque bibliothèque).
+- **Arduino-ESP32** (Espressif) : cœur de la carte, licence LGPL-2.1.
+- **Hi-Link HLK-LD2410C** : fiche technique et manuel du protocole série (site de Hi-Link) ;
+  application HLKRadarTool.
+- Fiches techniques : **Vishay TSAL6200** (LED IR 940 nm), **TSOP382xx** / VS1838B (récepteur 38 kHz),
+  **2N2222A**, **AM2302/DHT22**.
+- **Africa Energy Portal** : prix de l'électricité à Djibouti (≈ 0,28 $/kWh, 2022).
+- **Trésor français, fiche pays Djibouti** : importations d'électricité.
+- Dossier de propositions de projets, Electric Engineering 3, 2026-2027 : fiche U-05.

@@ -58,3 +58,23 @@ Détail, câblage et calculs : [`gant.md`](gant.md).
 |---|---|
 | Boutons pour potentiomètres | Confort |
 | Multimètre, fer à souder | Mesures, soudure des potentiomètres |
+
+## Commande par caméra et bras complet (ajouté le 19/12/2026)
+
+Matériel en plus pour le mode caméra (`logiciel/bras-gestes/`, `firmware/bras_gestes/`) et les phases 2 à 4.
+Prix : **estimations** reprises du README d'origine de `bras-gestes`, hors port et douane ; rien n'est commandé.
+
+| Pièce | Qté | Caractéristiques utiles | Rôle | Prix estimé | Prix payé |
+|---|---|---|---|---|---|
+| Ordinateur avec webcam | 1 | Chrome ou Edge (Web Serial), carte graphique utile pour MediaPipe | Vision et page de commande | Matériel existant (à confirmer) | — |
+| Servo MG996R | 3 | Engrenages métal, couple élevé (≈ 9 à 11 kg·cm selon le vendeur), pic ≈ 2,5 A | Base ; épaule et coude pour les essais à vide seulement (trop faibles pour porter la main, voir [`calculs.md`](calculs.md) §7) | ≈ 20 à 40 USD le lot | à compléter |
+| Alimentation 6 V / 10 A | 1 | Remplace la 6 V / 6 A pour 9 servos | Puissance des servos | ≈ 10 à 20 USD | à compléter |
+| Câble USB de **données** | 1 | Micro-USB ou USB-C selon l'ESP32 | Liaison page ↔ ESP32 | ≈ 2 à 5 USD | à compléter |
+
+Le servo du poignet est déjà compté (6ᵉ servo diymore, canal 5). Fournisseurs à Djibouti : **à compléter**.
+
+**Refusé pour le bras :** servos SG90 / MG90S pour la base, l'épaule et le coude (trop faibles pour porter
+une main d'environ 900 g) ; bras « MeArm » (même raison).
+
+**À choisir pour l'épaule et le coude du bras complet :** servo ≥ 35 kg·cm avec réduction, contrepoids
+ou motoréducteur (calcul : [`calculs.md`](calculs.md) §7). Référence, prix et fournisseur : **à compléter**.

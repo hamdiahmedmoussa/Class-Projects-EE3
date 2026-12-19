@@ -1,6 +1,6 @@
 # Projet : Bras robotique (phase 1 : la main)
 
-Projet de Hamdi (aussi projet E-02 du dossier de classe), étudiant en 3e année de génie électrique et énergétique (Université de Djibouti).
+Projet E-02 du dossier de classe (promotion Electric Engineering 3, génie électrique et énergétique, Université de Djibouti). Dépôt public : pas de noms d'étudiants.
 Langue de travail : **français**. Avancer **étape par étape**, avec des explications simples.
 
 ## Objectif
@@ -81,3 +81,35 @@ Construire un **bras robotique complet**, en commençant par la **main**.
 1. **Gant** : essai G0 (gant seul sur Wokwi) réussi le 11/12/2026. Commander le matériel, puis essais G1 à G6.
 2. **Modèle 3D d'un doigt** (Tinkercad ou Onshape), ou préparation de l'impression des fichiers InMoov si le fablab a une imprimante 3D.
 3. À l'arrivée du matériel : tester 1 servo seul, sans fil ni doigt attaché, pour vérifier sa course réelle, puis calibrer `angleOuvert` et `angleFerme` doigt par doigt.
+
+## Commande par caméra (ajouté le 19/12/2026)
+- Code `bras-gestes` repris du dépôt `hamdiahmedmoussa/Engineering-Project` (branche `claude/projets-ingenierie`) :
+  page web dans `logiciel/bras-gestes/` (Vite + React + MediaPipe + Three.js, Web Serial), firmware dans
+  `firmware/bras_gestes/` (renommé avec `_` pour l'Arduino IDE), tests C++ dans `firmware/tests_bras_gestes/`.
+- Seules adaptations : chemins (`#include` du test C++, `limites.h` dans `limites-identiques.test.ts`), un commentaire
+  dans `reglages.ts`, une ligne `.gitignore`. Le modèle `hand_landmarker.task` (≈ 7,8 Mo) n'est **pas** copié :
+  voir `logiciel/bras-gestes/public/modeles/LISEZMOI.md`.
+- 9 angles, ordre du message USB : `A base épaule coude poignet pouce index majeur annulaire auriculaire`, `R` = repos.
+  Filtre One Euro (`coupureMin` 1,2 Hz, `beta` 0,03, saut suspect > 45°), vitesse ≤ 300 °/s (page et ESP32),
+  limites écrites dans `limites.h` **et** `reglages.ts` (test qui vérifie). Main perdue 300 ms → figé ; 3 s sans commande → ESP32 immobile.
+- Rapport : README sections 3.2 (cahier des charges caméra), 4 (principe), 8 (câblage), 10.4 (programme), 10.5 (harmonisation), 12.2 (essais), 13 (sécurité) ; calculs : `docs/calculs.md` §6 ; essais C0-C7 dans `docs/essais.md`.
+- Vérification du 19/12/2026 : compilation `arduino-cli` du firmware : **réussie** (318 905 octets, 24 %), refaite à la relecture, même résultat.
+  16 tests de la page **réussis** avec Node 24 + mini-remplaçant de Vitest (`logiciel/verif_tests_sans_npm/`) ; vrai Vitest non lancé.
+  Tests C++ du protocole **non vérifiés** (pas de g++ sur le poste). Copie comparée fichier par fichier au dépôt d'origine : conforme.
+
+## Incohérence à régler (NON corrigée dans le code, décision de l'équipe)
+- `bras_gestes` : canaux 0 base, 1 épaule, 2 coude, 3 poignet, 4-8 doigts ; impulsions **500-2400 µs**.
+- `main_robotique_pca9685` : canaux 0-4 doigts, 5 poignet ; impulsions **500-2500 µs**.
+- Plan proposé (README §10.5) : garder la table de la main, ajouter 6 coude, 7 épaule, 8 base → dans `bras_gestes/limites.h`,
+  `CANAUX = {8, 7, 6, 5, 0, 1, 2, 3, 4}` ; passer `ecrireAngle()` de `bras_gestes` à 500-2500 µs ; recopier les angles
+  calibrés (E4) dans les limites ; essai C2 (9 servos sans rien d'attaché) après chaque changement ; à terme un seul firmware à 3 modes.
+- Ne pas téléverser `bras_gestes` sur la main câblée pour les potentiomètres avant cette harmonisation.
+
+## Rubriques du modèle de la promotion
+- 19/12/2026 : README réorganisé dans l'ordre des 18 rubriques de `MODELE_PROJET.md` (1 fiche d'identité … 18 références).
+  Tout le texte d'origine (main, gant, essais E0/G0, décisions) est conservé mot pour mot, seulement rangé sous la bonne rubrique
+  (ex. ancien « 1. Objectif » → 3.1, ancien « 6. Programme » → 10.1-10.3, ancien « 10. Journal » → 17).
+- Calcul ajouté (`docs/calculs.md` §7, estimation) : coude ≈ 16 kg·cm, épaule ≈ 44 kg·cm pour porter une main de 0,9 kg ;
+  un MG996R (≈ 10 kg·cm au blocage) ne suffit que pour la base et les essais à vide → servo plus fort + réduction,
+  contrepoids ou motoréducteur à choisir en phase 3.
+- Dépôt de classe public : pas de noms d'étudiants dans les ajouts ; encadrants : Dr Fathi Farah Fadoul et Mme Hamda Abdi Atteyeh.

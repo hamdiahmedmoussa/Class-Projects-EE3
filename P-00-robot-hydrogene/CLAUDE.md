@@ -1,0 +1,61 @@
+# Projet P-00 : le robot autonome à hydrogène vert
+
+Projet principal de la promotion Electric Engineering 3 (Université de Djibouti), sur 3 ans
+(2026-2027 à 2028-2029). Encadrants : Dr Fathi Farah Fadoul et Mme Hamda Abdi Atteyeh (« Mme », pas « Dr »).
+Équipe : toute la promotion, répartition chez le coordinateur (**aucun nom dans ce dépôt public**).
+Langue : **français**, explications simples, étape par étape.
+
+## Ce qui a été promis (dossier de présentation)
+Station soleil + vent → batterie → électrolyseur → hydrogène stocké en **hydrures métalliques** ;
+robot à roues, **deux bras et deux mains** imprimés en 3D, **pile à combustible PEM**, supercondensateurs
++ batterie tampon ; il évite les obstacles, calcule son énergie, **revient avant la panne** et **fait son
+plein avec ses mains** ; freinage récupératif. Mesures : rendement de chaque conversion, autonomie,
+énergie de freinage, précision du retour et du raccordement. Faisabilité : ambitieuse.
+Année 1 : station + chaîne H₂ sur banc + 1er bras/main. Année 2 : base, 2 bras, pile à bord, 1er plein.
+Année 3 : navigation, gestion d'énergie, retour et raccordement automatiques.
+
+## État (11/12/2026)
+Dossier de conception écrit (README 18 rubriques + docs/). **Rien de commandé, aucun essai, aucun code.**
+Tous les chiffres sont des estimations.
+Relecture du 19/12/2026 : calculs refaits et justes ; précisions sur l'électrolyseur (100 W dans la pile
+≈ 120 W système), la traction moyenne et l'énergie par mètre (≈ 28 Wh/km en mission) ; câble batterie du
+robot 6 mm². Aucun code repris (le code des bras sera copié d'E-02 puis recompilé).
+
+## Décisions prises (ne pas reposer la question sans raison nouvelle)
+- **Plein = échange de cartouches d'hydrures (~20 NL)** par les mains, raccords **auto-obturants**.
+  Transfert de gaz station → hydrures du robot écarté (refroidissement long).
+- Électrolyseur **PEM** qui délivre le H₂ **sous pression** (critère éliminatoire : plateau LaNi₅ ≈ 2,6 bar
+  à 35 °C). Sécheur avant les hydrures. Eau déminéralisée (lien U-01).
+- Pile PEM **≈ 100 W** (charge moyenne ≈ 25 W) ; hybride : pile → diode idéale → DC-DC CC/CV 13,6 V →
+  bus 12,8 V **LiFePO₄ 10 Ah** ; hacheur de freinage au-dessus de 14,8 V.
+- Bras : rail 6 V par bras, abaisseur limité à 10 A + **3 × 350 F** en série (100 F rejetés : ESR).
+- Station 12 V : **2 × 100 Wc**, MPPT, éolienne de démo (non comptée dans le bilan), **LiFePO₄ 100 Ah**.
+- Base différentielle (2 motoréducteurs 12 V à codeur ≥ 1,8 N·m, roues 150 mm + 2 folles), châssis
+  profilés alu, masses lourdes en bas, 0,5 m/s max, masse ≈ 20 kg.
+- Calcul : Raspberry Pi 5 (ROS 2, Nav2, slam_toolbox, ArUco) + 4 ESP32 (traction, énergie, bras ×2,
+  le code des bras vient d'E-02) + ESP32 station. Mesure : **INA226** (pas INA219).
+- Niveau H₂ = comptage Faraday sur le courant de la pile + pesée au plein (la pression d'un hydrure ne
+  donne pas le niveau).
+- Interdits : LiPo, PLA, bouteille 200 bar, électrolyseur maison/HHO, compresseur, MQ-8 seul comme sécurité.
+
+## Chiffres clés (estimations, `docs/calculs.md`)
+≈ 20 NL/h de H₂ pour 25 W ; 20 NL ≈ 1,8 g ≈ 25 Wh utiles ; 4 cartouches ≈ 4 h (exigence ≥ 2 h) ;
+électrolyse ≈ 5,5 Wh/NL ; rendement électricité → électricité ≈ 22 % ; max 120 NL sur le site
+(salle ≥ 30 m³) ; budget ≈ 10 965 USD (≈ 1,95 M FDJ), ≈ 13 700 USD avec imprévus. 1 USD ≈ 177,7 FDJ ;
+kWh ≈ 0,28 $ ≈ 50 FDJ (Africa Energy Portal, 2022).
+
+## Sécurité
+Aucun hydrogène sans encadrant ni procédure écrite signée (essai S0). Lieu des essais H₂ : réponse de
+l'université attendue (question 2 du dossier). Électrovannes NF, arrêt d'urgence matériel, détecteur
+certifié, essais en extérieur / abri ouvert.
+
+## À compléter (demander au coordinateur / à l'équipe)
+Budget réel et payeur ; matériel du fablab et des labos ; fournisseurs et prix à Djibouti ; lieu de la
+station et des essais H₂ ; dates des présentations ; choix des modèles exacts (électrolyseur, pile,
+cartouches : demander des devis et vérifier les fiches).
+
+## Prochaines étapes
+1. Faire valider le dossier et la procédure de sécurité par les encadrants (S0).
+2. Demander des devis électrolyseur / pile / cartouches en vérifiant les critères de `docs/materiel.md` § 7.
+3. Commencer sans hydrogène : carte de mesure INA226 (M1), station solaire (ST1), kit pédagogique (H1).
+4. Quand le code commence : `firmware/station_energie/` d'abord (architecture : README rubrique 10).

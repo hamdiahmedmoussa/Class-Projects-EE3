@@ -11,7 +11,7 @@ ne les ont pas confirmées. Chaque calcul donne : hypothèses → formule → r�
 | Nombre de quartiers | 4 (Q1 Hôpital, Q2 Quartier résidentiel, Q3 Zone portuaire, Q4 Centre-ville) | Choix |
 | Charge d'un quartier | Bande LED 12 V ≈ 2,4 W (≈ 20 à 30 cm de bande courante) | Estimation, à mesurer (T3) |
 | Organes de coupure | 5 relais (K1, K5 disjoncteurs ; K2, K4 interrupteurs ; K3 point d'ouverture) | Choix |
-| Capteur | INA219, shunt 0,1 Ω, gain /8 (± 320 mV) | Fiche technique TI |
+| Capteur | INA219, shunt 0,1 Ω, gain /8 (± 320 mV) ; 6 modules (K3 : un de chaque côté, car la tension lue est celle de la borne VIN−) | Fiche technique TI |
 | Relais | Type SRD-05VDC-SL-C : bobine 5 V ≈ 70 Ω, fermeture ≤ 10 ms, ouverture ≤ 5 ms, contact 10 A / 30 V continu | Fiche technique courante |
 | Résistivité du cuivre | ρ = 0,0175 Ω·mm²/m | Valeur usuelle à 20 °C (≈ +8 % à 40 °C) |
 
@@ -51,16 +51,22 @@ I_déf = 12 / (4,7 + 0,4) ≈ 2,35 A                           (défaut proche d
 S'ajoute le courant des quartiers encore alimentés (≤ 0,2 A, car la tension du nœud baisse). On retient
 **I_déf,min ≈ 2,2 A** et **I_déf,max ≈ 2,6 A** (estimation, à mesurer à l'essai T3).
 
-Puissance dans la résistance de défaut :
+Puissance dans la résistance de défaut (le courant traverse aussi le chemin, donc P = R_déf · I²) :
 
 ```
-P_déf = U² / R = 12² / 4,7 ≈ 30 W     (tant que le défaut est alimenté)
+P_déf = R_déf · I_déf² = 4,7 × 2,22² ≈ 23 W   (chemin le plus long)
+P_déf = 4,7 × 2,35² ≈ 26 W                     (défaut proche du poste)
+Maximum théorique sans pertes dans le chemin : U² / R = 12² / 4,7 ≈ 31 W
 ```
 
-Énergie par coupure (10 ms) : E = 30 W × 0,01 s = **0,3 J** ; avec le réenclenchement, ≈ 0,6 J : la
-résistance chauffe à peine. Si toutes les protections logicielles échouent, le fusible (§5) coupe en
-quelques secondes : 30 W pendant 10 s = 300 J, supportable par une résistance 25 W en boîtier alu vissée
-sur un support métallique.
+À 26 W, une résistance « 25 W » est juste au-dessus de sa valeur nominale : **choisir 50 W** (ou 25 W
+seulement sur radiateur et pour moins de 10 s).
+
+Énergie par coupure (10 ms) : E ≈ 26 W × 0,01 s = **0,26 J ≈ 0,3 J** ; avec le réenclenchement, ≈ 0,5 J : la
+résistance chauffe à peine. Si toutes les protections logicielles échouent, le fusible (§5) finit par couper
+(voir ci-dessous) : 26 W pendant 10 s = 260 J, supportable par une résistance en boîtier alu vissée sur un
+support métallique ; mais le fusible peut mettre bien plus de 10 s (§5), d'où la règle « défaut jamais
+laissé plus de 10 s » et l'arrêt d'urgence.
 
 Pourquoi pas un court-circuit franc : avec seulement R_chemin ≈ 0,5 Ω, I ≈ 24 A, bien au-delà du calibre
 des INA219 (3,2 A) et de l'alimentation, et les fils chaufferaient.
@@ -90,7 +96,7 @@ Le fusible ne doit pas fondre en service normal, mais doit couper si la protecti
 | Calibre | Courant normal max / calibre | Courant de défaut / calibre | Conclusion |
 |---|---|---|---|
 | 2 A T | 0,4 | 1,1 à 1,3 | Risque de **ne jamais fondre** sur défaut : refusé |
-| **1,25 A T** | 0,64 | 1,8 à 2,1 | Ne fond pas en service ; fond en quelques secondes sur défaut (temps à vérifier sur la courbe du fabricant) : **retenu** |
+| **1,25 A T** | 0,64 | 1,8 à 2,1 | Ne fond pas en service ; sur défaut il finit par fondre, mais un fusible temporisé à ≈ 2 × son calibre peut mettre de quelques secondes à plus de 2 minutes (ordre de grandeur de la norme CEI 60127, **à vérifier sur la courbe du fabricant**) : **retenu** comme protection des fils contre l'incendie, pas comme protection rapide |
 | 1 A T | 0,8 | 2,2 à 2,6 | Trop près du courant normal maximal (vieillissement du fusible) |
 
 La protection logicielle coupe en ≈ 10 ms : le fusible n'a pas le temps de chauffer. Il n'agit qu'en secours.
@@ -188,7 +194,7 @@ Avec un défaut en Q2 il faut en plus refermer K1 (≈ 230 ms) : **≈ 1,4 s**. 
 
 Comparaison : intervention manuelle (déplacement, recherche du défaut, manœuvres à la main) de l'ordre de
 **1 à 3 h** (ordre de grandeur courant en distribution ; chiffre réel de Djibouti **à compléter**).
-Rapport ≈ 3 600 s / 3 s ≈ **1 000 fois plus court** pour les quartiers sains (estimation).
+Rapport ≈ (3 600 à 10 800 s) / 3 s ≈ **1 200 à 3 600 fois plus court** pour les quartiers sains (estimation ; ≈ 1 000 fois en ordre de grandeur).
 
 ## 11. Énergie non distribuée (exemple à l'échelle réelle, hypothétique)
 

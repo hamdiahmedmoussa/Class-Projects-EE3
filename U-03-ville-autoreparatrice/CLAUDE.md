@@ -12,7 +12,7 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Laboratoire Modbus `labo-ot` sur PC (repris) | Fait : 13/13 tests (avec `PYTHONIOENCODING=utf-8`) |
+| 0 | Laboratoire Modbus `labo-ot` sur PC (repris) | Fait : 13/13 tests (revérifié le 19/12/2026 ; 2 erreurs si sortie cp1252) |
 | 1 | Automate ESP32 du labo (3 LED) | Compilé le 11/12/2026 (esp32 4.0.0), pas essayé sur carte |
 | 2 | Simulateur de la boucle + `flisr.py` (PC) | À faire (aucun code) |
 | 3-4 | Tronçon réel, puis maquette complète sur 1 ESP32 | À faire |
@@ -22,16 +22,16 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 - **12 V continu** (très basse tension), **une seule** alimentation 12 V / 5 A pour les 2 postes, fusibles 1,25 A T par départ, arrêt d'urgence sur le + 12 V.
 - **Boucle ouverte** : P-A –K1– Q1 –K2– Q2 –K3(ouvert)– Q3 –K4– Q4 –K5– P-B. Quartiers : Q1 Hôpital, Q2 Quartier résidentiel, Q3 Zone portuaire, Q4 Centre-ville.
 - K1 et K5 = disjoncteurs (protection locale : 3 mesures > seuil → ouverture, 1 réenclenchement après 0,5 s, puis verrouillage). K2 et K4 = interrupteurs-sectionneurs (ne s'ouvrent que hors tension, servent d'indicateurs de passage de défaut). K3 = point d'ouverture.
-- Organes = **relais 5 V 10 A avec optocoupleur** + **INA219 (shunt 0,1 Ω)** ; bobines alimentées par un convertisseur 12 → 5 V, jamais par l'ESP32.
+- Organes = **relais 5 V 10 A avec optocoupleur** + **INA219 (shunt 0,1 Ω)** (6 modules : K3 mesuré des deux côtés) ; bobines alimentées par un convertisseur 12 → 5 V, jamais par l'ESP32.
 - Défaut = résistance **4,7 Ω 25 W** par **interrupteur physique** seulement (pas de commande réseau pour créer un défaut).
-- Estimations (calculs.md) : quartier ≈ 0,2 A ; courant max normal 0,8 A ; défaut ≈ 2,2-2,6 A ; **seuil 1,2 A** ; coupure ≈ 10 ms ; rétablissement ≈ 1,1-3 s (exigence ≤ 5 s).
+- Estimations (calculs.md) : quartier ≈ 0,2 A ; courant max normal 0,8 A ; défaut ≈ 2,2-2,6 A (≈ 23-26 W dans la résistance, 50 W recommandée) ; **seuil 1,2 A** ; coupure ≈ 10 ms ; rétablissement ≈ 1,1-3 s (exigence ≤ 5 s).
 - Protection **locale** dans chaque ESP32 (marche sans réseau) ; logique de rétablissement **centrale en Python** (`flisr.py`, `controleur.py`) passant par le pare-feu.
 - Réseau du labo **isolé** (point d'accès sans internet). Mesure indépendante des temps par **analyseur logique** (ponts 10 k / 3,3 k sur Q1-Q4).
 - Pièces imprimées en **PETG**.
 
 ## Code
 - `logiciel/labo-ot/` : repris de `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, dossier `labo-ot/` (11/12/2026). Python pur, aucune dépendance. Lancer `automate.py`, `pare_feu.py`, `supervision.py`, puis `demonstration_attaque.py --labo [--port 5020] [--usurper]`.
-- `firmware/automate-esp32/` : automate Modbus TCP (port 502), Wi-Fi « Labo-OT » en 192.168.4.1, LED GPIO25/26/27. `config.h` à créer depuis `config.exemple.h` (non publié, refuse de compiler avec le mot de passe d'exemple). `firmware/tests/test_poste.cpp` : non vérifié (pas de g++).
+- `firmware/automate-esp32/` : automate Modbus TCP (port 502), Wi-Fi « Labo-OT » en 192.168.4.1, LED GPIO25/26/27. `config.h` à créer depuis `config.exemple.h` (non publié, refuse de compiler avec le mot de passe d'exemple). `firmware/tests/test_poste.cpp` : vérifié le 19/12/2026 (g++ 13.3.0, « Tous les tests passent. »). Compilation ESP32 : non revérifiée ici.
 - Tests : `cd logiciel/labo-ot && PYTHONIOENCODING=utf-8 python -P -m unittest discover -s tests -t .`
 
 ## Points ouverts

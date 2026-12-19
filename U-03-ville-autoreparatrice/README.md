@@ -48,12 +48,12 @@ La partie cybersécurité existe déjà : le **laboratoire Modbus** (`labo-ot`) 
 | Faisabilité annoncée | Bonne : basse tension, sans danger ; base logicielle Modbus déjà existante |
 | Date de début | À compléter (le dossier de présentation indique « conception en cours ») |
 | Date visée de fin | À compléter (dates de présentation et de soutenance) |
-| Budget estimé | ≈ 150 à 220 USD pour la version de base (≈ 26 700 à 39 100 FDJ), jusqu'à ≈ 345 USD avec toutes les options, **estimation** : voir [§7](#7-matériel-nomenclature) |
+| Budget estimé | ≈ 150 à 225 USD pour la version de base (≈ 26 700 à 40 000 FDJ), jusqu'à ≈ 350 USD avec toutes les options, **estimation** : voir [§7](#7-matériel-nomenclature) |
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Laboratoire Modbus sur PC (automate simulé, pare-feu, supervision, attaque) | **Fait** (repris) : 13 tests passent |
-| 1 | Automate ESP32 du laboratoire (3 LED = 3 disjoncteurs) | Code compilé le 11/12/2026, pas encore essayé sur carte |
+| 0 | Laboratoire Modbus sur PC (automate simulé, pare-feu, supervision, attaque) | **Fait** (repris) : 13 tests passent (revérifié le 19/12/2026) |
+| 1 | Automate ESP32 du laboratoire (3 LED = 3 disjoncteurs) | Compilation rapportée le 11/12/2026 (non revérifiée ici) ; logique `poste.h` testée sur PC le 19/12/2026 ; pas encore essayé sur carte |
 | 2 | Simulateur du réseau en boucle + logique de rétablissement (PC) | À faire |
 | 3 | Un tronçon réel : relais, capteur de courant, défaut simulé, protection locale | À faire |
 | 4 | Maquette complète (4 quartiers, 5 organes de coupure), rétablissement automatique | À faire |
@@ -246,7 +246,8 @@ Détail des hypothèses et des formules : [`docs/calculs.md`](docs/calculs.md).
 | Seuil de protection de K1 et K5 | **1,2 A** (entre 1,3 × 0,8 = 1,04 A et 2,2 / 1,5 = 1,47 A) |
 | Calibre d'un INA219 (shunt 0,1 Ω, gain /8) | ± 3,2 A, résolution 0,1 mA |
 | Temps de coupure du défaut (3 mesures au-dessus du seuil + relais) | ≈ 8 à 10 ms |
-| Énergie dissipée dans la résistance de défaut par coupure | ≈ 0,3 J (30 W pendant 10 ms) |
+| Puissance dans la résistance de défaut (4,7 Ω) | ≈ 23 à 26 W tant que le défaut est alimenté (30 W = maximum théorique) |
+| Énergie dissipée dans la résistance de défaut par coupure | ≈ 0,3 J (≈ 26 W pendant 10 ms) |
 | Chute de tension jusqu'au quartier le plus loin | ≈ 0,3 à 0,6 V (< 5 %) |
 | Fusibles de secours F1, F2 | 1,25 A temporisés (5 × 20 mm) ; 2 A temporisé pour le 5 V |
 | Alimentation 5 V (relais + 3 ESP32) | ≈ 1,2 A → convertisseur 12 V → 5 V de 3 A |
@@ -277,7 +278,7 @@ fournisseurs à Djibouti : **à compléter**. Statut de tout le matériel : **À
 | Pièce | Qté | Rôle | Prix estimé (USD) |
 |---|---|---|---|
 | ESP32 DevKit (ESP32-WROOM-32) | 3 (+1 de rechange) | Automates A, B, C | ≈ 24-32 |
-| Module INA219 (shunt 0,1 Ω) | 5 (+1) | Courant et tension à chaque organe | ≈ 12-18 |
+| Module INA219 (shunt 0,1 Ω) | 6 (+1) | Courant et tension à chaque organe (K3 : un par côté) | ≈ 14-21 |
 | Module relais 1 canal 5 V, 10 A, avec optocoupleur | 6 (+1) | K1 à K5 + relais de défaut éventuel | ≈ 9-14 |
 | Alimentation 12 V / 5 A | 1 | Postes sources A et B | ≈ 10-15 |
 | Convertisseur 12 V → 5 V, 3 A (LM2596 ou MP1584) | 1 | Relais et ESP32 | ≈ 2-4 |
@@ -290,11 +291,11 @@ fournisseurs à Djibouti : **à compléter**. Statut de tout le matériel : **À
 | Planche contreplaqué ou MDF 60 × 40 cm, borniers, fil 0,75 mm², boîtier du coffret, gaine | — | Maquette | ≈ 25-40 |
 | Filament PETG | ≈ 0,5 kg | Maisons, postes, supports | ≈ 10-15 |
 | Divers (diodes, résistances, connecteurs Dupont, plaque à trous, colliers) | — | — | ≈ 10 |
-| **Sous-total (version de base)** | | | **≈ 150-220** |
+| **Sous-total (version de base)** | | | **≈ 150-225** |
 | Option : Raspberry Pi 4 (2 Go) + adaptateur USB-Ethernet | 1 | Pare-feu à deux interfaces | ≈ 50-70 |
 | Option : 3 cartes WT32-ETH01 + commutateur Ethernet | 3 + 1 | Automates en Ethernet (plus réaliste) | ≈ 40-55 |
 
-**Budget total estimé : ≈ 150 à 220 USD** pour la version de base (≈ 26 700 à 39 100 FDJ), jusqu'à ≈ 345 USD (≈ 61 300 FDJ) avec les deux options. Budget réel : **à compléter**.
+**Budget total estimé : ≈ 150 à 225 USD** pour la version de base (≈ 26 700 à 40 000 FDJ), jusqu'à ≈ 350 USD (≈ 62 200 FDJ) avec les deux options (1 USD ≈ 177,7 FDJ). Budget réel : **à compléter**.
 
 **Outillage :** fer à souder, multimètre, pince à dénuder, tournevis, imprimante 3D (présence au fablab
 **à confirmer**), ordinateur avec Python 3.10 ou plus et l'IDE Arduino. Oscilloscope : utile mais pas
@@ -486,8 +487,18 @@ Wi-Fi, ce que Wokwi gratuit ne permet pas facilement : **non essayé**.
 | Tests Python | `python -P -m unittest discover -s tests -t .` (dans `logiciel/labo-ot`) | **13/13 réussis** avec `PYTHONIOENCODING=utf-8`. Sans cette variable, quand la sortie est redirigée (console Windows en cp1252), **2 tests échouent** : le pare-feu plante en affichant la flèche « → » de son alerte et ferme la connexion (`UnicodeEncodeError`). Voir §16. |
 | Compilation de l'automate ESP32 | `arduino-cli compile --fqbn esp32:esp32:esp32` (carte esp32 4.0.0), avec un `config.h` d'essai | **Réussie** : 973 596 octets (74 %) de mémoire programme, 51 356 octets (15 %) de mémoire vive |
 | Garde du mot de passe | Même compilation avec le `config.h` d'exemple | **Refusée comme prévu** : « static assertion failed: Change RESEAU_LABO_MOT_DE_PASSE dans config.h. » |
-| Test C++ de `poste.h` | `g++ -std=c++17 -o test firmware/tests/test_poste.cpp && ./test` | **Non vérifié** : g++ n'est pas installé sur cet ordinateur |
+| Test C++ de `poste.h` | `g++ -std=c++17 -o test firmware/tests/test_poste.cpp && ./test` | **Non vérifié** ce jour-là : g++ n'était pas installé sur cet ordinateur (vérifié le 19/12/2026, voir ci-dessous) |
 
+### Vérifications faites le 19/12/2026 (relecture, Linux, Python 3.13.18, g++ 13.3.0)
+
+| Vérification | Commande | Résultat |
+|---|---|---|
+| Tests Python | `python3 -P -m unittest discover -s tests -t .` (dans `logiciel/labo-ot`) | **13 tests, 13 réussis (OK)**, 0,06 s |
+| Même tests, sortie en cp1252 | `PYTHONIOENCODING=cp1252` devant la même commande | **13 tests, 2 erreurs** (`UnicodeEncodeError`, « → » du pare-feu) : le problème décrit en §16 est reproduit |
+| Test C++ de `poste.h` | `g++ -std=c++17 -o test firmware/tests/test_poste.cpp && ./test` | Compile sans erreur ; affiche **« Tous les tests passent. »** (code de sortie 0) |
+| Compilation ESP32 | — | **Non vérifiée ici** (arduino-cli absent) ; le résultat du 11/12/2026 ci-dessus est celui rapporté par le coordinateur |
+
+Ces vérifications ne prouvent rien sur le matériel : l'automate ESP32 n'a **jamais été essayé sur une carte**.
 ### Programme à écrire pour la maquette (architecture prévue, aucun code écrit)
 
 Le laboratoire montre la cybersécurité sur 3 départs simulés. Pour la ville qui se répare, il faut :
@@ -560,9 +571,9 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md). Les protocoles sont écr
 
 | N° | Essai | Méthode (résumé) | Résultat attendu | Statut |
 |---|---|---|---|---|
-| T0 | Tests du logiciel `labo-ot` | `python -P -m unittest discover -s tests -t .` | 13/13 | **Fait le 11/12/2026** : 13/13 avec `PYTHONIOENCODING=utf-8` (2 échecs sans, voir §16) |
-| T0b | Compilation de l'automate ESP32 | `arduino-cli compile` (esp32 4.0.0) | Compile ; refuse le mot de passe d'exemple | **Fait le 11/12/2026** : réussi |
-| T0c | Test C++ de `poste.h` | g++ | « Tous les tests passent » | Non vérifié (g++ absent) |
+| T0 | Tests du logiciel `labo-ot` | `python -P -m unittest discover -s tests -t .` | 13/13 | **Fait** le 11/12/2026 (Windows) et le 19/12/2026 (Linux) : 13/13 ; sortie en cp1252 : 2 erreurs (voir §16) |
+| T0b | Compilation de l'automate ESP32 | `arduino-cli compile` (esp32 4.0.0) | Compile ; refuse le mot de passe d'exemple | Réussi le 11/12/2026 (rapporté par le coordinateur) ; **non vérifié ici** (19/12/2026) |
+| T0c | Test C++ de `poste.h` | g++ | « Tous les tests passent » | **Fait le 19/12/2026** : compile, « Tous les tests passent. » |
 | T1 | Laboratoire avec l'ESP32 et 3 LED | 3 expériences d'attaque | Directe : LED éteintes ; via pare-feu : bloquée | À faire |
 | T2 | Logique de rétablissement simulée | Tests Python, 4 positions + fugitif | Bonnes manœuvres dans le bon ordre | À faire |
 | T3 | Mesures des INA219 | Comparaison au multimètre à 0,1 / 0,2 / 0,8 / 2,4 A | Écart < 5 % | À faire |
@@ -584,7 +595,7 @@ risque **juridique et informatique** des essais d'attaque.
 | Risque | Protection prévue |
 |---|---|
 | Court-circuit franc sur le 12 V (fils qui se touchent) : fils qui chauffent, fondent | Fusible temporisé 1,25 A sur chaque départ, fil 0,75 mm² (supporte bien plus que 5 A), alimentation avec protection interne contre les courts-circuits |
-| Résistance de défaut brûlante (≈ 30 W tant que le défaut dure) | Résistance en boîtier alu **vissée sur un support métallique**, loin du PETG et du bois ; défaut **jamais laissé plus de 10 s** ; le fusible coupe si la protection logicielle échoue |
+| Résistance de défaut brûlante (≈ 23 à 26 W tant que le défaut dure) | Résistance en boîtier alu **vissée sur un support métallique** (modèle 50 W recommandé : marge), loin du PETG et du bois ; défaut **jamais laissé plus de 10 s** ; le fusible temporisé finit par couper si la protection logicielle échoue (de quelques secondes à plus de 2 minutes : voir `docs/calculs.md` §5) |
 | Protection logicielle défaillante (bogue, ESP32 planté) | Fusibles de secours indépendants du programme ; bouton d'arrêt d'urgence coup de poing sur le + 12 V |
 | Partie 230 V (entrée de l'alimentation) | Alimentation du commerce **fermée**, jamais ouverte ; branchée sur une prise protégée par un différentiel ; aucun fil 230 V sur la maquette |
 | Mauvaise polarité | Code couleur (rouge +, noir −), diode de protection en série sur l'entrée 5 V des ESP32 si alimentés par borne |
@@ -618,7 +629,7 @@ C'est le **point de vigilance** du dossier : « rigueur des tests de sécurité 
 
 ### Coût de fabrication
 
-≈ 150 à 220 USD pour la version de base, jusqu'à ≈ 345 USD avec les options (**estimation**, §7).
+≈ 150 à 225 USD pour la version de base, jusqu'à ≈ 350 USD avec les options (**estimation**, §7).
 Coût réel : **à compléter**.
 
 ### Coût d'utilisation
@@ -661,10 +672,11 @@ Entretien proposé : avant chaque démonstration, essai rapide T5 (un défaut en
 
 ## 16. Résultats et conclusion
 
-**À compléter** au fil des essais. État au 11/12/2026 :
+**À compléter** au fil des essais. État au 19/12/2026 :
 
-- **Ce qui marche :** le laboratoire Modbus sur PC (13 tests, dont un scénario complet automate + pare-feu
-  + attaque) ; la compilation de l'automate ESP32 et son refus du mot de passe d'exemple.
+- **Ce qui marche (sur ordinateur seulement) :** le laboratoire Modbus sur PC (13 tests, dont un scénario complet
+  automate + pare-feu + attaque) ; le test C++ de `poste.h` ; la compilation de l'automate ESP32 et son refus du
+  mot de passe d'exemple (rapportés le 11/12/2026, non revérifiés ici). Rien n'a été essayé sur du matériel.
 - **Ce qui reste à faire :** toute la partie « réseau qui se répare » (simulateur, logique de rétablissement,
   maquette, automates de poste), l'adaptation du pare-feu et les essais.
 - **Problèmes relevés dans le code repris :**
@@ -689,6 +701,7 @@ Entretien proposé : avant chaque démonstration, essai rapide T5 (un défaut en
 | 2026-2027 (date à compléter) | Projet proposé dans le dossier de présentation (catégorie I, U-03), annoncé « conception en cours » |
 | Date à compléter | Laboratoire Modbus `labo-ot` réalisé dans le dépôt `Engineering-Project` |
 | 11/12/2026 | Création de ce dossier : reprise du code `labo-ot`, rapport en 18 rubriques, nomenclature, calculs, plan de réalisation et fiches d'essais. Tests Python 13/13 (avec `PYTHONIOENCODING=utf-8`), compilation ESP32 réussie, garde du mot de passe vérifiée. |
+| 19 décembre 2026 | Relu et corrigé : calculs refaits : puissance dans la résistance de défaut ≈ 23-26 W (et non 30 W : pertes du chemin oubliées), fusible T 1,25 A : temps de coupure « quelques secondes » corrigé (de quelques s à > 2 min), résistance 50 W recommandée ; rapport « 1 000 fois plus court » corrigé (≈ 1 000 à 3 000) ; 6 INA219 nécessaires (K3 mesuré des deux côtés) au lieu de 5, budget ≈ 150-225 USD ; vérifications refaites : 13/13 tests Python, test C++ `poste.h` réussi (g++), 2 erreurs cp1252 reproduites ; compilation ESP32 non vérifiée ici. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine (par le coordinateur).
 

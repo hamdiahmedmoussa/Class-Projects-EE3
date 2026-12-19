@@ -12,7 +12,7 @@
 | Pièce | Référence courante | Qté | Caractéristiques utiles | Rôle | Prix estimé (USD) | Prix payé | Statut |
 |---|---|---|---|---|---|---|---|
 | Carte ESP32 | ESP32 DevKit V1 (module ESP32-WROOM-32) | 3 + 1 de rechange | Wi-Fi, 2 cœurs 240 MHz, I²C, GPIO 3,3 V, −40 à 85 °C | Automates A, B, C (et laboratoire `labo-ot`) | ≈ 6-8 pièce, ≈ 24-32 | à compléter | À commander |
-| Capteur courant / tension | Module INA219 (shunt R100 = 0,1 Ω) | 5 + 1 | ± 3,2 A, 0,1 mA de résolution, bus 0-26 V, I²C (adresses 0x40-0x4F par A0/A1) | Mesure à chaque organe K1-K5, côtés de K3 | ≈ 2-3 pièce, ≈ 12-18 | à compléter | À commander |
+| Capteur courant / tension | Module INA219 (shunt R100 = 0,1 Ω) | 6 + 1 | ± 3,2 A, 0,1 mA de résolution, bus 0-26 V, I²C (adresses 0x40-0x4F par A0/A1) | Mesure à chaque organe K1-K5 ; K3 en a un de chaque côté (6 en tout) ; 1 de rechange | ≈ 2-3 pièce, ≈ 14-21 | à compléter | À commander |
 | Module relais | 1 canal, 5 V, relais SRD-05VDC-SL-C, **avec optocoupleur** | 6 + 1 | Contact 10 A / 30 V continu, fermeture ≤ 10 ms, ouverture ≤ 5 ms | Organes K1 à K5 (+1 pour essais) | ≈ 1,5-2 pièce, ≈ 9-14 | à compléter | À commander |
 | Analyseur logique | Clone USB « 24 MHz 8 voies » (compatible PulseView / sigrok) | 1 | 8 voies, 24 Méch/s | Mesure **indépendante** des temps de coupure et de rétablissement | ≈ 8-12 | à compléter | À commander |
 | Résistances 10 kΩ et 3,3 kΩ | 1/4 W | 6 + 6 | Ponts diviseurs 12 V → ≈ 3 V | Entrées de l'analyseur logique | ≈ 1 | à compléter | À commander |
@@ -28,7 +28,7 @@
 | Porte-fusibles 5 × 20 mm | Pour châssis ou pour fil | 3 | — | F1 (poste A), F2 (poste B), F3 (5 V) | ≈ 2-3 | à compléter | À commander |
 | Fusibles temporisés | 1,25 A T et 2 A T, 5 × 20 mm | 10 + 5 | — | Protection de secours | ≈ 2-3 | à compléter | À commander |
 | Bouton d'arrêt d'urgence | Coup de poing, contact NF, ≥ 5 A | 1 | Rouge sur fond jaune | Coupe le + 12 V | ≈ 3-5 | à compléter | À commander |
-| Résistance de puissance | 4,7 Ω, 25 W (ou 50 W), boîtier aluminium à visser | 2 | 12 V → ≈ 2,5 A, ≈ 30 W | Défaut simulé (1 + 1 de rechange) | ≈ 3-6 | à compléter | À commander |
+| Résistance de puissance | 4,7 Ω, 25 W (ou 50 W), boîtier aluminium à visser | 2 | 12 V → ≈ 2,2 à 2,4 A, ≈ 23 à 26 W (estimation) ; **50 W recommandée** pour la marge | Défaut simulé (1 + 1 de rechange) | ≈ 3-6 | à compléter | À commander |
 | Interrupteurs à levier (ou à clé) | ≥ 5 A, 12 V continu | 4 | — | Un défaut possible par quartier, **physique uniquement** | ≈ 3-5 | à compléter | À commander |
 | Diodes | 1N5819 (Schottky 1 A) | 5 | — | Protection contre l'inversion sur l'entrée 5 V des cartes | ≈ 1 | à compléter | À commander |
 
@@ -56,13 +56,13 @@
 
 | Ensemble | Prix estimé (USD) |
 |---|---|
-| Électronique de commande | ≈ 60-85 |
+| Électronique de commande | ≈ 62-88 |
 | Puissance et protection | ≈ 26-42 |
 | Point d'accès Wi-Fi | ≈ 20-30 |
 | Maquette | ≈ 41-64 |
-| **Version de base** | **≈ 150-220** (≈ 26 700 à 39 100 FDJ) |
+| **Version de base** | **≈ 150-225** (≈ 26 700 à 40 000 FDJ) |
 | Options (Raspberry Pi, Ethernet) | ≈ 50-125 |
-| **Avec les deux options** | **≈ 200-345** (≈ 35 500 à 61 300 FDJ) |
+| **Avec les deux options** | **≈ 200-350** (≈ 35 500 à 62 200 FDJ) |
 
 Budget disponible et qui paie : **à compléter** (le dossier indique que le financement de la promotion
 est suffisant). Budget réel : **à compléter** avec les factures.

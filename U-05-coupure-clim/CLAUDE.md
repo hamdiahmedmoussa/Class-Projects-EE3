@@ -28,14 +28,18 @@ l'état des salles et l'énergie économisée ; mesurer heures évitées, kWh et
   d'exemple `"responsable"` dans `config.exemple.h`, `tests/test_securite.cpp` avec chemin adapté.
 - `config.h` (Wi-Fi, mots de passe) **jamais publié** ; le programme refuse de compiler avec les
   mots de passe de l'exemple.
-- Vérifié le 11/12/2026 : compilation ESP32 (carte 4.0.0, IRremoteESP8266 2.9.0, DHT 1.4.7) → voir
-  `docs/essais.md` T1. Tests : syntaxe vérifiée avec le compilateur xtensa ; `test_regles` **pas encore
-  exécuté** (pas de g++ pour ordinateur sur le poste).
+- Vérifié le 19/12/2026 : `tests/test_regles.cpp` (16 `assert`) et `tests/test_securite.cpp` (4
+  `static_assert`) compilés avec g++ 13.3.0 et **réussis**. **Compilation ESP32 non vérifiée ici**
+  (arduino-cli absent) : une compilation du 11/12/2026 est mentionnée mais non consignée → T1 à refaire.
 - **Piège :** `estLaNuit()` rend « nuit » toute la journée si début = fin → la clim ne s'éteint jamais.
   En salle : plage courte (3 h – 4 h) en attendant une option propre.
 
+## Sécurité secteur 220–230 V
+Aucune liaison du boîtier avec le secteur ; seul un chargeur USB CE est branché ; toute mesure ou
+intervention sur le câble de la clim = électricien habilité (README rubrique 13).
+
 ## À faire ensuite (ordre du plan, README rubrique 11)
-1. Lancer `test_regles` avec g++ ; simulation sur l'ESP32 (T2).
+1. Refaire la compilation ESP32 (T1) ; simulation sur l'ESP32 (T2).
 2. Commander le matériel (`docs/materiel.md`), puis T3 à T9.
 3. Écrire les fonctions « salle de classe » (README rubrique 10) : arrêt programmé + préavis +
    prolonger, mode observation, cumul mensuel en FDJ (Preferences), correction début = fin, envoi au

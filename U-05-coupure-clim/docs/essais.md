@@ -9,8 +9,8 @@ Récapitulatif :
 
 | N° | Essai | Critère de réussite | Statut |
 |---|---|---|---|
-| T0 | Tests des règles et de la sécurité sur ordinateur | « Tous les tests passent. » pour les 2 tests | Partiel (voir fiche) |
-| T1 | Compilation pour ESP32 | Compilation sans erreur | Voir fiche |
+| T0 | Tests des règles et de la sécurité sur ordinateur | « Tous les tests passent. » pour les 2 tests | **Réussi le 19/12/2026** (voir fiche) |
+| T1 | Compilation pour ESP32 | Compilation sans erreur | Non vérifiée ici (à refaire) |
 | T2 | Simulation sur l'ESP32 seul | Scénario complet visible en 3 min sur le téléphone | À faire |
 | T3 | Protocole IR de la clim de l'université | Nom de protocole reconnu (pas `UNKNOWN`) | À faire |
 | T4 | Portée de l'émetteur IR | Clim allumée et éteinte 10 fois sur 10 depuis l'emplacement prévu | À faire |
@@ -37,14 +37,19 @@ Récapitulatif :
   g++ -std=c++17 -o test_securite tests/test_securite.cpp && ./test_securite
   ```
 - **Critère de réussite :** chaque programme affiche « Tous les tests passent. »
-- **Résultat (11/12/2026, poste du coordinateur) :** **partiel.** Aucun `g++` pour ordinateur n'est
-  installé sur ce poste ; les deux fichiers ont seulement été **vérifiés à la compilation** avec le
-  compilateur de l'ESP32 (`xtensa-esp32-elf-g++ -std=c++17 -fsyntax-only`) : **pas d'erreur**.
-  - `test_securite.cpp` ne contient que des `static_assert`, vérifiés pendant la compilation : ses
-    vérifications sont donc **passées**.
-  - `test_regles.cpp` utilise des `assert` qui ne s'exécutent qu'au lancement : **non exécuté ici**.
-    À lancer sur un poste avec g++ (MSYS2, WSL ou Linux).
-- **Conclusion :** à compléter après exécution de `test_regles`.
+- **Résultat (19/12/2026, g++ 13.3.0, Ubuntu, `-std=c++17 -Wall`) : réussi.**
+  - `test_regles` : compilation sans avertissement ; 16 vérifications `assert` (règles : rien à faire,
+    clim éteinte, délai 14/15 min, nuit, plage sans minuit, mode éco, priorité de l'extinction,
+    surchauffe) ; affiche « Tous les tests passent. » (code de sortie 0).
+  - `test_securite` : 4 `static_assert` (vérifiés à la compilation) ; affiche « Tous les tests
+    passent. » (code de sortie 0).
+  - Un essai complémentaire (hors dépôt) confirme le piège connu : avec `NUIT_DEBUT_H = NUIT_FIN_H = 0`,
+    `estLaNuit()` renvoie « vrai » pour **1440 minutes sur 1440** : la clim ne s'éteindrait jamais.
+    Ce cas n'est **pas** couvert par `test_regles.cpp` (test à ajouter à l'étape 8).
+  - Limite : ces tests ne couvrent ni le `.ino`, ni la page web, ni l'infrarouge.
+- **Un 2e résultat de 11/12/2026** (vérification de syntaxe avec le compilateur xtensa) est mentionné dans
+  les notes du dossier ; il n'a pas été refait ici.
+- **Statut :** réussi (critère atteint).
 
 ## T1 : compilation pour ESP32
 
@@ -55,7 +60,10 @@ Récapitulatif :
 - **Environnement :** carte esp32:esp32 **4.0.0**, IRremoteESP8266 **2.9.0**, DHT sensor library
   **1.4.7**, Adafruit Unified Sensor **1.1.15**.
 - **Critère de réussite :** compilation sans erreur.
-- **Résultat (11/12/2026) :** RESULTAT_COMPILATION
+- **Résultat :** **compilation ESP32 non vérifiée ici** (arduino-cli absent de ce poste). Une compilation
+  du 11/12/2026 est mentionnée dans les notes du dossier, mais ses résultats (mémoire, avertissements)
+  ne sont pas consignés : **à compléter** après une compilation refaite (date, versions, taille).
+- **Statut :** à faire
 - **Remarque :** avec les mots de passe de l'exemple, la compilation **doit échouer** (c'est voulu :
   `securite.h` l'interdit).
 
@@ -130,6 +138,8 @@ Récapitulatif :
 
 ## T10 : puissance réelle de la clim d'essai
 
+- **Sécurité (secteur 220–230 V) :** ne jamais ouvrir un câble ni toucher un fil sous tension ; vérifier
+  que le calibre du wattmètre est supérieur au courant de la clim ; voir README, rubrique 13.
 - **Méthode :** wattmètre enfichable si la clim est sur prise ; sinon mesure par le **service
   technique** (pince ampèremétrique sur un seul conducteur, dans le tableau). Relever la puissance
   compresseur en marche et la consommation sur 1 h de cours.

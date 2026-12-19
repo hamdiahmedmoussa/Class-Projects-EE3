@@ -51,7 +51,7 @@ Le programme de base existe déjà : il vient du dossier `coupure-clim/` du dép
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; compilation vérifiée le 11/12/2026, voir essai T1 |
+| 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; tests sur ordinateur passés le 19/12/2026 (essai T0) ; compilation ESP32 non vérifiée ici (essai T1) |
 | 1 | Prototype sur plaque d'essai, mise au point des capteurs | À faire (matériel à commander) |
 | 2 | Adaptation aux salles de classe (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel) | À faire (code à écrire) |
 | 3 | Salle pilote : semaine de référence puis mois actif | À faire (**autorisation de l'administration** demandée) |
@@ -336,7 +336,7 @@ Les commentaires de `securite.h` parlent de `commun/securite.h` et d'un script
 - **Wi-Fi** : se connecte au réseau indiqué ; sinon crée son propre réseau (`Coupure-Clim`). L'heure
   vient d'internet (NTP, UTC+3).
 
-### Bibliothèques (versions utilisées pour la vérification du 11/12/2026)
+### Bibliothèques (versions indiquées par le coordinateur pour une compilation du 11/12/2026, non refaite ici)
 
 | Bibliothèque | Version |
 |---|---|
@@ -380,7 +380,10 @@ Avec l'Arduino IDE : installer les mêmes bibliothèques, ouvrir `coupure-clim.i
 climatiseur) ; le **mode simulation** intégré remplace cette étape. Un `diagram.json` avec un bouton à
 la place du radar et une LED à la place de l'émetteur est possible plus tard.
 
-**Vérifié le 11/12/2026 :** voir essais T0 et T1 (rubrique 12).
+**Ce qui a été vérifié :**
+- **19/12/2026 :** les deux programmes de `tests/` compilés avec **g++ 13.3.0** (`-std=c++17 -Wall`, sans avertissement) et exécutés : `test_regles` (16 vérifications `assert`) et `test_securite` (4 `static_assert`) affichent « Tous les tests passent. » (essai T0). Ces tests ne couvrent que `regles.h` et `securite.h`, pas le `.ino`.
+- **Compilation ESP32 : non vérifiée ici** (arduino-cli absent). Une compilation du 11/12/2026 est mentionnée dans les notes du dossier, mais son résultat détaillé n'est pas consigné : à refaire et à noter (essai T1).
+- Aucun essai sur matériel (rien n'est encore commandé).
 
 ### Fonctions à écrire pour la salle de classe (pas encore codées)
 
@@ -430,21 +433,21 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 
 | N° | Essai | Méthode (résumé) | Résultat attendu | Statut |
 |---|---|---|---|---|
-| T0 | Tests sur ordinateur | `g++` sur `tests/` | « Tous les tests passent. » | **Partiel** : syntaxe vérifiée et `static_assert` de sécurité passés ; `test_regles` non exécuté (pas de g++ pour ordinateur sur le poste) |
-| T1 | Compilation ESP32 | `arduino-cli compile` | Sans erreur | RESULTAT_T1_COURT |
-| T2 | Simulation | ESP32 seul, `MODE_SIMULATION true` | Scénario complet en 3 min | À faire |
+| T0 | Tests sur ordinateur | `g++` sur `tests/` | « Tous les tests passent. » pour les 2 programmes | **Réussi le 19/12/2026** (g++ 13.3.0, 2 programmes sur 2) |
+| T1 | Compilation ESP32 | `arduino-cli compile` | Sans erreur | Non vérifiée ici (arduino-cli absent) ; résultat du 11/12 à compléter |
+| T2 | Simulation | ESP32 seul, `MODE_SIMULATION true` | Scénario complet visible en 3 min sur le téléphone | À faire |
 | T3 | Protocole IR | Récepteur + télécommande de la salle | Protocole reconnu | À faire |
 | T4 | Portée IR | 10 allumages / extinctions | 10/10 | À faire |
-| T5 | Radar, personne immobile | 10 min, 3 positions | Détectée 10/10 | À faire |
-| T6 | Radar, fausses présences | Salle vide, clim en marche | « Personne » < 2 min | À faire |
-| T7 | DHT22 | Contre thermomètre | Écart ≤ 1 °C | À faire |
-| T8 | Scénario complet | Labo, délai 5 min | 4 règles observées | À faire |
+| T5 | Radar, personne immobile | Personne immobile 10 min, 3 positions dont la plus lointaine | Détectée 10/10 à chaque position | À faire |
+| T6 | Radar, fausses présences | Salle vide, clim et ventilateurs en marche | « Personne » en < 2 min et aucune fausse présence > 1 min en 30 min | À faire |
+| T7 | DHT22 | 3 relevés contre un thermomètre | Écart ≤ 1 °C | À faire |
+| T8 | Scénario complet | Labo, délai 5 min | 4 règles observées, journal juste à ± 1 min | À faire |
 | T9 | Consommation boîtier | Wattmètre USB | ≤ 1,5 W | À faire |
-| T10 | Puissance de la clim | Wattmètre / service technique | Valeur mesurée | À faire |
-| T11 | Semaine de référence | Mode observation | kWh de référence | À faire |
-| T12 | Mois actif | Mode actif | 0 extinction devant étudiants ; FDJ économisés | À faire |
-| T13 | Sécurité web | Sans mot de passe, sans en-tête | 401 puis 403 | À faire |
-| T14 | Arrêt programmé | Préavis et « prolonger » | Report de 30 min | À faire (code à écrire) |
+| T10 | Puissance de la clim | Wattmètre / service technique | Valeur mesurée, reportée dans `PUISSANCE_CLIM_W` | À faire |
+| T11 | Semaine de référence | Mode observation, 5 jours de cours | kWh de référence | À faire (autorisation) |
+| T12 | Mois actif | Mode actif, 1 mois | 0 extinction devant étudiants ; kWh et FDJ économisés | À faire (autorisation) |
+| T13 | Sécurité web | Sans mot de passe, puis `POST` sans en-tête `X-Tableau` | 401 puis 403 | À faire |
+| T14 | Arrêt programmé | Préavis 10 min avant, « prolonger » | Préavis entendu, report de 30 min, arrêt à l'heure | À faire (code à écrire) |
 
 **Essais déjà faits par l'équipe sur du vrai matériel :** aucun n'est documenté pour l'instant
 (**à compléter** : le dossier de présentation indique que d'autres projets ont fait l'objet de
@@ -452,8 +455,46 @@ premiers essais ; si c'est le cas pour U-05, ajouter les mesures et photos).
 
 ## 13. Sécurité
 
-Projet à **faible risque électrique** (5 V seulement), à condition de respecter la règle principale :
-**on ne touche jamais au 220 V.**
+Le boîtier ne contient que du **5 V**. Mais il est alimenté par une prise du **secteur (≈ 220–230 V,
+50 Hz)** et il est installé près d'un climatiseur de **1 à 4 kW** : le **risque secteur est le plus
+grave** du projet (électrocution, incendie). Il se supprime par une règle : **on ne touche jamais au
+circuit 220–230 V**, et on ne branche que du matériel certifié.
+
+### Sécurité du secteur 220–230 V (à lire avant tout branchement)
+
+1. **Le boîtier ne fait aucune liaison avec le secteur.** La commande se fait par lumière infrarouge.
+   Pas de relais, pas de prise coupée, pas de fil dénudé, pas de câble de la clim ouvert.
+2. **Le seul contact avec le secteur est le chargeur USB** : marquage **CE**, boîtier plastique intact,
+   fiche adaptée à la prise de la salle. **Interdits :** chargeur sans marque ni fiche de faible qualité
+   (les faux chargeurs ont souvent un isolement insuffisant entre le secteur et le 5 V), chargeur
+   fissuré, tordu, brûlé ou qui chauffe fort (on le remplace), **ouvrir** un chargeur, multiprise bricolée
+   ou rallonge enroulée. Le chargeur reste branché sur une prise **fixe en bon état**, jamais sur une
+   prise qui chauffe ou qui est lâche.
+3. **Aucune intervention sur la clim :** ni son capot, ni sa prise, ni son disjoncteur, ni le tableau.
+   Tout ce qui touche au 220–230 V (pose d'une pince ampèremétrique, déplacement d'une prise,
+   raccordement) est fait **uniquement par un électricien habilité** du service technique, avec
+   **consignation** (disjoncteur coupé, cadenassé, absence de tension vérifiée).
+4. **Mesure de la puissance de la clim (essai T10)** : soit un **wattmètre enfichable** CE entre la prise
+   et la clim si celle-ci est sur une prise standard et si le courant du wattmètre est supérieur à celui
+   de la clim (16 A en général ; **vérifier la plaque de la clim**), soit une mesure faite par
+   l'électricien. Un wattmètre enfichable ne se branche **jamais** sur un câble coupé, et on ne l'ouvre
+   pas. On ne fait **jamais** de mesure « à la main » sur des fils sous tension.
+5. **Protection de l'installation :** vérifier avec le service technique que la prise est protégée par un
+   **disjoncteur** (et si possible un **différentiel 30 mA**). Le boîtier ne doit pas être branché sur
+   un circuit qu'on soupçonne défectueux.
+6. **Avant d'intervenir sur le boîtier :** **débrancher le chargeur de la prise** (pas seulement le câble
+   USB), mains sèches, pas de bijoux métalliques. Un seul fil à la fois sur la plaque d'essai.
+7. **Humidité, sel et poussière :** à Djibouti, l'air salin et l'humidité dégradent les prises et les
+   chargeurs. Pas de prise ni de chargeur humide, rouillé ou couvert de dépôt blanc ; ne jamais nettoyer
+   avec de l'eau un boîtier branché ; chargeur hors de portée de l'eau (condensation sous la clim).
+8. **Incendie :** boîtier en **PETG** (le PLA ramollit), aérations, aucun papier ni tissu posé dessus,
+   pas de modification du chargeur, extincteur **CO₂** de la salle repéré. Si une odeur de brûlé ou une
+   étincelle apparaît : couper au **disjoncteur** (via le responsable de la salle), ne pas arroser.
+9. **Personnes :** en cas d'électrisation, **ne pas toucher la victime** avant d'avoir coupé le courant
+   (disjoncteur) ; appeler les secours. Le numéro d'urgence local est **à compléter** par l'équipe.
+10. **Travail en hauteur :** escabeau stable, à deux, jamais sur une chaise ni une table.
+
+### Autres risques
 
 | Risque | Protection prévue |
 |---|---|
@@ -506,10 +547,10 @@ climatisées à Djibouti n'est pas connu : **à compléter**.
 
 ## 16. Résultats et conclusion
 
-**À compléter** au fil des essais. État au 11/12/2026 :
+**À compléter** au fil des essais. État au 19/12/2026 :
 - **Ce qui existe :** un programme complet pour une pièce (règles testables, infrarouge, radar,
-  tableau de bord protégé, compteur de temps évité), repris du dépôt d'origine ; sa compilation pour
-  ESP32 a été vérifiée (essai T1).
+  tableau de bord protégé, compteur de temps évité), repris du dépôt d'origine ; ses tests sur
+  ordinateur passent (essai T0). Sa compilation pour ESP32 reste à vérifier (essai T1).
 - **Ce qui manque :** le matériel, les essais réels, les fonctions propres à la salle de classe
   (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel en FDJ, tableau de bord
   central), et l'autorisation de l'administration.
@@ -523,8 +564,9 @@ climatisées à Djibouti n'est pas connu : **à compléter**.
 | Date | Avancée |
 |---|---|
 | Avant 12/2026 | Programme de base écrit (dépôt `Engineering-Project`, dossier `coupure-clim/`). Date exacte : à compléter. |
-| 11/12/2026 | Création de ce dossier : code recopié, rapport selon le modèle, nomenclature, calculs, fiches d'essais. Compilation ESP32 (T1) et vérification des tests (T0) faites sur le poste du coordinateur. Point relevé : plage « nuit » permanente si début = fin. |
+| 11/12/2026 | Création de ce dossier : code recopié, rapport selon le modèle, nomenclature, calculs, fiches d'essais. Point relevé : plage « nuit » permanente si début = fin. |
 | À compléter | Commande du matériel, demande d'autorisation à l'administration. |
+| 19 décembre 2026 | Relu et corrigé : tests C++ hôte exécutés avec g++ 13.3.0 (2/2 réussis) ; espaces réservés « RESULTAT_… » supprimés (T1 : compilation ESP32 non vérifiée ici) ; rubrique 13 : sécurité secteur 230 V détaillée ; tableau des essais aligné sur `docs/essais.md` ; piège « début = fin » confirmé par un calcul (1440 min sur 1440 en « nuit »). Calculs refaits : valeurs inchangées et cohérentes. |
 
 ## 18. Références et licences
 

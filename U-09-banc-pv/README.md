@@ -46,7 +46,7 @@ Catégorie I : projets utiles pour Djibouti. Proposition venue d'un membre de la
 | Point de vigilance annoncé | Durée de la campagne : **au moins une année** pour couvrir les saisons |
 | Date de début | À compléter |
 | Date visée de fin | À compléter (campagne de 12 mois après l'installation sur le toit) |
-| Budget estimé | **≈ 510 $ ≈ 90 600 FDJ**, ≈ 590 $ ≈ 105 000 FDJ avec 15 % de marge (estimation, [§ 7](#7-matériel-nomenclature)) |
+| Budget estimé | **≈ 510 $ ≈ 90 600 FDJ**, ≈ 590 $ ≈ 104 000 FDJ avec 15 % de marge (estimation, [§ 7](#7-matériel-nomenclature)) |
 | Budget réel | À compléter |
 
 | Phase | Contenu | Statut |
@@ -219,7 +219,7 @@ Nomenclature complète (quantités, caractéristiques, rôle, prix estimé, stat
 | Nettoyage | 2 rails V-slot 1,8 m, chariot, motoréducteur 12 V, courroie GT2, DRV8871, brosse souple, 2 fins de course IP67, arrêt d'urgence | ≈ 75 $ |
 | Alimentation | Panneau 20 W, régulateur PWM LiFePO4, batterie LiFePO4 12,8 V 6 Ah, convertisseur 12 → 5 V, fusibles | ≈ 81 $ |
 | Boîtier et structure | Boîtier IP65 blanc, presse-étoupes, câble UV, PETG, cornières, visserie inox A4 | ≈ 116 $ |
-| **Total** | | **≈ 510 $ ≈ 90 600 FDJ** (≈ 590 $ ≈ 105 000 FDJ avec 15 % de marge) |
+| **Total** | | **≈ 510 $ ≈ 90 600 FDJ** (≈ 590 $ ≈ 104 000 FDJ avec 15 % de marge) |
 
 Statut de toutes les pièces : **À commander**. Prix réels, fournisseurs à Djibouti et matériel déjà
 disponible au fablab : **À compléter**. Outillage : multimètre, fer à souder, perceuse, imprimante 3D (PETG),
@@ -266,7 +266,10 @@ Cellule de référence : + → VIN+, VIN− → − (court-circuit permanent à 
 | GPIO2 | LED d'état (sur la carte) | Clignote si alarme |
 
 Broches évitées : GPIO0, 12 et 15 (broches de configuration au démarrage ; GPIO2 aussi, d'où son seul usage
-pour la LED de la carte), 6 à 11 (mémoire flash).
+pour la LED de la carte), 6 à 11 (mémoire flash). GPIO5 est aussi une broche de configuration, mais
+c'est la broche CS standard du lecteur SD (rappel vers le haut au repos, sans gêne au démarrage). GPIO14
+peut émettre de brèves impulsions au démarrage : au pire un court-circuit de quelques millisecondes de P2,
+sans danger (courant limité à Isc) ; ignorer les mesures des 10 premières secondes après un redémarrage.
 Le schéma électrique complet ira dans `plans/` (**À compléter**).
 
 ## 9. Fabrication et mécanique
@@ -316,6 +319,10 @@ fichier avec le dépôt d'origine refaite le 19/12/2026 : ce sont les **seules**
   soleil (courbe en cloche de 6 h à 18 h, avec l'heure d'internet ; sinon une journée en 24 minutes).
 - **Wi-Fi :** se connecte au Wi-Fi configuré ; sinon crée son propre réseau (`RESEAU_BOITIER_NOM`). Heure
   par internet (NTP), fuseau de Djibouti UTC+3.
+- **Expériences simples proposées par le README d'origine** (reprises dans E5) : la chaleur (production à
+  9 h, panneau frais, puis à 13 h, panneau brûlant) ; la poussière (quelques jours sans nettoyer, puis
+  nettoyage, comparaison à la même heure par beau temps avec la valeur « à 25 °C ») ; l'inclinaison
+  (à plat, 10 à 15° vers le sud, vers l'est).
 - **Sécurité** (`securite.h`) : le programme **refuse de compiler** tant que les mots de passe sont ceux de
   l'exemple ou trop courts ; pas de mise à jour à distance (OTA).
 
@@ -438,7 +445,7 @@ secteur, branché dans une prise protégée par un disjoncteur différentiel).
 
 ## 14. Coût, énergie et impact
 
-- **Coût de fabrication estimé :** ≈ 510 $ ≈ 90 600 FDJ (≈ 590 $ ≈ 105 000 FDJ avec marge). Réel : **À compléter**.
+- **Coût de fabrication estimé :** ≈ 510 $ ≈ 90 600 FDJ (≈ 590 $ ≈ 104 000 FDJ avec marge). Réel : **À compléter**.
 - **Coût d'utilisation :** le banc s'alimente lui-même (≈ 17 à 24 Wh/jour, ≈ 9 kWh/an fournis par son
   panneau) : **0 FDJ d'électricité**. Si on le branchait au secteur : 9 kWh × 50 FDJ ≈ 450 FDJ/an (estimation).
 - **Énergie produite par les panneaux étudiés :** ≈ 0,3 kWh/jour pour les 4 (estimation), dissipée en
@@ -482,6 +489,7 @@ secteur, branché dans une prise protégée par un disjoncteur différentiel).
 |---|---|
 | Avant 2026-12 | Programme `suivi-solaire` (un panneau) écrit et publié dans le dépôt `Engineering-Project` |
 | 19/12/2026 | Dossier U-09 créé : reprise du programme et des tests, conception complète du banc (4 panneaux, Isc, brosse, alimentation autonome), nomenclature, calculs, plan de réalisation et fiches d'essais ; essai E0 de compilation |
+| 19/12/2026 (2e relecture) | Code re-comparé au dépôt d'origine (identique hormis 2 adaptations) ; calculs refaits : autonomie avec 10 Ah corrigée (≈ 4,3 jours), budget avec marge arrondi à ≈ 104 000 FDJ ; notes sur les broches GPIO5/GPIO14 ; expériences du README d'origine ajoutées ; nouvelle compilation non terminée (voir E0) |
 | À compléter | Validation du projet par les encadrants, autorisation du toit, commande du matériel |
 
 ## 18. Références et licences

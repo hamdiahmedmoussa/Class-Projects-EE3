@@ -97,7 +97,7 @@ pyranomètre éventuel) est **À compléter** : il peut faire baisser le budget.
 | Alimentation autonome (§ 6) | ≈ 81 $ |
 | Boîtier, câbles, structure (§ 7, sans le lest) | ≈ 116 $ |
 | **Total estimé** | **≈ 510 $ ≈ 90 600 FDJ** |
-| **Avec 15 % de marge (port, douane, casse)** | **≈ 590 $ ≈ 105 000 FDJ** |
+| **Avec 15 % de marge (port, douane, casse)** | **≈ 590 $ ≈ 104 000 FDJ** |
 | Options (couche mince, pyranomètre) | + ≈ 110 à 200 $ |
 | **Budget réel** | **À compléter** |
 

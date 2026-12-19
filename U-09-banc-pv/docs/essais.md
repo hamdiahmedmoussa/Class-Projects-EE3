@@ -4,7 +4,7 @@ Remplir une fiche par essai : date, montage, mesures, ce qui a marché, ce qui n
 Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible.
 **Aucun résultat n'est inventé** : tout ce qui n'a pas été mesuré reste vide ou « À compléter ».
 
-Le **protocole de mesure** de la campagne (E15, E16) doit être relu et validé par les encadrants
+Le **protocole de mesure** des essais sur panneaux (E6 à E16) doit être relu et validé par les encadrants
 **avant** le début des essais, comme promis dans le dossier de présentation.
 
 ## Tableau récapitulatif
@@ -41,6 +41,12 @@ Le **protocole de mesure** de la campagne (E15, E16) doit être relu et validé 
   `arduino-cli compile --fqbn esp32:esp32:esp32 suivi-solaire` (carte esp32:esp32 4.0.0 ;
   bibliothèques Adafruit INA219 1.2.3, Adafruit BusIO 1.17.4, OneWire 2.3.8, DallasTemperature 4.0.6).
 - **Résultat :** **réussi** (code de sortie 0). Le croquis utilise 1 069 554 octets (81 %) de la mémoire programme sur 1 310 720, et 63 920 octets (19 %) de mémoire dynamique. Programme non encore téléversé sur une carte (voir E2).
+- **Contrôle lors de la 2e relecture (19/12/2026) :** les fichiers du projet ont été comparés de nouveau
+  à ceux du dépôt d'origine (téléchargés avec `gh api`) : seules différences, l'identifiant d'exemple
+  `banc-pv` et le chemin d'inclusion de `tests/test_securite.cpp`. Une nouvelle compilation a été lancée
+  (même commande, mots de passe d'essai non publiés) mais **n'était pas terminée après ≈ 30 min** (poste
+  très chargé par d'autres compilations) : son résultat n'est **pas** noté ici. Le résultat de E0
+  ci-dessus reste celui de la première compilation.
 - **Remarque :** avec le `config.h` d'exemple non modifié, la compilation **doit** échouer (mots de passe
   publics refusés par `securite.h`) : c'est voulu.
 
@@ -60,6 +66,9 @@ Le **protocole de mesure** de la campagne (E15, E16) doit être relu et validé 
   `solaire.h` (script jetable, non versionné, lancé avec `python -I`, Python 3.14) : sortie
   « toutes les vérifications passent ». Cela confirme les **formules et les valeurs attendues**, mais ce
   n'est **pas** l'exécution du test C++ lui-même : E1 reste **partiel**.
+- **2e relecture (19/12/2026) :** toujours ni g++ ni clang sur le poste. Les 9 vérifications refaites en
+  Python (`python -I`, script jetable) : réussies ; les calculs du dossier (températures NOCT, autonomie de
+  la batterie, vent, intervalle de nettoyage, budget, volume de données) recalculés au passage.
 - **Résultat attendu :** « Tous les tests passent. » pour les deux fichiers.
 
 ## E2 : mode simulation sur une vraie carte

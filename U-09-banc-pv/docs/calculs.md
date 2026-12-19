@@ -185,7 +185,7 @@ Sécurité du mouvement : si le fin de course n'est pas atteint en **25 s** (cou
 | **Total** | | | **≈ 17 à 24 Wh/jour** (on retient 24 Wh) |
 
 - **Batterie** : 3 jours d'autonomie → 3 × 24 = 72 Wh. Batterie **LiFePO4 12,8 V 6 Ah** = 77 Wh,
-  utilisable à 80 % ≈ 61 Wh, soit ≈ 2,5 jours. Une 12,8 V 10 Ah (128 Wh, ≈ 102 Wh utilisables) donnerait ≈ 3,4 jours. Retenu : 6 Ah minimum,
+  utilisable à 80 % ≈ 61 Wh, soit ≈ 2,5 jours. Une 12,8 V 10 Ah (128 Wh, ≈ 102 Wh utilisables) donnerait ≈ 4,3 jours. Retenu : 6 Ah minimum,
   10 Ah si le budget le permet.
 - **Panneau d'alimentation** : E ÷ (heures de plein soleil × rendement global) = 24 ÷ (5,5 × 0,6)
   ≈ 7,3 W. On prend **20 W** pour garder une marge face à la poussière (ce panneau n'est pas nettoyé

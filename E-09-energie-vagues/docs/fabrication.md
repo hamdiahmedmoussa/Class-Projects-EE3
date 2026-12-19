@@ -52,7 +52,7 @@ Sécurité pendant la fabrication : voir README, rubrique 13 (aimants, résine, 
    très différente des autres = spires en court-circuit ou mauvais contact.
 5. **Premier essai (E1)** avant d'enrober : déplacer un aimant à la main dans le tube, regarder la
    tension à l'oscilloscope.
-6. Souder le câble H07RN-F 2 × 1 mm² ; gaine thermorétractable à colle sur chaque soudure.
+6. Souder le câble H07RN-F 2 × 1,5 mm² ; gaine thermorétractable à colle sur chaque soudure.
 7. Coller la sonde DS18B20 contre la bobine 3 (milieu du stator).
 
 ## Étape 4 : le translateur

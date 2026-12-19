@@ -35,7 +35,7 @@ essai, aucun programme écrit** (architecture en rubrique 10). Tous les chiffres
 - **Course** : pleine tension ± 75 mm ; mécanique ± 200 mm (butées élastiques).
 - **Flotteur** : PVC Ø 250 × 300 mm, mousse fermée + lest, ≈ 5 kg, tirant d'eau 0,1 m, k ≈ 494 N/m,
   période propre ≈ 0,8 s.
-- **Électronique à terre** (boîtier IP65), câble H07RN-F 2 × 1 mm² : TVS **SMBJ24CA** → pont **SS34** →
+- **Électronique à terre** (boîtier IP65), câble H07RN-F 2 × 1,5 mm² : TVS **SMBJ24CA** → pont **SS34** →
   fusible 1 A → 1 000 µF → **INA226** (36 V ; INA219 refusé, 26 V) → résistances 10-220 Ω 5 W (mesure)
   ou zener 1N5338B + 2 × 10 F (démo DEL). **ESP32 sur batterie USB**, jamais sur le générateur.
 - **Capteurs** : VL53L1X (position flotteur, bassin), **JSN-SR04T** (vagues, ECHO via 1 k/2 k), DS18B20,
@@ -45,13 +45,16 @@ essai, aucun programme écrit** (architecture en rubrique 10). Tous les chiffres
   250 mm, guidage LM8UU, profilés alu (pas d'acier près des aimants), arrêt coup de poing.
 - **Canal à houle** : bac 3 × 0,8 × 0,7 m (5 m mieux), eau 0,5 m (1,2 t, au sol), batteur à volet
   (2ᵉ moteur d'essuie-glace), plage amortissante ; vagues 4-10 cm, T 0,8-1,2 s.
+- **Sécurité mer** (README rubrique 13) : 3 personnes min. (chef de séance, surveillant à terre, opérateurs),
+  gilets ≥ 100 N portés, personne dans l'eau (même pour un objet), longe, étale, séance ≤ 1 h tôt le matin,
+  seuils d'annulation proposés (vent ≳ 25 km/h, Hs > 0,5 m), procédure « homme à la mer » répétée à sec.
 - **Matériaux mer** : PVC, PETG verni époxy, inox **A4** ; refusés : A2, zingué, alu au contact de
   l'inox, PLA, LiPo, secteur au bord de l'eau.
 
 ## Estimations clés (à confirmer)
 
 Banc ± 50 mm 0,7 Hz : ≈ 0,8 W sur 42 Ω (≈ 0,7 W après pont), F ≈ 14 N. Bassin H 7 cm T 1 s : vague
-4,7 W/m, P ≈ 0,1-0,5 W. Mer H 0,3 m T 3 s : vague 0,26 kW/m, P ≈ 0,5-1,5 W. Tension à vide 37 V crête à
+4,7 W/m, P ≈ 0,1-0,5 W. Mer Hs 0,3 m Te 3 s : vague 0,13 kW/m (formule irrégulière 0,49 Hs² Te), P ≈ 0,2-0,6 W (plafond 0,8 W). Ressource du golfe supposée 0,1-0,5 kW/m. Tension à vide 37 V crête à
 0,5 m/s (d'où la TVS). Ressource du golfe probablement faible (mer du vent) : à établir en E0.
 Budget ≈ 756 USD (≈ 870 avec imprévus ≈ 154 600 FDJ), hors port/douane.
 

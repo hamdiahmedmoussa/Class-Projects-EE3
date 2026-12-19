@@ -60,7 +60,7 @@ Règle « mer » : **toute pièce qui touche l'eau de mer** est en PVC, en PETG 
 | Centrale inertielle (option mer) | **MPU-6050** | 1 | I²C, mettre AD0 au 3,3 V → 0x69 (0x68 pris par le DS3231) | Mouvement du flotteur en mer (dans un boîtier étanche) | ≈ 3 USD | À compléter | À commander |
 | Alimentation de l'ESP32 | Batterie USB 10 000 mAh | 1 | 5 V | Mesure indépendante du générateur | ≈ 15 USD | À compléter | À commander |
 | Boîtier | Boîtier **IP65/IP67** ≈ 200 × 150 × 100 mm + presse-étoupes + sachets déshydratants | 1 | — | Électronique sur la jetée | ≈ 15 USD | À compléter | À commander |
-| Câble stator → boîtier | **H07RN-F 2 × 1 mm²** (caoutchouc, convient à l'eau) | 20 m | ≈ 0,035 Ω/m par conducteur | Liaison flotteur ↔ terre | ≈ 25 USD | À compléter | À commander |
+| Câble stator → boîtier | **H07RN-F 2 × 1,5 mm²** (caoutchouc, convient à l'eau ; le H07RN-F n'existe pas en 1 mm²) | 20 m | ≈ 0,013 Ω/m par conducteur (aller-retour sur 20 m ≈ 0,5 Ω) | Liaison flotteur ↔ terre | ≈ 25 USD | À compléter | À commander |
 | Divers | Plaque à pastilles, borniers, fils, porte-fusible + fusibles 1 A, résistances 1 k / 2 k / 4,7 k / 10 kΩ, DEL, bouton | lot | — | Câblage | ≈ 8 USD | À compléter | À commander |
 | **Sous-total C** | | | | | **≈ 127 USD** | | |
 
@@ -100,7 +100,7 @@ utilisable (à compléter). Une piscine permet les essais de flotteur, mais pas 
 | Cadre de jetée | Potence démontable : cornière/tube **inox A4** ou acier galvanisé **peint** + serre-joints | 1 | Réglable en hauteur (marée) | Tient le stator au-dessus de l'eau | ≈ 40 USD | À compléter | À commander |
 | Cordes | Polyester tressé Ø 10 mm (ne pourrit pas, résiste aux UV) | 30 m | — | Corde de sécurité du flotteur, du cadre | ≈ 20 USD | À compléter | À commander |
 | Signalisation | Bouée orange | 1 | — | Rend le flotteur visible des bateaux | ≈ 10 USD | À compléter | À commander |
-| Gilets de sauvetage | Gilets homologués | 3 | — | **Obligatoires** sur la jetée | ≈ 75 USD | À compléter | **Emprunter si possible** |
+| Gilets de sauvetage | Gilets homologués, **flottabilité ≥ 100 N**, un par participant sur la jetée (3 minimum, 4 recommandés : +≈ 25 USD non comptés) | 3 | — | **Obligatoires** sur la jetée | ≈ 75 USD | À compléter | **Emprunter si possible** |
 | Trousse de secours | Trousse complète + bouée de sauvetage avec corde (à emprunter) | 1 | — | Premiers secours | ≈ 15 USD | À compléter | À commander |
 | Échantillons de corrosion | Vis/écrous inox A2, inox A4, acier zingué, acier galvanisé à chaud, aluminium ; morceaux de PETG, PLA (témoin), PVC, époxy ; aimant nu, aimant enrobé ; fil émaillé ; couple inox/alu vissé ; bocaux | lot | — | Essai E8 | ≈ 10 USD | À compléter | À commander |
 | **Sous-total F** | | | | | **≈ 170 USD** | | |

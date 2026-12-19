@@ -83,7 +83,9 @@ monte et descend lentement, jamais deux fois pareil, et l'eau de mer attaque l'a
 - **Ce qu'on attend honnêtement :** le golfe de Tadjourah est un golfe abrité. Ses vagues sont surtout de
   la **mer du vent** (vagues courtes, levées par le vent local), beaucoup moins énergétiques que la houle
   de l'Atlantique (souvent plusieurs dizaines de kW par mètre de front de vague). La ressource locale est
-  **probablement faible** ; sa valeur moyenne doit être établie avec des données (essai E0). Un résultat
+  **probablement faible** : hypothèse de travail Hs ≈ 0,3 à 0,5 m et Te ≈ 3 à 4 s, soit **≈ 0,1 à 0,5 kW/m**
+  en moyenne (contre 30 à 70 kW/m sur la côte atlantique européenne), plus un clapot de quelques
+  centimètres près d'une jetée abritée ; sa valeur moyenne doit être établie avec des données (essai E0). Un résultat
   « faible mais mesuré » est un vrai résultat scientifique.
 - Contraintes locales : **air salin et eau de mer chaude** (corrosion rapide, encrassement), **chaleur**
   (PETG plutôt que PLA, électronique à l'ombre), **soleil** (UV sur les plastiques).
@@ -163,7 +165,8 @@ abandonnée en mer ; délais à compléter.
 - **Puissance d'une vague** par mètre de front (eau profonde) :
   houle régulière `P = ρ g² H² T / (32 π)` ≈ **0,98 · H² · T kW/m** (H en m, T en s, eau de mer) ;
   mer irrégulière `P ≈ 0,49 · Hs² · Te kW/m` (Hs = hauteur significative, Te = période d'énergie).
-  La puissance augmente comme le **carré** de la hauteur : une vague deux fois plus haute porte quatre
+  Exemples : bassin H = 7 cm, T = 1 s → ≈ 4,7 W/m ; mer Hs = 0,3 m, Te = 3 s → ≈ 0,13 kW/m ; Hs = 1 m, Te = 5 s →
+  ≈ 2,5 kW/m. La puissance augmente comme le **carré** de la hauteur : une vague deux fois plus haute porte quatre
   fois plus d'énergie.
 - **Tension induite** dans une bobine de N spires de longueur moyenne `l` qui voit un champ radial `B` à
   la vitesse `v` : `e = N · B · l · v`. Pour tout le stator : `e = K · v`, avec `K` en V/(m/s).
@@ -229,7 +232,8 @@ sont des estimations** à confirmer par les essais.
 | Flotteur | Tube PVC Ø 250 × 300 mm, ≈ 5 kg avec translateur et lest, tirant d'eau ≈ 0,1 m, période propre ≈ 0,8 s |
 | Banc : ± 50 mm à 0,7 Hz | v_eff ≈ 0,16 m/s → P ≈ 0,8 W sur 42 Ω (maximum théorique), force ≈ 15 N |
 | Bassin : H = 7 cm, T = 1 s | Vague ≈ 4,7 W/m (eau douce) ; P attendue ≈ 0,1 à 0,5 W |
-| Mer calme : H = 0,3 m, T = 3 s | Vague ≈ 0,26 kW/m ; générateur limité par la course et le freinage : P ≈ 0,5 à 1,5 W |
+| Mer calme : Hs = 0,3 m, Te = 3 s (irrégulière, formule `0,49 · Hs² · Te`) | Vague ≈ 0,13 kW/m (0,26 pour une houle régulière de 0,3 m) ; générateur limité par la course et le freinage : P ≈ 0,2 à 0,6 W (plafond 0,8 W) |
+| Mer « normale » du golfe (hypothèse) : Hs 0,3 à 0,5 m, Te 3 à 4 s | Vague ≈ 0,13 à 0,43 kW/m ; moyenne annuelle supposée ≈ 0,1 à 0,5 kW/m (E0 le dira) |
 | Tension à vide maximale | ≈ 37 V crête à 0,5 m/s → écrêteur TVS 24 V obligatoire (très basse tension) |
 | Pertes du pont Schottky | ≈ 0,7 V, soit 5 à 15 % aux tensions attendues |
 | Supercondensateur 5 F (2 × 10 F en série) à 5,1 V | ≈ 65 J ; plein en ≈ 4 min à 0,3 W |
@@ -282,7 +286,7 @@ l'abri, sur une prise protégée par un **disjoncteur différentiel 30 mA** (à 
 ### Chaîne de mesure (dans l'ordre)
 
 ```
- Stator (2 fils, câble H07RN-F 2 × 1 mm², 20 m max)
+ Stator (2 fils, câble H07RN-F 2 × 1,5 mm², 20 m max)
    │
    ├── TVS SMBJ24CA (bidirectionnelle) entre les 2 fils : écrête au-delà de ≈ 27 V
    │
@@ -448,17 +452,17 @@ Jalons proposés : fin de l'étape 5 = **premier watt mesuré au banc** ; fin de
 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
-| S0 | Simulation du programme | Wokwi, potentiomètre à la place des capteurs | CSV complet, analyse des vagues correcte sur un signal connu | À faire |
+| S0 | Simulation du programme | Wokwi, potentiomètre à la place des capteurs | Vagues détectées = vagues faites (± 1 sur 30), période à ± 10 %, toutes les colonnes CSV, touche `x` arrête le moteur simulé | À faire |
 | E0 | Étude de la ressource | Données Copernicus / ERA5 au large du site + observations (mire filmée) | Hs et Te typiques, puissance moyenne estimée en kW/m, jours calmes | À faire |
-| E1 | Première bobine | Aimant déplacé dans 1 bobine, oscilloscope | Tension visible, signe qui change avec le sens ; ordre de grandeur de B | À faire |
+| E1 | Première bobine | Aimant déplacé dans 1 bobine, oscilloscope | Tension visible, alternance à chaque entretoise, plus grande si plus rapide ; B entre 0,15 et 0,35 T (sinon revoir K avant E2) | À faire |
 | E2 | Constante K | Banc, 3 rayons × 4 fréquences, à vide | Tension proportionnelle à la vitesse, `K` ≈ 74 V/(m/s) ± 30 % | À faire |
-| E3 | Charge optimale | Banc, ± 50 mm à 0,7 Hz, R de 10 à 220 Ω | Maximum de P près de `R_int` ≈ 42 Ω ; P ≥ 0,3 W | À faire |
-| E4 | Rendement et démonstration | Force × vitesse comparée à P électrique ; charge du supercondensateur | Rendement mesuré ; DEL allumée par l'énergie du banc | À faire |
-| E5 | Étanchéité | Stator et translateur 7 jours en eau salée (35 g/L) | Isolement ≥ 20 MΩ, aucune trace d'eau, aimants intacts | À faire |
-| E6 | Vagues du bassin | Réglages du batteur, JSN-SR04T + mire filmée | Vagues régulières 4 à 10 cm, 0,8 à 1,2 s, reproductibles à ± 10 % | À faire |
-| E7 | Puissance en bassin | 3 hauteurs × 3 périodes × charge optimale, 3 min par point | Tableau et courbe P(H) ; P croît avec H² | À faire |
-| E8 | Tenue au sel | 8 semaines, immersion + aspersion, pesées et photos hebdomadaires | Classement des matériaux ; A4, PVC, époxy intacts | À faire |
-| E9 | Mer calme | 3 séances de 30 min, jetée ou ponton, encadrant présent | P moyenne, H et T relevées, comparaison avec le bassin et E0 | À faire |
+| E3 | Charge optimale | Banc, ± 50 mm à 0,7 Hz, R de 10 à 220 Ω | Maximum de P avec R optimale entre 22 et 100 Ω (≈ 42 Ω) ; **P max ≥ 0,3 W** | À faire |
+| E4 | Rendement et démonstration | Force × vitesse comparée à P électrique ; charge du supercondensateur | η mesuré et expliqué (estimation ≤ 50 %), frottements connus ; supercondensateur chargé à 5 V, DEL allumée | À faire |
+| E5 | Étanchéité | Stator et translateur 7 jours en eau salée (≈ 38 g/L) | Isolement ≥ 20 MΩ à chaque mesure, R bobines ± 3 %, aucune rouille visible sur les aimants | À faire |
+| E6 | Vagues du bassin | Réglages du batteur, JSN-SR04T + mire filmée | Vagues régulières 4 à 10 cm, 0,8 à 1,2 s ; écart capteur / vidéo ≤ 1 cm ; reproductibles à ± 10 % | À faire |
+| E7 | Puissance en bassin | 3 hauteurs × 3 périodes × charge optimale, 3 min par point | 9 points mesurés ; P croît avec H (proche de H²) ; ordre de grandeur 0,1 à 0,5 W ; rapport de capture calculé | À faire |
+| E8 | Tenue au sel | 8 semaines, immersion + aspersion, pesées et photos hebdomadaires | Toutes les fiches remplies ; classement établi ; choix de conception (PVC, PETG enrobé, inox A4, aimants enrobés) confirmé ou corrigé (surveiller la corrosion par crevasse de l'A4) | À faire |
+| E9 | Mer calme | 3 séances de 30 min, jetée ou ponton, encadrant présent | ≥ 3 séances complètes ; P moyenne, H et T relevées ; comparaison avec le bassin (rapport de capture) et E0 ; aucun incident, tout le matériel récupéré | À faire |
 
 Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun essai n'a été fait** (19/12/2026).
 
@@ -490,6 +494,81 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun ess
 | **Résine époxy** | Fabrication | Gants nitrile, lunettes, local aéré ; fiche de sécurité du produit lue |
 | **Soudure** | Fabrication | Fumées : local aéré ; support de fer |
 
+### La mer et le risque de noyade, en détail
+
+La mer est le **risque principal** du projet. Les chiffres de seuil ci-dessous sont des **valeurs de
+prudence proposées** ; les encadrants peuvent les durcir, jamais les assouplir.
+
+**Qui fait quoi (3 personnes au minimum, 4 recommandées) :**
+
+| Rôle | Mission | Interdit |
+|---|---|---|
+| Chef de séance (encadrant ou personne désignée par lui) | Décide de commencer, de continuer et d'arrêter ; sa décision d'arrêt n'est jamais discutée | — |
+| Surveillant à terre | Reste loin du bord, regarde les personnes sur la jetée et l'eau ; garde le téléphone, la bouée et la corde ; donne l'alerte | Toucher au matériel ; quitter son poste |
+| Opérateurs (1 ou 2) | Montent et descendent le cadre et le flotteur, depuis la jetée seulement | Descendre dans l'eau, se pencher sans longe, travailler seul |
+
+**Avant de partir (la veille et le matin) :**
+
+- Prévision du vent et de la mer (service météo local ou application) ; **annuler** si vent établi
+  ≳ 25 km/h (≈ 13 nœuds), si Hs prévue > 0,5 m, si vagues déferlantes sur la jetée, si orage visible
+  ou en vue, si la visibilité est mauvaise (poussière, brume de chaleur). Seuils proposés, à valider
+  par les encadrants.
+- Heure et hauteur de marée notées (table de marée du port : **à compléter**). Le marnage de Djibouti est de
+  l'ordre de 2 à 3 m en vive-eau (estimation à vérifier) : un cadre réglé à marée haute peut se retrouver
+  trop haut à marée basse, et inversement ; **le courant de marée est plus fort entre les marées, on
+  travaille autour de l'étale** (pleine ou basse mer).
+- Reconnaissance du lieu avec l'encadrant : hauteur de la jetée au-dessus de l'eau, état de la surface
+  (algues, sel, sable : **glissant**), échelle ou point de sortie de l'eau, trafic de bateaux, accès pour
+  les secours, couverture du téléphone.
+- Chaque participant a bu **au moins 1 L d'eau** avant la séance, porte chapeau, crème solaire, chaussures
+  fermées **antidérapantes** (pas de tongs). La séance se fait **tôt le matin** et dure **1 h au plus**.
+
+**Pendant la séance :**
+
+- **Gilet de sauvetage porté et fermé par toute personne sur la jetée, en permanence** (gilet automatique
+  ou à mousse de 100 N au minimum ; pas de gilet d'aide à la flottabilité de 50 N, trop faible si on perd
+  connaissance). Les gilets sont essayés à sec avant la séance (sangles, taille).
+- Personne n'entre dans l'eau, **pas même pour récupérer un objet** (flotteur, outil, aimant, téléphone).
+  Un objet tombé est perdu : il vaut moins qu'une personne. Le flotteur est tenu par sa corde de sécurité.
+- **Longe** ou bout de sécurité reliant à un point fixe toute personne qui travaille à moins de 1 m du
+  bord quand la jetée est haute ou glissante.
+- Travail **à deux mains libres** : le matériel monte avec une corde, pas porté en équilibre.
+- Pas de nage, pas de baignade, pas de pêche, pas de téléphone en main près du bord, pas d'alcool,
+  **pas de séance de nuit ni au crépuscule**, pas de séance si une seule personne reste sur la jetée.
+- Les vagues de sillage des bateaux sont plus fortes que celles de la mer calme : le surveillant prévient
+  quand un bateau approche ; on s'éloigne du bord.
+- Le nombre de personnes sur la jetée est compté au début et à la fin ; tout le monde répond à l'appel
+  avant de partir.
+
+**Si quelqu'un tombe à l'eau (à relire avec l'encadrant avant la 1ʳᵉ séance, répétition à sec) :**
+
+1. Crier « **homme à la mer** » et pointer du doigt la personne (ne jamais la quitter des yeux).
+2. Le surveillant lance la **bouée avec sa corde** ; les autres jettent tout ce qui flotte.
+3. **Personne ne plonge** : un sauveteur non formé se noie souvent avec la victime. Tirer la personne par
+   la corde vers l'échelle ou le point de sortie.
+4. Le surveillant **appelle les secours** (numéros d'urgence locaux : **à compléter** et à écrire sur la
+   fiche du lieu) en donnant le lieu exact.
+5. Une personne qui a avalé de l'eau ou perdu connaissance va **à l'hôpital** même si elle semble aller
+   bien (un « presque noyé » peut se dégrader plusieurs heures plus tard).
+6. Allonger sur le côté si elle respire ; sinon, si quelqu'un est formé, réanimation (formation aux
+   premiers secours / réanimation : **à compléter**, au moins 1 personne par séance).
+
+Une noyade est **silencieuse** : une personne en difficulté n'appelle presque jamais, elle n'agite pas les
+bras et reste la tête à peine hors de l'eau. Le surveillant regarde l'eau, pas son téléphone.
+
+**Autres dangers de la mer chaude et du bord de mer à Djibouti :**
+
+| Danger | Prévention |
+|---|---|
+| Coup de chaleur, déshydratation (air souvent > 35 °C l'été) | Séance tôt le matin, 1 h au plus, eau en quantité, pauses à l'ombre ; arrêt à la moindre confusion, nausée, crampe, malaise |
+| Soleil sur le métal et la résine | Gants, outils à l'ombre, pas de pièce métallique laissée au soleil à la main nue |
+| Courants, marnage | Séance autour de l'étale ; ne jamais fixer le flotteur de façon rigide si le niveau peut dépasser la course (corde de sécurité avec du mou) |
+| Faune marine (raies, oursins, poissons-pierre, méduses, requins au large) | Personne ne marche dans l'eau ni ne met les mains dans l'eau ; ne rien jeter à l'eau (déchets, nourriture) |
+| Trafic de bateaux, pêcheurs | Bouée orange, emplacement validé par le gestionnaire, rien ne dépasse dans le chenal |
+| Câble et corde dans les jambes | Câble du stator fixé le long de la potence, corde rangée en boucles, passage balisé |
+| Aimants qui tombent à l'eau | Translateur toujours fermé aux deux bouts et retenu par sa corde ; aimants à nu **jamais** sur la jetée |
+| Installation à l'arrivée d'une vague | Poser et reprendre le flotteur entre deux vagues, à deux, avec la corde ; ne jamais retenir le flotteur à la main contre la vague |
+
 ### Liste de contrôle avant chaque séance en mer
 
 - [ ] Encadrant présent, autorisation du lieu en poche, au moins 3 personnes.
@@ -498,7 +577,10 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun ess
 - [ ] Isolement du stator mesuré (≥ 20 MΩ) avant de descendre le flotteur.
 - [ ] Cadre serré, corde de sécurité attachée au flotteur et à la jetée.
 - [ ] Boîtier électronique fermé, à l'ombre, hors de portée des éclaboussures.
-- [ ] Heure de fin fixée (≤ 1 h) ; tout le matériel compté avant de partir.
+- [ ] Rôles distribués (chef de séance, surveillant à terre, opérateurs) ; numéros d'urgence écrits sur la fiche.
+- [ ] Gilets (≥ 100 N) essayés et fermés ; longes en place ; chaussures fermées antidérapantes ; 1 L d'eau par personne.
+- [ ] Mouvement « homme à la mer » répété à sec (bouée lancée, appel simulé).
+- [ ] Heure de fin fixée (≤ 1 h) ; tout le matériel et toutes les personnes comptés avant de partir.
 
 ## 14. Coût, énergie et impact
 
@@ -517,7 +599,8 @@ Fiches détaillées à remplir : [`docs/essais.md`](docs/essais.md). **Aucun ess
 
 ### Ce que produit le prototype (estimation)
 
-À 1 W en continu : 24 Wh par jour ≈ 8,8 kWh par an ≈ **2,5 USD ≈ 440 FDJ par an** d'électricité au prix
+À 0,4 W en moyenne (milieu de la fourchette « mer calme ») le prototype donnerait ≈ 3,5 kWh/an, soit
+≈ 1 USD ≈ 175 FDJ par an. À titre de plafond, à 1 W en continu : 24 Wh par jour ≈ 8,8 kWh par an ≈ **2,5 USD ≈ 440 FDJ par an** d'électricité au prix
 local. Le prototype **n'est pas rentable** et ce n'est pas son but : il sert à mesurer.
 
 ### Ce que ça changerait à grande échelle
@@ -526,9 +609,11 @@ local. Le prototype **n'est pas rentable** et ce n'est pas son but : il sert à 
   de capture (m). Un capteur réel de quelques mètres de diamètre, bien accordé, capte typiquement une
   largeur comparable à son diamètre. Avec la ressource mesurée en E0/E9, on pourra estimer ce que donnerait
   une rangée de capteurs le long d'une digue (comme Eco Wave Power).
-- Exemple de calcul (à refaire avec les vraies données) : si la moyenne annuelle était de 2 kW/m, un capteur
-  de 5 m de largeur de capture et 30 % de rendement global donnerait ≈ 3 kW en moyenne, soit ≈ 26 MWh/an
-  ≈ 7 400 USD/an au prix local. Ces chiffres sont **illustratifs**, pas une prévision.
+- Exemple de calcul (à refaire avec les vraies données) avec une ressource réaliste de **0,3 kW/m** :
+  un capteur de 5 m de largeur de capture et 30 % de rendement global donnerait 0,3 × 0,3 × 5 ≈ 0,45 kW en
+  moyenne, soit ≈ 3,9 MWh/an ≈ 1 100 USD/an ≈ 196 000 FDJ/an au prix local (≈ 2,3 kWc de solaire
+  donneraient autant). Avec 2 kW/m (peu probable dans le golfe) on aurait ≈ 26 MWh/an. Ces chiffres sont
+  **illustratifs**, pas une prévision.
 - L'énergie des vagues reste aujourd'hui **plus chère** que le solaire et l'éolien selon l'IRENA (Wave
   Energy Technology Brief, 2014 : valeurs à reprendre dans la source). Le projet donnera à Djibouti un
   **premier chiffre local** pour décider si la piste mérite d'être suivie.
@@ -568,6 +653,7 @@ Pièces d'usure : bagues de glissement, cordes, butées en caoutchouc, gaine du 
 |---|---|
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
+| 19 décembre 2026 | Relu et corrigé : (1) puissance de mer recalculée avec la formule irrégulière `0,49 · Hs² · Te` (mer calme Hs 0,3 m = 0,13 kW/m, plus 0,26) et hauteurs réalistes du golfe ajoutées ; production en mer ramenée de 0,5-1,5 W à ≈ 0,2-0,6 W (vague régulière → mer irrégulière) ; (2) erreur de l'eau « presque profonde » du bassin corrigée (la formule profonde sous-estime P de ≈ 2 / 10 / 17 % à 0,8 / 1,0 / 1,2 s, et non < 3 / < 5 %) ; (3) exemple d'extrapolation refait avec 0,3 kW/m au lieu de 2 kW/m ; (4) câble H07RN-F 2 × 1 mm² (n'existe pas) remplacé par 2 × 1,5 mm², résistance 0,035 Ω/m corrigée ; (5) TVS : dissipation continue signalée ; (6) sécurité en mer détaillée (noyade, marée, chaleur) ; corrosion en eau chaude ajoutée (calculs section 9) ; (7) critères du tableau d'essais alignés sur `docs/essais.md`. Vérifié : formules, sommes du budget (756 USD) et liens ; aucun code dans ce projet, donc aucun test à lancer |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

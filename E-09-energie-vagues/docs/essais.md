@@ -149,8 +149,8 @@ Règles pour tous les essais :
 ## E5 : étanchéité du stator et du translateur
 
 - **But :** vérifier que l'enrobage tient avant de mettre le générateur dans l'eau.
-- **Montage :** stator enrobé et translateur enrobé dans un bac d'**eau salée à 35 g/L** (35 g de sel par
-  litre, comme l'eau de mer) ; le câble sort de l'eau.
+- **Montage :** stator enrobé et translateur enrobé dans un bac d'**eau salée à ≈ 38 g/L** (38 g de sel par
+  litre ; l'eau du golfe est probablement un peu plus salée que la moyenne mondiale de 35 g/L : estimation) ; le câble sort de l'eau.
 - **Méthode :** mesurer au multimètre (calibre le plus haut) la résistance entre chaque fil du stator et
   une électrode (vis inox) plongée dans l'eau : avant, après 1 h, 24 h, 7 jours. Mesurer aussi la
   résistance des bobines. Inspecter le translateur (taches de rouille sous la gaine).
@@ -216,7 +216,7 @@ Règles pour tous les essais :
   PLA (témoin), PVC, époxy seule, aimant N42 nu, aimant N42 enrobé, fil émaillé.
 - **Méthode :**
   1. Peser chaque échantillon (± 1 g, ± 0,1 g si possible), photographier sur fond blanc avec étiquette.
-  2. Série « immersion » : bocaux d'**eau de mer prélevée** (ou eau salée à 35 g/L), changée chaque
+  2. Série « immersion » : bocaux d'**eau de mer prélevée** (ou eau salée à ≈ 38 g/L), changée chaque
      semaine, au soleil (comme en vrai).
   3. Série « air salin » : sur un support à l'extérieur, aspergés d'eau de mer chaque jour (ou exposés en
      bord de mer si un emplacement sûr existe).
@@ -224,7 +224,9 @@ Règles pour tous les essais :
      (sauf aimant nu).
   5. À 8 semaines : rinçage eau douce, séchage 24 h, pesée, photo.
 - **Critère de réussite :** toutes les fiches remplies ; classement établi ; le choix de conception
-  (PVC, PETG enrobé, inox A4, aimants enrobés) confirmé ou corrigé.
+  (PVC, PETG enrobé, inox A4, aimants enrobés) confirmé ou corrigé (surveiller la corrosion par crevasse
+  de l'A4 sous les écrous, surtout en eau chaude). Noter la température de l'eau des bocaux (40 °C et plus
+  au soleil).
 
 | Échantillon | Masse avant (g) | Masse après (g) | Variation (%) | Aspect à 8 semaines | Note (0 = détruit, 5 = intact) |
 |---|---|---|---|---|---|

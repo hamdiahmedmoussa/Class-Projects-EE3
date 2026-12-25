@@ -6,6 +6,7 @@ présentation. Remplir une fiche par essai : date, conditions météo, montage, 
 
 Règles pour tous les essais :
 
+- Taper `n` suivi du numéro de l'essai (ex. `n A4`) avant de commencer.
 - Fichier CSV de la station de mesure gardé pour chaque journée (nom : `AAAA-MM-JJ_essai.csv`), copié
   dans `docs/` ou joint au rapport.
 - Une journée de mesure va du lever au lever du soleil suivant (le distillateur produit encore un peu le soir).
@@ -47,6 +48,7 @@ Règles pour tous les essais :
   5. Eau de mer : salinité au réfractomètre (3 prélèvements).
   6. Cellule de référence : comparer à un pyranomètre si l'université en a un (**À compléter**), sinon à
      l'éclairement par ciel clair attendu à midi (≈ 900-1 000 W/m²), en notant l'incertitude.
+     Commandes d'étalonnage de la station : README, rubrique 10.
   7. Laisser la station mesurer **3 jours** : température, humidité, éclairement.
 - **Critères :** balance ± 2 g ; sondes ± 0,5 °C après correction ; SHT31 ± 3 % HR entre eux ; TDS ± 10 %.
 
@@ -180,7 +182,7 @@ Règles pour tous les essais :
 ## B3 : effet du ventilateur
 
 - **Statut : à faire** (aucun essai réalisé, aucune mesure).
-- **Méthode :** alterner une nuit avec ventilateur (≈ 1,2 W), une nuit sans, 3 fois.
+- **Méthode :** alterner une nuit avec ventilateur (≈ 1,2 W), une nuit sans, 3 fois (commande `v 2` : automatique).
 - **Mesures :** eau absorbée avec ___ / sans ___ ; énergie du ventilateur ___ Wh.
 - **Critère :** gain d'eau mesuré (ou absence de gain) comparé à l'énergie dépensée ; aucun seuil fixé d'avance.
 - **Conclusion :** le gain d'eau vaut-il l'énergie dépensée ?

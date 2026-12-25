@@ -13,8 +13,8 @@ par module. Vigilance : qualité sanitaire, étanchéité.
 
 ## Statut (11/12/2026, relu deux fois le 19/12/2026 : calculs refaits et justes, masse du module ≈ 13-15 kg, doublement de p_sat tous les 12-16 °C, lame d'air 4 mm depuis la mèche)
 
-Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
-aucun programme écrit.** Tous les chiffres sont des estimations.
+Conception : dossier complet rédigé (README + docs). **Programme écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -50,15 +50,17 @@ I²C 1 : 21/22 (SHT31 0x44 et 0x45, INA219 0x40 et 0x41, DS3231). I²C 2 : 16/17
 1-Wire : 4 (4,7 kΩ). SPI 18/19/23 ; CS SD = 5, CS MAX31855 = 13. HX711 : 26/27 et 32/33.
 TDS : 34. Batterie : 35 (pont 100 k / 27 k). Ventilateur (MOSFET) : 25. Réservé vérin : 14.
 
-## Programme (pas encore écrit)
+## Programme (écrit le 25/12/2026, jamais essayé sur une carte)
 
-Architecture et liste des fonctions : README rubrique 10. Écrire d'abord une version Wokwi
-(`firmware/station_eau/`), tâches avec `millis()`, mots de passe dans `config.h` non publié.
+`firmware/station_eau/` : logique pure dans `physique.h`, `bilan.h`, `surveillance.h`, `simulation.h` (fonctions `constexpr`) ; matériel
+dans `materiel.h`, carte SD dans `enregistrement.h` ; détail et choix : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 437 818 octets (33 %), simulation 384 726 octets (29 %) ; tests de la logique réussis.
+Tests : `tests/test_station.cpp`, exécutés par le compilateur (`static_assert`) ; **les relancer après toute modification** de la logique.
+Pas de Wi-Fi, donc pas de mot de passe : `config.h` est publié. Journée de mesure : 6 h à 6 h. Mesure absente = `ABSENT` (NaN), jamais 0.
 
 ## Prochaines étapes
 
 1. Faire valider le protocole (docs/essais.md) par les encadrants ; obtenir l'autorisation du lieu d'essai.
 2. Demander à l'équipe : budget, inventaire du fablab (imprimante 3D, cisaille, pyranomètre), fournisseurs
    et prix réels à Djibouti (verre trempé, inox 316L), laboratoire d'analyse de l'eau, dates.
-3. Commander l'instrumentation ; écrire le programme de la station sur Wokwi (étape 1 du plan).
+3. Commander l'instrumentation ; essayer le programme en simulation sur un ESP32 seul (étape 1 du plan).
 4. Station réelle + essai M0, puis distillateur simple (A1, A2).

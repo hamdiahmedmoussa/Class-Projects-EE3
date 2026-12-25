@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la station eau solaire (U-01)
+
+- Écrit : `U-01-eau-solaire/firmware/station_eau/` et `tests/test_station.cpp`, même méthode que U-02. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 437 818 octets (33 %), simulation 384 726 octets (29 %) ; tests de la logique réussis.
+- Décisions : pas de Wi-Fi (donc pas de mot de passe, `config.h` publié) ; journée de mesure de 6 h à 6 h ; une bouteille vidée est reconnue et ne fausse pas la production ; CSV avec virgule décimale pour Excel en français.
+- Reste : essai en simulation sur un ESP32 seul, puis M0 (étalonnages).
+- Projets encore sans programme : P-00, U-04, U-06, U-07, U-08, E-01, E-03, E-04, E-05, E-07, E-08, E-09, E-10.
+
 ## 25 décembre 2026 · Programme du réservoir intelligent (U-02)
 
 - Décision : écrire les programmes manquants **un projet à la fois**, en commençant par U-02.
@@ -10,7 +17,6 @@ tout redemander. Ajouter une entrée à chaque séance importante, la plus réce
 - Méthode réutilisable : pas de g++ sur le poste, donc la logique est en `constexpr` et les tests en `static_assert` ; le compilateur de l'ESP32 les **exécute** pendant la compilation. Vérifié en abîmant le code de 5 façons : 5 échecs détectés.
 - Écarts avec l'architecture prévue (raisons dans le README, rubrique 10) : simulation intégrée au programme au lieu du montage Wokwi complet, 10 jours de mesures détaillées au lieu de 60, INA226 et DS3231 lus sans bibliothèque.
 - Reste : essai E0 (ESP32 seul), puis les capteurs (E1 à E3).
-- Projets encore sans programme : P-00, U-01, U-04, U-06, U-07, U-08, E-01, E-03, E-04, E-05, E-07, E-08, E-09, E-10.
 
 ## 19 décembre 2026 (suite) · Harmonisation des servos (E-02)
 

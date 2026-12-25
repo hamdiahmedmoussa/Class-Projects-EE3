@@ -335,64 +335,79 @@ aluminium ou silicone haute température. Plans et cotes dans `plans/` : **À co
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Il le sera à l'arrivée des capteurs, en commençant par une version
-de simulation sur Wokwi. Voici l'architecture prévue.
+Le programme est **écrit** (25/12/2026) dans [`firmware/station_eau/`](firmware/station_eau/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 437 818 octets (33 %), simulation 384 726 octets (29 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec de vrais capteurs** : les étalonnages se font à l'essai M0.
 
-### Architecture
-
-Un seul programme sur l'ESP32 (Arduino), en tâches périodiques avec `millis()` (pas de `delay()` long) :
+### Ce qu'il fait
 
 | Tâche | Période | Rôle |
 |---|---|---|
-| Mesure | 60 s | Lit tous les capteurs, applique les étalonnages |
-| Enregistrement | 60 s | Ajoute une ligne au fichier CSV du jour sur la carte SD |
-| Bilan | à minuit (heure du DS3231) | Calcule et enregistre le bilan du jour (litres, kWh/m², η, kWh/L) |
-| Pilotage | 60 s | Ventilateur du volet B (nuit seulement), alarmes de sécurité |
-| Commandes | en continu | Menu du moniteur série (115 200 bauds) |
+| Mesure rapide | 1 s | Soleil et consommation (moyennés sur la minute) ; les balances sont lues ≈ 10 fois par seconde |
+| Mesure complète | 60 s | Tous les capteurs, une ligne sur la carte SD, alarmes, ventilateur |
+| Bilan | chaque jour à **6 h** | Litres, L/m², rendement, kWh de soleil et d'électricité par litre, TDS, air de la nuit |
+| Sauvegarde | 10 min | La journée en cours est gardée en mémoire : une coupure de courant ne l'efface pas |
+| Commandes | en continu | Moniteur série (115 200 bauds) |
 
-Fichiers prévus :
+### Fichiers
 
 ```
 firmware/station_eau/
-  station_eau.ino      boucle principale, tâches périodiques
-  capteurs.h / .cpp    lecture de chaque capteur
-  enregistrement.h/.cpp  carte SD, fichiers CSV
-  bilan.h / .cpp       calcul des indicateurs du jour
-  config_exemple.h     modèle de configuration (publié)
-  config.h             vraie configuration : Wi-Fi, mots de passe — NON publié (.gitignore)
-  diagram.json         montage Wokwi
+  station_eau.ino      tâches, commandes au clavier, mémoire
+  physique.h           humidité, point de rosée, TDS, décodage des capteurs   (logique pure, testée)
+  bilan.h              pesée continue, bilan du jour, indicateurs             (logique pure, testée)
+  surveillance.h       ventilateur de nuit, alarmes                           (logique pure, testée)
+  simulation.h         journée inventée pour essayer sans capteur             (logique pure, testée)
+  materiel.h           broches et lecture des capteurs
+  enregistrement.h     fichiers CSV sur la carte SD
+  config.h             réglages (aucun mot de passe : pas de Wi-Fi)
+tests/
+  test_station.cpp     tous les tests de la logique
 ```
 
-### Fonctions à écrire
+### Mise en route
 
-| Fonction | Rôle |
+1. Arduino IDE : carte **esp32 d'Espressif**, bibliothèques `OneWire` et `DallasTemperature` (les autres capteurs sont lus directement).
+2. Laisser `MODE_SIMULATION true` dans `config.h`, téléverser : un ESP32 seul suffit. Une journée inventée défile en 24 min.
+   Taper `z 1`, `z 2`, `z 3` pour provoquer une panne et voir l'alarme.
+3. Avec les capteurs : `MODE_SIMULATION false`, puis dans l'ordre : `h` (heure), `l` et `p` (sondes), `t` et `c` (balances),
+   `s` (TDS), `e` (soleil), `n` (nom de l'essai).
+
+### Commandes (Moniteur série, fin de ligne « Nouvelle ligne »)
+
+| Commande | Effet |
 |---|---|
-| `lireTemperatures()` | Lit les 8 DS18B20 (adresses enregistrées une fois pour savoir quelle sonde est où) |
-| `lireThermocouple()` | Température de l'absorbeur (MAX31855), avec détection de sonde débranchée |
-| `lireHumidite()` | Lit les 3 SHT31 (2 bus I²C) ; calcule humidité absolue et point de rosée |
-| `lireMasseEau(n)` | Masse de la bouteille n (HX711, moyenne de 10 lectures, tare et facteur d'étalonnage en mémoire) |
-| `lireTDS()` | Salinité du distillat, compensée en température (coefficient ≈ 2 %/°C) |
-| `lireEclairement()` | Courant de court-circuit de la cellule de référence → W/m² (facteur d'étalonnage de l'essai M0) |
-| `lireConsoElec()` | Puissance du système (INA219 n° 2) ; cumul en Wh |
-| `lireBatterie()` | Tension de la batterie (pont diviseur) |
-| `ecrireLigneCSV()` | Date, heure et toutes les mesures, séparées par des points-virgules |
-| `calculerBilanJour()` | Litres produits, irradiation (kWh/m²), η, kWh_solaire/L, kWh_élec/L, TDS moyen |
-| `gererVentilateur()` | Marche la nuit seulement (heure ou éclairement < 20 W/m²), arrêt si batterie < 12,4 V |
-| `surveillerSecurite()` | Alarme si absorbeur > 110 °C (mèches sèches), boîtier > 50 °C, batterie basse, capteur absent |
-| `menuSerie()` | `i` infos, `t` tare des balances, `c` étalonnage, `b` bilan du jour, `v` ventilateur marche/arrêt, `l` liste des sondes |
+| `?` | Liste des commandes |
+| `i` / `b` | Dernières mesures / bilan de la journée en cours (« nan » = pas mesuré) |
+| `h 2026-12-25 14:30` | Régler l'horloge, à l'heure de Djibouti |
+| `n A4` | Nom de l'essai : fichier `AAAA-MM-JJ_A4.csv` |
+| `t 1` | Tare de la balance 1, bouteille vide et sonde TDS en place |
+| `c 1 500` | Étalonner la balance 1 avec une masse connue de 500 g |
+| `s 320` | Étalonner le TDS dans une eau à 320 mg/L |
+| `e 950` | Étalonner la cellule solaire : il y a 950 W/m² en ce moment |
+| `l` / `p 3 6` | Liste des sondes / la sonde n° 3 est à la position 6 |
+| `v 0`, `v 1`, `v 2` | Ventilateur : arrêt, toutes les nuits, **une nuit sur deux** (essai B3 automatique) |
 
-### Bibliothèques prévues (versions à noter au moment de la compilation)
+### Choix faits en écrivant le programme
 
-OneWire, DallasTemperature, Adafruit SHT31, Adafruit MAX31855, HX711 (Bogdan Necula), Adafruit INA219,
-RTClib (Adafruit), SD et Wire (fournies avec la carte ESP32), Preferences (étalonnages en mémoire).
+- **Journée de 6 h à 6 h**, et non minuit à minuit : le distillateur produit encore le soir (règle de `docs/essais.md`).
+- **Vider une bouteille ne fausse pas la production.** Un saut de plus de 30 g en une minute est une manipulation : le programme
+  attend 3 pesées calmes et repart de la nouvelle masse. On perd ≈ 1 minute de production (moins de 1 % par vidange).
+  Limite : vider une bouteille qui contient **moins de 30 g** est compté comme une petite perte.
+- **Une mesure absente reste vide**, jamais 0. Une balance non étalonnée ne donne aucune masse.
+- **Journée « complète »** seulement avec 23 h de mesures au moins ; sinon la colonne `complet` indique `non`.
+- **Alarme « capteur perdu »** seulement pour un capteur qui a déjà répondu : le volet B peut manquer au début du projet.
+- **Ventilateur** : la nuit (19 h à 7 h et moins de 20 W/m²), arrêt sous 12,4 V, reprise à 12,8 V.
+- **Alarmes** : LED de la carte (GPIO 2) qui clignote, message, et code dans le CSV. GPIO 2 est une broche de démarrage : ne rien y brancher d'autre.
+- **Essai A4** (deux distillateurs côte à côte) : le distillateur simple va sur la balance 2, avec `SURFACE_2_M2 0.25`.
+- **CSV avec virgule décimale** pour Excel en français (`SIGNE_DECIMAL` dans `config.h`).
+- **Limites connues** : le TDS est corrigé avec la température de l'air (la bouteille est à l'ombre) ; une sonde TDS débranchée
+  n'est pas détectée ; les cellules de charge dérivent un peu avec la chaleur (à mesurer en M0).
 
-### Compiler, téléverser, simuler
+### Tests de la logique
 
-- Arduino IDE 2 avec le paquet de cartes « esp32 » d'Espressif, carte « ESP32 Dev Module ».
-- Wokwi : l'ESP32, les DS18B20, le HX711, le DS3231 et la carte microSD existent dans le simulateur (à
-  vérifier au moment de l'écriture) ; les capteurs absents (SHT31, INA219, TDS) seront remplacés par des
-  potentiomètres pour tester la chaîne mesure → CSV → bilan.
-- Les mots de passe Wi-Fi vont uniquement dans `config.h`, **jamais publié**.
+Les tests sont exécutés **par le compilateur** (`static_assert`) : un test raté empêche la compilation. Ils comparent les formules
+aux tableaux de `docs/calculs.md`, le décodage aux exemples des fiches techniques, et vérifient trois journées simulées : l'eau comptée
+correspond à l'eau produite à ≈ 1 % près, avec deux vidanges par jour. Commande dans l'en-tête de `tests/test_station.cpp`.
 
 ## 11. Plan de réalisation
 
@@ -402,7 +417,7 @@ dates réelles **À compléter** (selon le calendrier des cours et des soutenanc
 | Étape | Contenu | Prouvé par | Durée estimée | Dépend de |
 |---|---|---|---|---|
 | 0 | Protocole de mesure écrit (ce dossier), commande du matériel | Validation par les encadrants | 2 semaines | — |
-| 1 | Programme de la station sur Wokwi | Simulation : CSV et bilan corrects | 1 semaine | 0 |
+| 1 | Programme de la station en simulation (ESP32 seul ou Wokwi) | Simulation : CSV et bilan corrects | 1 semaine | 0 |
 | 2 | Station de mesure réelle + étalonnage + 3 jours de mesure du site | Essais **M0**, **E1** | 2 semaines | 1, matériel reçu |
 | 3 | Distillateur simple de référence | Essais **A1**, **A2** | 2 semaines | 2 |
 | 4 | Un étage du multi-étages, réglage de l'alimentation en eau de mer | Essai **A3** | 2 semaines | 3 |
@@ -533,6 +548,7 @@ Pièces d'usure : mèches, cartouches de filtration (selon le volume traité), j
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole de mesure, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait. |
 | 19/12/2026 | Relecture du dossier : calculs refaits (pression de vapeur, humidité, production, budget, bilan électrique : justes) ; masse du verre corrigée dans `docs/calculs.md` § 7 (module ≈ 13-15 kg) ; note sur la broche GPIO 5 ; tableau de correspondance avec la fiche du dossier de présentation (rubrique 3). Toujours aucun matériel commandé, aucun essai, aucun programme. |
+| 25/12/2026 | Programme de la station écrit (`firmware/station_eau/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 437 818 octets (33 %), simulation 384 726 octets (29 %) ; tests de la logique réussis. Aucun essai sur carte, aucun matériel. |
 | À compléter | Validation du protocole par les encadrants |
 | À compléter | Commande du matériel |
 | 19 décembre 2026 | Relu et corrigé (2ᵉ relecture) : tous les calculs refaits avec python3 (Tetens, humidité absolue, points de rosée, flux par étage, productions, bilan électrique, budget en USD et FDJ, coût du litre) : valeurs justes. Corrigé : règle « la pression de vapeur double tous les 11 à 12 °C » (en réalité 12 à 16 °C entre 25 et 60 °C) ; lame d'air de 4 mm comptée depuis la face de la mèche (écarteur = 4 mm + épaisseur de la mèche) ; vermiculite ≈ 10 L au lieu de 5 L pour 1 kg de CaCl₂ ; note sur le partage du bus SPI (microSD / MAX31855) ; risque de manutention ajouté ; critères des essais E1, A1, A2, B3, B4, S1 alignés entre le rapport et `docs/essais.md`, statut « à faire » ajouté à chaque fiche. Aucun code dans ce projet : rien à compiler. |

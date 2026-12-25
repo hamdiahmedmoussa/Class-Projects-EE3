@@ -42,9 +42,8 @@ Règles pour tous les essais :
 ## S0 : simulation Wokwi
 
 - **But :** vérifier la logique des deux programmes avant d'avoir le matériel.
-- **Montage :** deux simulations séparées (Wokwi ne simule pas la liaison ESP-NOW entre deux cartes).
-  Brassard : 2 potentiomètres remplacent les enveloppes EMG des canaux 1 et 2, un bouton = calibration.
-  Main : ESP32 + 5 servos ; les paquets du brassard sont remplacés par des commandes tapées au moniteur série.
+- **Montage :** un ou deux ESP32 seuls, `MODE_SIMULATION true` dans les deux programmes. Les contractions, les gestes et le courant se tapent au
+  Moniteur série (README, rubrique 10). Avec deux cartes, la liaison radio est réelle.
 - **Méthode :** dérouler les scénarios.
 - **Critère de réussite :** toutes les réactions conformes.
 

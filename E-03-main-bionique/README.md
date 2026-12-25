@@ -318,94 +318,71 @@ Photos de chaque étape : `docs/photos/`.
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (19/12/2026). Architecture prévue :
+Les programmes sont **écrits** (25/12/2026). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : brassard 979 873 octets (74 %), main 1 008 081 octets (76 %), simulations 991 268 et 1 004 865 octets ; tests de la logique réussis.
+Ils n'ont **jamais tourné sur une vraie carte, ni avec un vrai signal de muscle** : les taux de reconnaissance restent à mesurer.
 
-### Fichiers prévus
-
-| Dossier | Carte / machine | Rôle |
+| Dossier | Machine | Rôle |
 |---|---|---|
-| `firmware/brassard_emg/` | ESP32 du brassard | Acquisition, filtres, caractéristiques, classifieur, qualité du contact, envoi radio |
-| `firmware/main_bionique/` | ESP32 de la main | Réception, postures des doigts, dosage de la force, sécurité, relais vers le PC |
-| `logiciel/entrainement/` | PC (Python 3) | Enregistrement guidé, entraînement de la LDA, validation croisée, export de `modele_lda.h` |
+| [`firmware/brassard_emg/`](firmware/brassard_emg/) | ESP32 du brassard | Acquisition, filtres, caractéristiques, contact, geste, radio |
+| [`firmware/main_bionique/`](firmware/main_bionique/) | ESP32 de la main | Radio, doigts, dosage de la force, limite de courant, relais vers le PC |
+| [`logiciel/`](logiciel/) | PC (Python 3) | `enregistrer.py` (enregistrement guidé), `entrainer.py` (apprentissage, taux, export du modèle) |
 
-Le code de la main peut reprendre l'architecture de `E-02-bras-main/firmware/main_robotique_pca9685/`
-(pourcentages, `ecrireServo()`, calibration enregistrée en mémoire), à condition de le vérifier et d'en
-parler avec le projet E-02. **Aucun code n'est repris pour l'instant** (19/12/2026) : rien n'a donc été
-compilé ni vérifié. Quand du code d'E-02 sera repris, noter ici le fichier d'origine, sa version et le
-résultat de la compilation (`arduino-cli compile`) et des essais.
+> ⚠️ **Dès qu'une électrode touche une personne : brassard sur batterie externe seulement, jamais en charge, aucun câble USB.** Le PC se branche sur
+> la **main**. Changer de modèle demande de téléverser le brassard : **électrodes débranchées**.
 
-### Principes
+### Brassard
 
-- **Pas de `delay()`** : tâches périodiques avec `millis()` / minuteries.
-- **Les caractéristiques sont calculées par le même code** dans le brassard, en entraînement comme en usage
-  (le PC ne recalcule rien) : pas de différence entre ce qui a été appris et ce qui est utilisé.
-- La main raisonne en **pourcentage** (0 % = doigt tendu, 100 % = plié), comme E-02.
-- **Une seule fonction parle aux servos** (`ecrireServo()`).
-- En cas de doute (liaison perdue, contact douteux), la main **garde sa position** : elle ne lâche pas
-  l'objet et ne serre pas plus.
+- **2 000 mesures par seconde et par canal.** L'ADC de l'ESP32 ne descend pas sous 20 000 mesures/s en continu : on en prend 20 000 par canal et on
+  fait la moyenne par 10.
+- Toutes les 50 ms : MAV, WL, ZC, SSC sur 200 ms, contrôle du contact, décision, vote 2 sur 3, envoi.
+- **Sans apprentissage : commande à deux sites** (canal 1 = fermer, canal 2 = ouvrir). Après `entrainer.py --exporter` : 5 gestes.
+- **Bouton** : appui court = calibration (5 s de repos, puis 9 s de contractions maximales ; refusée si le signal est trop faible) ;
+  3 s = mode apprentissage.
+- LED GPIO 25 : fixe = contact douteux, clignote = pas calibré. LED GPIO 26 : début de contraction (essai E11).
 
-### Brassard : fonctions à écrire
+### Main
 
-| Fonction | Rôle |
+| Situation | Réaction |
 |---|---|
-| `demarrerAcquisition()` | Lance l'ADC en mode continu, 2 000 éch./s par canal (`analogContinuous()` du cœur Arduino-ESP32 récent, à vérifier) |
-| `calculerBiquad(type, f0, fs, Q)` | Calcule les coefficients des filtres (`calculs.md` §4.1) |
-| `filtrerEchantillon(canal, x)` | Passe-haut 20 Hz + coupe-bande 50 Hz (+ 150 Hz si besoin) |
-| `ajouterAuTampon(canal, x)` | Tampon circulaire de 400 échantillons par canal |
-| `calculerCaracteristiques(canal, vecteur)` | MAV, WL, ZC, SSC (+ RMS pour la qualité) toutes les 50 ms |
-| `verifierQualiteContact()` | Saturation, part du 50 Hz (Goertzel), bruit au repos (`calculs.md` §4.6) ; LED |
-| `detecterDebutContraction()` | Seuil bas sur la RMS brute → LED du délai (E11) |
-| `classerGeste(vecteur)` | Normalisation + scores LDA (`modele_lda.h`) + seuil de repos |
-| `voteMajoritaire(geste)` | 2 sur 3 dernières décisions |
-| `calculerIntensite()` | MAV / MAV_max, bornée entre 0 et 1 |
-| `calibrer()` | Repos 5 s (bruit, seuils) puis contraction maximale 3 s par canal (MAV_max) ; enregistrement en mémoire (Preferences) |
-| `envoyerPaquet()` | ESP-NOW en diffusion : `PaquetEMG` toutes les 50 ms |
-| `envoyerDonneesEntrainement()` | Mode entraînement : vecteurs de caractéristiques (ou signal brut pour E2/E3) |
-| `lireCommandeSerie()` | Pour les essais au banc |
+| Repos, radio perdue depuis 300 ms, contact douteux, brassard pas calibré | **Garde sa position** : ne lâche pas, ne serre pas plus |
+| Fermer ou pincer, FSR étalonnés | Serre jusqu'à la force demandée (3 N à 15 N selon l'intensité), lentement après le contact |
+| Fermer ou pincer, FSR pas étalonnés | L'intensité dose la position |
+| Courant > 4 A pendant 0,2 s | Relâche de 5 % et ne resserre pas avant un autre geste |
 
-Paquet radio prévu (identique dans les deux programmes, dans un fichier commun `paquet_emg.h`) :
+Au démarrage, les servos sont **relâchés** : taper `a` pour les activer. Autres commandes : `x` relâcher, `g 2 50` geste au clavier, `o` et `f`
+angles des doigts (E4), `k` capteurs de force (E5), `t` et `n` cylindre (E5), `j` journal, `i` infos, `b` retour au brassard.
+
+### Apprendre les gestes (E9)
 
 ```
-struct PaquetEMG {      // ≈ 8 octets
-  uint8_t  groupe;      // numéro du groupe, identique des deux côtés (comme le gant d'E-02)
-  uint16_t numero;      // compteur, pour détecter les paquets perdus
-  uint8_t  geste;       // 0 repos, 1 ouvrir, 2 fermer, 3 pince, 4 pointer
-  uint8_t  intensite;   // 0 à 100 %
-  uint8_t  qualite;     // bits : contact douteux canal 1 / 2 / 3, saturation
-  uint8_t  batterie;    // % estimé
-  uint8_t  mode;        // 0 usage, 1 entraînement
-};
+pip install pyserial
+python logiciel/enregistrer.py V01 --port COM5
+python logiciel/entrainer.py donnees/V01_*.csv
+python logiciel/entrainer.py donnees/V01_*.csv --exporter
 ```
 
-### Main : fonctions à écrire
+L'écran annonce chaque geste, dans un ordre au hasard. Le taux est calculé en gardant chaque répétition de côté à tour de rôle. Le code du volontaire
+est obligatoirement de la forme V01 : **un nom est refusé**. Le dossier `donnees/` n'est pas publié (`.gitignore`). L'analyse discriminante est écrite
+en Python simple : ni numpy ni scikit-learn à installer.
 
-| Fonction | Rôle |
-|---|---|
-| `recevoirPaquet()` | Rappel ESP-NOW : vérifie le groupe, note l'heure de réception |
-| `appliquerGeste(geste, intensite)` | Postures : ouvrir (0 % partout), fermer (100 % × intensité), pince (pouce + index ≈ 65 %, autres fléchis), pointer (index tendu, autres pliés) |
-| `commandeDeuxSites(c1, c2)` | Mode phase 3 : vitesse de fermeture ∝ (canal 1 − canal 2) au-dessus des seuils |
-| `regulerForce()` | Arrête la fermeture quand la force FSR atteint la cible (fonction de l'intensité) |
-| `surveillerCourant()` | INA219 : au-delà de la limite (départ 4 A), relâche de 5 % et signale |
-| `verifierLiaison()` | Plus de paquet depuis 300 ms → garde la position |
-| `avancerVersCible()` | Mouvement fluide toutes les 20 ms (comme E-02) |
-| `ecrireServo(doigt, pourcent)` | Seule fonction qui parle au PCA9685 (impulsions 500-2 500 µs) |
-| `calibrerDoigts()` | Angles 0 % et 100 % de chaque doigt au clavier, en mémoire |
-| `relayerVersPC()` | Transmet les données d'entraînement et le journal (CSV) par USB |
+### Mise en route sans matériel (S0)
 
-### Logiciel du PC (Python)
+`MODE_SIMULATION true` dans les deux programmes, deux ESP32 seuls suffisent. Brassard : taper `c`, puis `e 80 0 0`, `e 0 80 0` pendant la phase des
+contractions, puis `e 60 5 0` (fermer), `e 5 60 0` (ouvrir), `e 100 0 0` (contact douteux). Main : `g 2 50`, `c 5` (courant trop fort).
+Bibliothèque à installer : `Adafruit PWM Servo Driver Library`. INA219 et HX711 sont lus directement.
 
-`enregistrer.py` (consignes à l'écran, étiquetage des fenêtres, fichiers CSV nommés par code de volontaire),
-`entrainer.py` (scikit-learn `LinearDiscriminantAnalysis`, validation croisée par répétition, matrice de
-confusion), `exporter.py` (écrit `modele_lda.h` : moyennes, écarts-types, poids, biais).
+### Limites connues
 
-### Bibliothèques prévues
+- Au repos complet, le signal est très faible : si le 50 Hz y domine, le contact peut être déclaré douteux à tort. Seuil à régler en E2.
+- « Bruit au repos trop fort » (`docs/calculs.md` § 4.6) n'est pas surveillé en continu : refaire la calibration si la sueur change le signal (E12).
+- Sans INA219, la limite de courant ne protège pas les servos : le programme l'annonce au démarrage.
+- `paquet_emg.h` existe en deux copies : les changer ensemble.
 
-Cœur Arduino-ESP32 (même version que E-02, à noter au moment d'écrire le code ; attention, l'API ESP-NOW a
-changé entre les versions 2.x et 3.x) ; Adafruit PWM Servo Driver Library ; Adafruit INA219 ; HX711 (pour
-le cylindre) ; Preferences (incluse). PC : Python 3, pyserial, numpy, scikit-learn, matplotlib.
+### Tests
 
-Aucun mot de passe nécessaire (ESP-NOW sans Wi-Fi). Simulation : Wokwi, essai S0 (potentiomètres à la place
-des capteurs).
+`tests/test_emg.cpp` et `tests/test_doigts.cpp`, exécutés **par le compilateur** (`static_assert`) : coefficients et caractéristiques comparés à
+`docs/calculs.md`, contact, vote, garde de la position, trois niveaux de force sur un objet imaginaire, limite de courant. `tests/test_logiciel.py` :
+apprentissage sur des gestes inventés, et vérification qu'avec des étiquettes au hasard le taux reste proche du hasard (la validation ne triche pas).
 
 ## 11. Plan de réalisation
 
@@ -557,6 +534,7 @@ Améliorations déjà envisagées :
 |---|---|
 | 19/12/2026 | Création du dossier de conception : rapport (18 rubriques), calculs, nomenclature, fabrication, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit. |
 | 19/12/2026 | Relecture du dossier : calculs refaits (filtres, biquads, bruit, forces, budget : justes) ; délai estimé corrigé en ≈ 170 à 280 ms ; note sur la masse (E-02 estime ≈ 900 g) ; branchement du HX711 précisé ; extrapolation de l'autonomie ajoutée à E12. Aucun code repris ni écrit, donc rien à compiler. |
+| 25/12/2026 | Programmes du brassard et de la main, outils d'apprentissage et tests écrits. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : brassard 979 873 octets (74 %), main 1 008 081 octets (76 %), simulations 991 268 et 1 004 865 octets ; tests de la logique réussis. Aucun essai, aucun matériel. |
 | À compléter | |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).

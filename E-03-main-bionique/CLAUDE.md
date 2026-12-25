@@ -18,8 +18,8 @@ réparables sur place.
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README 18 rubriques + docs). **Rien de commandé, rien de fabriqué, aucun
-essai, aucun programme écrit.** Tous les chiffres sont des estimations.
+Dossier de conception complet (README 18 rubriques + docs). **Programmes écrits le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -36,7 +36,7 @@ essai, aucun programme écrit.** Tous les chiffres sont des estimations.
   Essayé d'abord sur **fantôme** (générateur + diviseur 1 000:1), E0.
 - **Traitement** : fs = **2 000 Hz** par canal (ADC1 en mode continu, pas `analogRead()` en interruption) ;
   biquads passe-haut 20 Hz + coupe-bande 50 Hz (Q 30) ; fenêtres **200 ms**, pas **50 ms** ; caractéristiques
-  **MAV, WL, ZC, SSC** (12 valeurs) ; **LDA** entraînée en Python (scikit-learn), exportée dans
+  **MAV, WL, ZC, SSC** (12 valeurs) ; **LDA** entraînée en Python (écrite sans scikit-learn), exportée dans
   `modele_lda.h` ; seuil de repos + vote 2 sur 3 ; intensité = MAV / MAV_max. Caractéristiques calculées
   par le **même code** du brassard en entraînement et en usage.
 - **Qualité du contact** : saturation, part du 50 Hz (Goertzel), bruit au repos → LED + bit « contact
@@ -46,7 +46,7 @@ essai, aucun programme écrit.** Tous les chiffres sont des estimations.
 - **Main** : InMoov (CC BY-NC) comme E-02, **PETG** + embouts **TPU**, 5 servos « 15 kg·cm » 180°
   500-2 500 µs (même modèle que E-02), poulies 10 mm (course ≈ 28 mm → ≈ 161°), fil tressé 30 kg. Canaux
   PCA9685 0-4 pouce → auriculaire, 5 réservé (comme E-02). Code de la main : reprendre l'architecture de
-  `E-02-bras-main/firmware/main_robotique_pca9685/` (pourcentages, `ecrireServo()`), pas encore fait.
+  `E-02-bras-main/firmware/main_robotique_pca9685/` (pourcentages, `ecrireServo()`) : fait.
 - **Force** : estimée pince ≈ 2,7 N, globale ≈ 23 N (40 % du blocage, frottements e^(−μθ)) ; objectifs
   ≥ 3 N et ≥ 15 N. Mesure : cylindre Ø 50 mm + cellule 5 kg + HX711 ; régulation par **FSR 402** (pouce
   GPIO 34, index GPIO 35) et courant **INA219 shunt 0,01 Ω, adresse 0x41** (PCA9685 en 0x40), limite 4 A.
@@ -56,6 +56,12 @@ essai, aucun programme écrit.** Tous les chiffres sont des estimations.
 - **Essais** : S0, E0 à E12 (`docs/essais.md`). Aucun essai sur une personne avant **E1** (sécurité).
   Volontaires codés V01…, pas de nom ni de visage dans le dépôt. Pas d'essai sur personne amputée sans
   cadre médical.
+
+## Programmes (écrits le 25/12/2026, jamais essayés)
+
+`firmware/brassard_emg/` (logique pure dans `emg.h`), `firmware/main_bionique/` (logique pure dans `doigts.h`), `logiciel/enregistrer.py` et
+`entrainer.py`. Détail et limites : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : brassard 979 873 octets (74 %), main 1 008 081 octets (76 %), simulations 991 268 et 1 004 865 octets ; tests de la logique réussis. `paquet_emg.h` : deux copies identiques. Tests dans `tests/`, ceux en C++ sont
+exécutés par le compilateur ; **les relancer après toute modification**. `donnees/` (signaux des volontaires) n'est JAMAIS publié.
 
 ## Budget
 
@@ -70,6 +76,6 @@ sur l'appareillage à Djibouti, accord des encadrants pour les essais sur volont
 
 ## Prochaines étapes
 
-1. Commander ; écrire `firmware/brassard_emg/` et `firmware/main_bionique/` + simulation Wokwi (S0).
+1. Commander ; essai S0 (simulation sur deux ESP32 seuls).
 2. Canal fait maison sur fantôme (E0), liste de sécurité (E1), premier EMG (E2).
 3. Un doigt imprimé, puis la main (E4, E5), puis ouvrir / fermer par les muscles (E6).

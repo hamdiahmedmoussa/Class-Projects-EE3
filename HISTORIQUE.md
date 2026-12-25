@@ -3,6 +3,12 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programmes de la main bionique (E-03)
+
+- Écrit : `E-03-main-bionique/firmware/` (brassard et main), `logiciel/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : brassard 979 873 octets (74 %), main 1 008 081 octets (76 %), simulations 991 268 et 1 004 865 octets ; tests de la logique réussis.
+- Les enregistrements des volontaires (`donnees/`) ne sont **jamais publiés** ; volontaires codés V01, V02…
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programmes du hoverboard magnétique (E-01)
 
 - Écrit : `E-01-hoverboard-magnetique/firmware/` (banc et télécommande) et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : banc 446 999 octets (34 %), planche 1 021 703 (77 %), simulation 431 131 (32 %), télécommande 962 129 (73 %) ; tests de la logique réussis.

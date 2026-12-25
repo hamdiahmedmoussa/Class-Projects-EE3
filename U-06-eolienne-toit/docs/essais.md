@@ -21,9 +21,9 @@ Règles pour tous les essais :
 
 - **Statut :** à faire
 - **But :** vérifier la machine à états du frein et le délestage avant d'avoir le matériel.
-- **Montage :** fonctions pures (`securite`, `charges`, moyennes du vent) compilées sur PC avec `g++` ;
-  simulation Wokwi : impulsions de l'anémomètre et du Hall par un générateur d'impulsions ou un bouton,
-  puissances et tension par des potentiomètres, frein et charges par des LED.
+- **Montage :** les scénarios du tableau sont déjà vérifiés par le compilateur (`tests/test_eolienne.cpp`). Reste à les voir sur un
+  ESP32 seul avec `MODE_SIMULATION true` : `w 18` tempête, `w 6` retour au calme, `z 1` anémomètre cassé, `z 2` capteur du rotor
+  cassé, `z 3` batterie débranchée (le rotor s'emballe), `r` réarmer.
 - **Méthode :** dérouler les scénarios du tableau.
 - **Critère de réussite :** toutes les lignes « OK ».
 

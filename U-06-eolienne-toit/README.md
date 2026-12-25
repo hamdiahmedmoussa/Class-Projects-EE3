@@ -221,7 +221,7 @@ la charge **secondaire** (ventilateur) n'est alimentée que s'il y a de l'énerg
          (1 m × 1 m)                        à aimants              triphasé        │   (éolien)  anti-retour  hybride      LiFePO4
                                                                                    │                          12 V        12,8 V 50 Ah
                                                     frein MOSFET (serré par défaut)┘                ▲             │
-                                                                                                    │             ├─► INA226 (batterie)
+                                                                                                    │             ├─► INA226 (batterie seule)
  Soleil ─► panneau 100 W ─► INA226 (solaire) ───────────────────────────────────────────────────────┘             │
                                                                                                                   ├─► charge prioritaire (LED)
                                                                                                                   └─► charge secondaire (ventilateur)
@@ -349,7 +349,7 @@ Panneau 100 W ─► fusible 10 A ─► shunt INA226 n°1 ─► entrée « PV 
 Régulateur hybride ─► sortie batterie ─► shunt INA226 n°2 ─► fusible 40 A (au plus près de la borne) ─► coupe-batterie ─► batterie LiFePO4 12,8 V 50 Ah
                    ─► sortie délestage ─► résistance de délestage fournie (sur support métallique, à l'ombre, ventilée)
 
-Batterie ─► fusible 10 A ─► répartiteur :
+Sortie batterie du régulateur, AVANT le shunt INA226 n°2 ─► fusible 10 A ─► répartiteur :
               ├─ fusible 2 A ─► convertisseur 12 V → 5 V ─► ESP32, capteurs
               ├─ fusible 5 A ─► module MOSFET n°1 ─► charge prioritaire (LED 12 V)
               └─ fusible 5 A ─► module MOSFET n°2 ─► charge secondaire (ventilateur 12 V)
@@ -361,6 +361,9 @@ Remarques :
   ont leur propre pont triphasé : du continu appliqué sur deux de ses bornes passe par ses diodes). **À
   vérifier sur la notice du modèle choisi** avant l'achat, et à l'essai E7. Si ce n'est pas possible :
   mesurer l'éolien côté alternatif (variante décrite dans `docs/calculs.md`, section 8).
+- **Répartiteur des charges côté régulateur du shunt n°2** (corrigé le 25/12/2026) : l'INA226 n°2 voit alors tout ce qui entre et
+  sort de la batterie. Branché directement sur la batterie, il laisserait passer la consommation des charges sans la compter, et le
+  niveau de charge calculé serait faux.
 - La **diode anti-retour** empêche la batterie de se vider dans le frein ou dans le générateur.
 - Le frein court-circuite la sortie du pont **avant** le shunt de l'INA228 : le fort courant de freinage
   ne traverse pas la mesure.
@@ -441,33 +444,21 @@ Photos de chaque étape : `docs/photos/` (**À compléter**).
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (aucune compilation, aucun test, aucune simulation n'a eu lieu ; le code, s'il vient d'un dépôt, sera cité avec son origine : dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`). Cette rubrique décrit l'architecture prévue et la liste des
-fonctions à écrire.
+Le programme est **écrit** (25/12/2026) dans [`firmware/eolienne_toit/`](firmware/eolienne_toit/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : éolienne 462 390 octets (35 %), station de vent 459 482 octets (35 %), simulation 409 794 octets (31 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec de vrais capteurs** : les seuils restent des estimations jusqu'aux essais.
 
-### Architecture
+**Un seul programme au lieu de deux :** avec `STATION_SEULE true` (dans `config.h`), c'est la station de vent de la campagne E1-E2 ;
+avec `false`, c'est l'éolienne complète. Les fichiers de mesure ont le même format.
 
-Deux programmes, sur la même carte au départ :
+### Ce qu'il fait
 
-1. `firmware/station_vent/` (étape 1) : station de mesure seule (anémomètre, girouette, horloge, microSD,
-   OLED). Elle tourne des mois pendant la campagne de vent.
-2. `firmware/eolienne_toit/` (étapes 4 à 9) : reprend la station et ajoute les mesures électriques, la
-   vitesse du rotor, le frein, les charges et les compteurs jour / nuit.
-
-Organisation du code de `eolienne_toit` :
-
-| Fichier | Contenu |
-|---|---|
-| `eolienne_toit.ino` | `setup()`, `loop()` : tâches périodiques avec `millis()` (pas de `delay()`) |
-| `parametres.h` | Seuils (vent, vitesse, tension, SoC), coefficients d'étalonnage, rapport de transmission |
-| `config.h` | **Non publié** (dans `.gitignore`) : nom et mot de passe Wi-Fi. Modèle publié : `config_exemple.h` |
-| `vent.h / .cpp` | Comptage des impulsions (interruption), vitesse sur 1 s, rafale sur 3 s, moyennes 1 min et 10 min, écart-type (turbulence), direction |
-| `rotor.h / .cpp` | Vitesse du rotor (interruption Hall), λ calculé |
-| `energie.h / .cpp` | Lecture INA228 / INA226, puissances, compteurs Wh éolien jour / nuit, solaire, batterie, état de charge (comptage des Ah) |
-| `soleil.h / .cpp` | Calcul de l'heure du lever et du coucher du soleil (latitude, longitude, date) |
-| `securite.h / .cpp` | Machine à états du frein (logique pure, testable sur PC) |
-| `charges.h / .cpp` | Délestage des charges prioritaire / secondaire (logique pure, testable sur PC) |
-| `journal.h / .cpp` | Écriture CSV sur microSD (1 ligne par minute, 1 fichier par jour), journal des événements |
-| `affichage.h / .cpp` | Écran OLED (vent, rotor, W, Wh nuit, état) |
+| Tâche | Période | Rôle |
+|---|---|---|
+| Mesures et frein | 1 s | Vent, rotor, tensions et courants, puis machine à états du frein, puis charges |
+| Statistiques du vent | 1 s | Rafale 3 s, moyenne et turbulence sur 10 min (fenêtre glissante) |
+| Journal | 60 s | Une ligne sur la carte SD : vent, écart-type, rafale, direction, puissances, état |
+| Événements | à chaque changement | Date, heure, état et cause : c'est la preuve de l'essai E12 |
+| Bilan | au lever du soleil | Énergie éolienne **de jour et de nuit**, solaire, vent moyen, freinages |
 
 ### Machine à états du frein
 
@@ -476,42 +467,73 @@ Organisation du code de `eolienne_toit` :
 | `DEMARRAGE` | Serré | Mise sous tension | Capteurs présents et cohérents depuis 30 s → `MARCHE` |
 | `MARCHE` | Desserré | Tout va bien | Un seuil dépassé → `FREIN_VENT_FORT` / `FREIN_SURVITESSE` / `FREIN_TENSION` |
 | `FREIN_VENT_FORT` | Serré | Vent moyen 10 min > 15 m/s ou rafale 3 s > 20 m/s | Vent moyen 10 min < 12 m/s **et** aucune rafale > 17 m/s pendant 10 min → `MARCHE` |
-| `FREIN_SURVITESSE` | Serré | Rotor > 250 tr/min, ou λ > 1,5 (rotor qui s'emballe) | Réarmement automatique après 30 min si le vent est redescendu ; après 3 déclenchements dans la journée : `DEFAUT` |
+| `FREIN_SURVITESSE` | Serré | Rotor > 250 tr/min, ou λ > 1,5 pendant 10 s au-dessus de 100 tr/min, par rapport au vent moyen d'une minute (rotor qui s'emballe) | Réarmement automatique après 30 min si le vent est redescendu ; après 3 déclenchements dans la journée : `DEFAUT` |
 | `FREIN_TENSION` | Serré | Tension du bus éolien > 40 V, ou batterie > 14,6 V, ou batterie > 50 °C | Retour sous les seuils pendant 5 min → `MARCHE` |
 | `MAINTENANCE` | Serré | Bouton (appui long) ou commande série | Appui long → `DEMARRAGE` |
 | `DEFAUT` | Serré | Capteur absent (INA, anémomètre muet alors que le rotor tourne, Hall muet alors que l'éolien produit) ; une carte SD pleine ou absente n'entraîne **pas** de défaut (simple alarme) | Réarmement **manuel** seulement |
 
-### Fonctions à écrire
+Précisions ajoutées en écrivant le programme :
 
-- Vent : `isrAnemometre()`, `lireVitesseInstantanee()`, `calculerRafale3s()`, `calculerMoyennes()`,
-  `calculerTurbulence()`, `lireDirection()` (table des 16 résistances de la girouette).
-- Rotor : `isrHall()`, `lireVitesseRotor()`, `calculerLambda()`.
-- Énergie : `initCapteursPuissance()`, `lirePuissances()`, `integrerEnergies()`, `estNuit()`,
-  `etatDeCharge()`, `recalerSocBatteriePleine()`.
-- Soleil : `heureLeverCoucher(date, latitude, longitude)` (algorithme simplifié de la NOAA).
-- Sécurité : `evaluerSecurite(mesures)` (renvoie l'état), `appliquerFrein(etat)`, `verifierCapteurs()`.
-- Charges : `deciderCharges(soc, tension, production)`, `appliquerCharges()`.
-- Journal : `ouvrirFichierDuJour()`, `ecrireLigneMinute()`, `ecrireEvenement()`.
-- Divers : `afficherEcran()`, `traiterCommandeSerie()` (commandes `i` infos, `m` maintenance, `r`
-  réarmement, `c` étalonnage), chien de garde (`esp_task_wdt`).
+- **λ se compare au vent d'une minute**, pas au vent instantané : dans une accalmie, le rotor continue sur sa lancée et λ monte sans danger.
+- Le frein ne se desserre que si **aucun** seuil n'est dépassé, quel que soit l'état : un frein serré pour la tension reste serré par vent fort.
+- `DEFAUT` est **gardé en mémoire** : une coupure de courant ne l'efface pas.
+- Délais avant `DEFAUT` : mesure électrique absente 10 s, anémomètre muet 30 s (rotor au-dessus de 60 tr/min), capteur du rotor muet 10 s (production au-dessus de 5 W).
+- Alarme si le rotor dépasse 60 tr/min malgré le frein (voir `docs/calculs.md`, section 5).
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+### Fichiers
 
-Carte ESP32 (Arduino-ESP32, version 3.x), `INA228` et `INA226` (Rob Tillaart), `RTClib` (Adafruit),
-`OneWire` et `DallasTemperature`, `Adafruit_SSD1306` + `Adafruit_GFX`, `SD` et `Preferences` (fournies
-avec la carte ESP32).
+```
+firmware/eolienne_toit/
+  eolienne_toit.ino    tâches, sorties, écran, bouton, commandes
+  vent.h               fréquence, girouette, statistiques, lever et coucher du soleil   (logique pure, testée)
+  frein.h              machine à états et seuils du frein                               (logique pure, testée)
+  energie.h            batterie, usages prioritaires, bilan jour / nuit                 (logique pure, testée)
+  simulation.h         éolienne imaginaire                                              (logique pure, testée)
+  materiel.h           broches et capteurs
+  journal.h            fichiers CSV sur la carte SD
+  config.h             réglages (aucun mot de passe : pas de Wi-Fi)
+logiciel/analyse_vent.py     analyse des fichiers sur ordinateur (E2, E10, E11)
+tests/test_eolienne.cpp      tests de la logique
+tests/test_analyse_vent.py   tests de l'analyse
+```
 
-### Logiciel PC (prévu, dans `logiciel/`)
+### Mise en route
 
-Scripts Python d'analyse des fichiers CSV : distribution des vitesses et ajustement de Weibull, rose des
-vents, profil horaire jour / nuit, turbulence, courbe de puissance par la méthode des intervalles de
-0,5 m/s, énergie produite après le coucher du soleil. **Pas encore écrits.**
+1. Arduino IDE : carte **esp32 d'Espressif**, bibliothèques `OneWire`, `DallasTemperature`, `Adafruit SSD1306`, `Adafruit GFX Library`.
+   INA228, INA226 et DS3231 sont lus directement, sans bibliothèque.
+2. Laisser `MODE_SIMULATION true` et téléverser : un ESP32 seul suffit (1 minute simulée par seconde, frein toujours serré).
+   Taper `w 18` pour une tempête, `w 6` pour revenir au calme, `z 1`, `z 2`, `z 3` pour les pannes.
+3. Station de vent : `MODE_SIMULATION false`, `STATION_SEULE true`, puis régler l'horloge (`h`).
+4. Éolienne : `STATION_SEULE false`, puis attribuer les sondes (`l`, `p`).
 
-### Compiler, téléverser, simuler
+| Commande (Moniteur série) | Effet |
+|---|---|
+| `i` / `b` | Mesures / bilan de la journée en cours |
+| `m` / `r` | Maintenance (frein serré) / réarmer. Même effet avec le bouton, appui de 3 s |
+| `h 2026-12-25 14:30` | Régler l'horloge, à l'heure de Djibouti |
+| `c 0.667 0` | Étalonnage de l'anémomètre, v = a × f + b (essai E1) |
+| `l` / `p 2 1` | Liste des sondes / la sonde n° 2 est sur la batterie (1) ou dans le boîtier (2) |
 
-Arduino IDE 2 ou PlatformIO, carte « ESP32 Dev Module ». La logique pure (`securite`, `charges`,
-moyennes du vent) sera testée sur PC avec `g++` avant le téléversement. Simulation Wokwi : anémomètre et
-Hall remplacés par des générateurs d'impulsions (ou boutons), puissances par des potentiomètres.
+### Analyse sur ordinateur
+
+```
+python logiciel/analyse_vent.py CARTE_SD/2026-*.csv --bilans CARTE_SD/bilans.csv
+```
+
+Affiche la disponibilité, le vent moyen (jour, nuit), la loi de Weibull, la rose des vents, la turbulence, la rafale maximale, l'énergie
+estimée, la courbe de puissance par intervalles de 0,5 m/s et l'énergie des nuits (médiane et P80). Python 3 seul suffit.
+
+### Limites connues
+
+- **L'ESP32 ne sait pas si l'arrêt d'urgence est enfoncé** : il croit le frein desserré alors que le câblage le serre. C'est sans danger, mais l'état affiché est faux.
+- **Pas de détection d'un frein en panne quand il devrait être desserré** ; frein serré, l'alarme des 60 tr/min prévient.
+- La charge de la batterie est supposée à 50 % au premier démarrage ; elle devient juste après une charge complète.
+- Pas de Wi-Fi (consommation, exigence X11) : les données se lisent sur la carte SD.
+
+### Tests de la logique
+
+Les tests en C++ sont exécutés **par le compilateur** (`static_assert`) : ils reprennent tous les scénarios de la fiche E0 et une tempête simulée
+de 30 min. Les tests Python vérifient l'analyse, dont l'énergie estimée de `docs/calculs.md` (≈ 268 Wh par jour pour 5 m/s).
 
 ## 11. Plan de réalisation
 
@@ -542,7 +564,7 @@ Fiches détaillées (méthode, mesures, critère de réussite) : [`docs/essais.m
 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
-| E0 | Logique sur PC et Wokwi | Scénarios de vent, de vitesse et de tension simulés | Bonnes transitions du frein et des charges | À faire (quand le code existe) |
+| E0 | Logique sur PC, puis simulation sur ESP32 | Scénarios de vent, de vitesse et de tension simulés | Bonnes transitions du frein et des charges | Logique testée par le compilateur le 25/12/2026 ; simulation sur carte à faire |
 | E1 | Étalonnage de l'anémomètre | Côte à côte avec un anémomètre portatif, moyennes 1 min | Écart ≤ 0,5 m/s entre 3 et 15 m/s | À faire |
 | E2 | Campagne de vent sur le toit | Journal à 1 min, ≥ 3 mois | Vent moyen, Weibull, rose, profil jour/nuit, turbulence, rafale max | À faire |
 | E3 | Maquette 1/5 devant un ventilateur | Frein de Prony, tachymètre | Courbe Cp(λ) comparative ; meilleur recouvrement | À faire |
@@ -693,6 +715,7 @@ Pièces d'usure à avoir en réserve : courroie, 2 roulements, rivets, coupelles
 |---|---|
 | 11/12/2026 | Dossier de conception rédigé (README, calculs, matériel, fabrication, essais). Rien de commandé, rien de fabriqué, aucun essai. |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (puissance, Rayleigh/Weibull, efforts, mât, haubans : tout confirmé) ; couple côté générateur 1,3 → 1,2 N·m ; batterie 150 → 160 Wh/jour (même valeur que calculs.md) ; coefficient des haubans 4,5 → 4 ; énergie cinétique 760 → 750 J ; plage de Cp harmonisée (0,15-0,25) ; panneau 100 W ≈ 0,4 kWh/jour ; scénario défavorable 3 m/s, limite de Betz chiffrée et part du temps au-dessus de 10 m/s ajoutés ; lest de l'essai au sol : poussée de 1 100 N = rafale de 35 m/s (et non 25) ; fiches d'essais avec statut « à faire » ; point ouvert signalé sur les hauteurs du mât (calculs.md, section 6). Aucun code dans ce dossier : aucune compilation ni test. |
+| 25/12/2026 | Programme écrit (`firmware/eolienne_toit/`) avec ses tests, et outil d'analyse (`logiciel/`). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : éolienne 462 390 octets (35 %), station de vent 459 482 octets (35 %), simulation 409 794 octets (31 %) ; tests de la logique réussis. Schéma corrigé : les charges se branchent côté régulateur du shunt de la batterie. Aucun essai sur carte, aucun matériel. |
 | À compléter | Choix du toit et accord des services techniques |
 | À compléter | Station de vent en service (J1) |
 

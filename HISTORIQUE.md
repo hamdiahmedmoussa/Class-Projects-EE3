@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de l'éolienne de toit (U-06)
+
+- Écrit : `U-06-eolienne-toit/firmware/eolienne_toit/`, `logiciel/analyse_vent.py` et leurs tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : éolienne 462 390 octets (35 %), station de vent 459 482 octets (35 %), simulation 409 794 octets (31 %) ; tests de la logique réussis.
+- Décisions : un seul programme au lieu de deux (`STATION_SEULE` pour la campagne de vent) ; pas de Wi-Fi ; `DEFAUT` gardé en mémoire après une coupure ; bilan d'un lever de soleil au suivant.
+- Schéma corrigé : les charges se branchent côté régulateur du shunt de la batterie, sinon leur consommation n'est pas comptée.
+- Reste : essai E0 en simulation sur un ESP32 seul, puis E1 et E2 (station de vent).
+
 ## 25 décembre 2026 (suite) · Programme de la clim solaire (U-04) et CSV de U-02
 
 - Écrit : `U-04-clim-solaire-hybride/firmware/clim_maquette/` et `tests/test_clim.cpp`, même méthode que U-01 et U-02. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 210 508 octets (92 %), simulation 1 145 512 octets (87 %) ; tests de la logique réussis.

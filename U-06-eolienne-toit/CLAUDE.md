@@ -16,8 +16,8 @@ campagne de mesure du vent préalable**.
 
 ## Statut (19/12/2026)
 
-Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
-aucun programme écrit.** Tous les chiffres sont des estimations.
+Conception : dossier complet rédigé (README + docs). **Programme écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -65,12 +65,13 @@ I²C 21/22 (INA228 0x40 éolien, INA226 0x41 solaire, INA226 0x44 batterie, DS32
 anémomètre 27 ; girouette 35 ; Hall rotor 34 ; 1-Wire 4 ; frein 25 (HIGH = desserré) ; charge
 prioritaire 26 ; secondaire 33 ; bouton 32 ; microSD 18/19/23/5 ; LED 2.
 
-## Programme (pas encore écrit)
+## Programme (écrit le 25/12/2026, jamais essayé sur une carte)
 
-Deux programmes : `firmware/station_vent/` puis `firmware/eolienne_toit/`. Architecture, machine à états
-du frein (DEMARRAGE, MARCHE, FREIN_VENT_FORT, FREIN_SURVITESSE, FREIN_TENSION, MAINTENANCE, DEFAUT) et
-liste des fonctions : README, rubrique 10. Logique pure testable sur PC (`g++`). Wi-Fi dans `config.h`
-non publié. Analyse Python prévue dans `logiciel/`.
+`firmware/eolienne_toit/` : un seul programme, `STATION_SEULE true` pour la campagne de vent (E1-E2). Logique pure dans `vent.h`, `frein.h`
+(seuils), `energie.h`, `simulation.h` (fonctions `constexpr`) ; détail et limites : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : éolienne 462 390 octets (35 %), station de vent 459 482 octets (35 %), simulation 409 794 octets (31 %) ; tests de la logique réussis.
+Tests : `tests/test_eolienne.cpp`, exécutés par le compilateur (`static_assert`) ; **les relancer après toute modification** de la logique.
+Analyse : `logiciel/analyse_vent.py` (Python sans bibliothèque), tests dans `tests/test_analyse_vent.py`.
+Pas de Wi-Fi, donc pas de mot de passe : `config.h` est publié. Schéma corrigé : charges branchées **côté régulateur** du shunt batterie.
 
 ## Budget
 
@@ -88,6 +89,6 @@ générateur (fiches) ; essais faits.
 ## Prochaines étapes
 
 1. Faire relire le dossier par les encadrants ; choisir le toit et obtenir l'accord.
-2. Commander la station de vent, écrire `station_vent`, faire E1 puis lancer E2 au plus tôt.
+2. Commander la station de vent, téléverser avec `STATION_SEULE true`, faire E1 puis lancer E2 au plus tôt.
 3. Pendant la campagne : maquette (E3), choix du générateur et du régulateur (lire les fiches), banc E4,
    frein E5, chaîne E7.

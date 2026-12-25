@@ -346,7 +346,7 @@ Panneau ─► fusible 1 A ─► abaisseur 5-60 V → 5 V (XL7015 ou LM2596HV) 
 - La cellule n'alimente **que** la surveillance (≈ 20 mA en moyenne) : elle ne sert jamais au froid.
   **Fusible 2 A** sur sa sortie (une cellule 26650 peut débiter plusieurs dizaines d'ampères en court-circuit) ;
   charge **LiFePO4 uniquement** (3,6 V) ; cellule à l'ombre dans le boîtier (charge à éviter au-dessus
-  de ≈ 45 °C : valeur de la fiche à vérifier ; le logiciel pourra couper la charge si `BOITIER` est trop chaud).
+  de ≈ 45 °C : valeur de la fiche à vérifier ; aucune sortie ne permet au programme de couper cette charge).
 - **Masse commune** : le − du panneau (après le shunt, côté choisi pour l'INA228), le − de l'abaisseur
   et le GND de l'ESP32 se rejoignent en un seul point.
 
@@ -397,31 +397,18 @@ Procédure complète, réglages et contrôles : [`docs/fabrication.md`](docs/fab
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Il le sera à l'arrivée des capteurs, en commençant par une
-version de simulation sur Wokwi. Voici l'architecture prévue.
+Le programme est **écrit** (25/12/2026) dans [`firmware/frigo_vaccins/`](firmware/frigo_vaccins/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 218 313 octets (92 %), simulation 1 142 938 octets (87 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec de vrais capteurs** : il ne prouve rien sur la conservation des produits.
 
-### Architecture
+### Ce qu'il fait
 
-Un seul programme Arduino sur l'ESP32, avec **deux régimes** :
+Deux régimes, choisis d'après la tension du panneau (jour au-dessus de 12 V, nuit sous 8 V pendant 1 min) :
 
-- **Jour** (le panneau alimente le 5 V) : ESP32 éveillé, tâches périodiques avec `millis()` (pas de
-  `delay()` long), Wi-Fi et page web actifs.
-- **Nuit / sans soleil** (sur la cellule) : veille profonde, réveil **toutes les 5 min** (minuterie)
-  ou par le bouton ; mesure, enregistrement, contrôle des alarmes, puis retour en veille. L'état
-  (alarmes en cours, cumuls) est gardé en mémoire RTC entre deux réveils.
+- **Jour :** ESP32 éveillé, Wi-Fi et page web actifs, températures toutes les 10 s, énergie toutes les secondes.
+- **Nuit ou sans soleil :** l'ESP32 dort et se réveille **toutes les 5 min** pour mesurer, enregistrer et vérifier les alarmes. Le bouton et
+  l'ouverture du couvercle le réveillent aussi. Si une alarme sonne, il se réveille chaque minute. Le Wi-Fi reste coupé.
 
-| Tâche | Période (jour) | Rôle |
-|---|---|---|
-| Mesure des températures | 10 s | 2 × TMP117, 7 × DS18B20, décalages d'étalonnage, rejet des valeurs incohérentes |
-| Mesure de l'énergie | 1 s | INA228 : tension, courant, puissance du panneau vers le compresseur ; énergie cumulée |
-| Autorisation du compresseur | 10 s | Logique ci-dessous ; **seule** fonction qui touche au relais |
-| Alarmes | 10 s (5 min la nuit) | Seuils + temporisations, cumul du temps hors plage |
-| Stock de froid | 60 s | Estimation de la glace (températures, jauge saisie à la main) et des heures d'autonomie restantes |
-| Enregistrement | 5 min | Ligne CSV dans la mémoire flash (LittleFS) ; bilan du jour à minuit |
-| Page web | en continu | Mesures, courbes du jour, alarmes, téléchargement du CSV |
-| Écran | 2 s (éteint la nuit) | Température « produit », état de la glace, alarme |
-
-**Autorisation du compresseur (logique « pure », testable sur ordinateur) :**
+**Autorisation du compresseur (`froid.h`) :**
 
 ```
 autoriser = capteurs valides
@@ -433,17 +420,19 @@ Sinon : relais excité = compresseur interdit.  En cas de doute (capteur absent)
 Le thermostat mécanique reste en série dans tous les cas.
 ```
 
-**Alarmes prévues :**
+**Alarmes :**
 
 | Alarme | Condition | Réaction |
 |---|---|---|
-| **GEL** (critique) | T_produit < +2,0 °C pendant 5 min, ou T_compartiment (air) < +1,0 °C | Buzzer + LED rouge + message ; compresseur interdit |
-| **CHAUD** | T_produit > +8,0 °C pendant 30 min | Buzzer + LED rouge + message |
-| Pré-alerte | T_produit < +3,0 °C ou > +7,0 °C ; stock de glace < 25 % | LED clignotante, page web |
-| Limite de glace | T_limite_glace < −0,5 °C | Compresseur interdit (normal en fin de charge), noté au journal |
-| Défaut capteur | Sonde absente ou valeur impossible | LED + message ; compresseur interdit |
+| **GEL** (critique) | T_produit < 2 °C pendant 5 min, ou air du compartiment < 1 °C | Buzzer, LED rouge, page ; compresseur interdit |
+| **CHAUD** | T_produit > 8 °C pendant 30 min | Buzzer, LED rouge, page |
+| Sonde absente | PRODUIT, LIMITE ou FOND muette, ou les deux TMP117 | Buzzer, LED rouge ; compresseur interdit |
+| Fond trop froid | T_fond ≤ 2,5 °C | Buzzer, LED rouge ; compresseur interdit |
 | Couvercle ouvert | Plus de 2 min | Bip |
-| Cellule faible | Tension < 3,0 V | Message |
+| Pile faible, pré-alerte (< 3 ou > 7 °C), moins de 25 % de glace, horloge pas réglée | | LED rouge clignotante, page |
+
+Le bouton (ou la page) **coupe le son, pas l'alarme**. Une alarme qui disparaît puis revient sonne de nouveau. Chaque alarme est notée dans
+`evenements.csv`.
 
 On garde aussi, comme les enregistreurs 30 jours utilisés dans la chaîne du froid, le **cumul de minutes
 hors plage** par jour. Les seuils de ces enregistreurs (OMS, PQS E006) serviront de référence : **à
@@ -451,60 +440,56 @@ vérifier**. Nos seuils (gel < 2 °C pendant 5 min, chaud > 8 °C pendant 30 min
 **plus stricts** que ceux de ces enregistreurs (qui tolèrent des durées plus longues et un gel
 légèrement sous 0 °C : valeurs à relever dans la norme) : on préfère une fausse alarme à un vaccin abîmé.
 
-### Fichiers prévus
+### Fichiers
 
 ```
 firmware/frigo_vaccins/
-  frigo_vaccins.ino      boucle principale, régimes jour / nuit
-  capteurs.h             TMP117, DS18B20 (adresses, décalages), contrôle de cohérence
-  energie.h              INA228 : puissance, énergie du jour
-  compresseur.h          autoriserCompresseur() : logique pure, testable
-  alarmes.h              seuils, temporisations, cumuls : logique pure, testable
-  stock_froid.h          estimation de la glace et de l'autonomie restante : logique pure
-  journal.h              fichiers CSV dans LittleFS, bilan du jour
-  page.h                 page web et réponse JSON /etat
-  alerte_sms.h           option : module 4G
-  config.exemple.h       modèle de configuration (publié)
-  config.h               vraie configuration : Wi-Fi, numéros, mots de passe — NON publié (.gitignore)
-  diagram.json           montage Wokwi
+  frigo_vaccins.ino      régimes jour et nuit, sommeil, relais, signaux, page web
+  froid.h                compresseur et alarmes, avec leurs seuils             (logique pure, testée)
+  bilan.h                glace, autonomie, bilan du jour, jour ou nuit         (logique pure, testée)
+  simulation.h           réfrigérateur imaginaire                              (logique pure, testée)
+  materiel.h             broches et capteurs
+  journal.h              fichiers CSV
+  page.h                 page du téléphone
+  securite.h             mots de passe (copie de celle de U-10)
+  config.exemple.h       modèle de réglages (publié) ; config.h, le vrai, n'est jamais publié
 tests/
-  test_compresseur.cpp, test_alarmes.cpp, test_stock_froid.cpp   tests sur ordinateur (g++)
+  test_frigo.cpp         tous les tests de la logique
 ```
 
-### Fonctions à écrire
+### Mise en route
 
-| Fonction | Rôle |
-|---|---|
-| `lireTemperatures()` | Toutes les sondes, décalages d'étalonnage (E1), valeur rejetée si absente ou incohérente |
-| `lireEnergie()` | INA228 : tension, courant, puissance, énergie cumulée du jour |
-| `autoriserCompresseur(etat)` | Logique ci-dessus ; renvoie vrai / faux et la raison (pour le journal) |
-| `commanderRelais(bool)` | **La seule** fonction qui touche au relais ; applique l'anti-court-cycle |
-| `verifierAlarmes()` | Seuils, temporisations, cumul hors plage, acquittement par le bouton |
-| `signalerAlarme(type)` | Buzzer, LED, page web, SMS (option) ; une seule fois par événement |
-| `estimerStockFroid()` | Glace restante (profil de températures du bain, dernière lecture de la jauge) et heures d'autonomie ≈ stock / (UA × (T_ext − 2 °C)) |
-| `bilanDuJour()` | Énergie consommée, heures de marche du compresseur, minutes hors plage, T min / max, ouvertures |
-| `enregistrerLigne()` | Ligne CSV toutes les 5 min ; anciens fichiers effacés au-delà de 90 jours |
-| `servirEtat()` | JSON pour la page web |
-| `entrerVeille()` / `reveil()` | Passage jour / nuit, sauvegarde de l'état en mémoire RTC |
-| `envoyerSMS(texte)` | Option : message d'alarme |
+1. Arduino IDE : carte **esp32 d'Espressif**, bibliothèques `OneWire`, `DallasTemperature`, `Adafruit SSD1306`, `Adafruit GFX Library`.
+   TMP117, INA228 et DS3231 sont lus directement, sans bibliothèque.
+2. Copier `config.exemple.h` en `config.h` et changer les **deux mots de passe**.
+3. Laisser `MODE_SIMULATION true` : un ESP32 seul suffit, une journée dure 24 min, le relais n'est pas commandé. Wi-Fi « Frigo-vaccins »,
+   puis `http://192.168.4.1`. Au Moniteur série : `s` plus de soleil, `d` sonde débranchée, `g` produit à 1,5 °C, `o` couvercle ouvert.
+4. Avec le montage : `MODE_SIMULATION false`, vérifier `RELAIS_ACTIF_HAUT` au multimètre, régler l'heure depuis la page, puis `l` et `p`
+   pour dire quelle sonde est où (1 PRODUIT, 2 LIMITE, 3 FOND, 4 HAUT, 5 COFFRE, 6 EXT, 7 BOITIER).
 
-### Bibliothèques prévues
+La page affiche aussi **la mesure promise** : le temps passé entre 2 et 8 °C depuis le dernier arrêt du compresseur. Le compteur se fige dès que
+le produit sort de la plage.
 
-Carte **ESP32 d'Espressif** (même version que les autres projets du dépôt ; à noter à l'installation).
-Bibliothèques : `SparkFun TMP117` (ou équivalent), `OneWire` et `DallasTemperature`, une bibliothèque
-INA228 (par exemple celle de Rob Tillaart ou d'Adafruit), `RTClib` d'Adafruit (DS3231),
-`Adafruit SSD1306` + `Adafruit GFX`. `WebServer`, `LittleFS` et `Preferences` sont fournies avec la
-carte ESP32. **Versions : À compléter** à l'installation.
+### Choix faits en écrivant le programme
 
-**Mots de passe :** Wi-Fi, numéros de téléphone et accès à la page dans `config.h`, **jamais publié**
-(le dépôt est public).
+- **Alarme GEL la nuit :** avec un réveil toutes les 5 min **puis** 5 min de confirmation, l'alarme serait arrivée au bout de 10 min (exigence X8 :
+  5 min). Le programme compte donc tout l'intervalle écoulé dès la première mesure sous 2 °C : une seule mesure suffit la nuit.
+- **30 jours de mesures au lieu de 90 :** ≈ 30 ko par jour pour ≈ 1,4 Mo de mémoire. Les bilans et les alarmes ne sont pas effacés.
+- **La réserve de glace est une estimation**, recalée quand la glace atteint la sonde LIMITE, quand le haut du bain se réchauffe, ou quand on
+  saisit la lecture de la jauge sur la page.
 
-### Simulation Wokwi
+### Limites connues
 
-Wokwi n'a ni TMP117 ni INA228 : on simule le compartiment et le bain avec des **DS18B20** dont on
-change la température à la main, la puissance du panneau avec un **potentiomètre**, le relais avec
-une **LED** ou un module relais, le DS3231 avec un **DS1307**. Une « horloge accélérée » (1 h simulée
-en 1 min) permet de dérouler une journée et une nuit. Le mode simulation se choisit dans `config.h`.
+- **La nuit, pas de message sur le téléphone :** le Wi-Fi est coupé. Il faut entendre le buzzer. Le SMS (option) n'est pas écrit : il dépend du
+  module et du réseau mobile sur le site.
+- **Une sonde vitale en panne interdit le compresseur** : c'est le choix du dossier (pas de risque de gel), mais il faut réparer avant que la glace soit épuisée.
+- Le programme ne coupe pas la charge de la pile si le boîtier est trop chaud : aucune sortie ne la commande.
+
+### Tests de la logique
+
+Les tests sont exécutés **par le compilateur** (`static_assert`, ≈ 1 min) : scénarios de la fiche E0, puis trois jours de soleil suivis d'un panneau
+couvert jusqu'à la sortie de la plage. Dans ce **modèle** (pas une mesure), la réserve tient entre 48 et 90 h à 35 °C, comme l'estimation de
+`docs/calculs.md`. Commande dans l'en-tête de `tests/test_frigo.cpp`.
 
 ## 11. Plan de réalisation
 
@@ -722,6 +707,7 @@ une compétence locale (dimensionnement, mesure, entretien) utile pour les appar
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits (UA 0,68 W/K, 22,5 W à 35 °C, 14,5 kg de glace, autonomie 59-71 h et 47-58 h, 0,47 mm/kg, T compartiment 4,4-5,3 °C : tous confirmés) ; corrigés : volume d'XPS 0,43 → 0,36 m³ (13 panneaux + marge), autonomie avec UA +50 % 47 → 48 h, glace pour 72 h (≈ 15 kg à 35 °C, ≈ 19 kg à 43 °C, et non « ≈ 20 kg »), température sans manchon ≈ 3,5-4,2 °C (et non 3 °C), équivalence glace/batterie précisée (COP) ; ajouts : bilan thermique sur 24 h (`calculs.md` 4 bis), pressions et GWP du R134a, fusibles (cellule 2 A, un par panneau), mise en garde sur l'unité « batterie » sur panneau, propylène-glycol, rubrique 13 réécrite (tableau des risques, règles d'essai, arrêt d'urgence), critères E1/E4/E5/E6 alignés sur `docs/essais.md`, statut « À faire » sur chaque fiche d'essai. Aucun code dans ce projet (rien à tester). |
+| 25/12/2026 | Programme écrit (`firmware/frigo_vaccins/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 218 313 octets (92 %), simulation 1 142 938 octets (87 %) ; tests de la logique réussis. Aucun essai sur carte, aucun matériel. |
 | À compléter | Avis des encadrants sur le dossier |
 | À compléter | Frigoriste trouvé ; choix final du compresseur (BD35F ou BD50F) et du fluide |
 | À compléter | Commande du matériel |

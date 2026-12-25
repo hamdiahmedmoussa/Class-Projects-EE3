@@ -15,8 +15,8 @@ Vigilance : **charge du fluide par un professionnel**, **précision du contrôle
 
 ## Statut (19/12/2026)
 
-Conception : dossier complet rédigé et relu/corrigé le 19/12/2026 (README 18 rubriques + docs ; calculs refaits avec python3 : voir journal, rubrique 17). **Rien de commandé, rien de fabriqué, aucun essai,
-aucun programme écrit.** Tous les chiffres sont des estimations.
+Conception : dossier complet rédigé et relu/corrigé le 19/12/2026 (README 18 rubriques + docs ; calculs refaits avec python3 : voir journal, rubrique 17). **Programme écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -61,11 +61,13 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
 I²C 21/22 ; 1-Wire 4 ; relais NF 26 ; ventilateur intérieur (option) 27 ; buzzer 25 ; LED rouge 33 ;
 LED verte 13 ; bouton 32 ; contact couvercle 14 ; tension cellule 35 ; SMS (option) 16/17.
 
-## Programme (pas encore écrit)
+## Programme (écrit le 25/12/2026, jamais essayé sur une carte)
 
-Architecture, régimes jour / nuit, liste des fonctions : README, rubrique 10. Logique pure
-(`compresseur.h`, `alarmes.h`, `stock_froid.h`) testable sur PC avec `g++`. Mots de passe et numéros
-dans `config.h` non publié. Commencer par la simulation Wokwi (E0).
+`firmware/frigo_vaccins/` : logique pure dans `froid.h` (compresseur, alarmes, seuils), `bilan.h`, `simulation.h` (fonctions `constexpr`) ;
+matériel dans `materiel.h` ; choix et limites : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 218 313 octets (92 %), simulation 1 142 938 octets (87 %) ; tests de la logique réussis.
+Tests : `tests/test_frigo.cpp`, exécutés par le compilateur (`static_assert`, ≈ 1 min) ; **les relancer après toute modification** de la logique.
+La nuit : sommeil de 5 min, Wi-Fi coupé ; la durée écoulée est passée aux fonctions, donc une seule mesure sous 2 °C déclenche l'alarme GEL.
+SMS non écrit (option). `config.h` n'est pas publié.
 
 ## Budget
 
@@ -84,6 +86,6 @@ Programme élargi de vaccination ; essais faits.
 
 1. Faire relire le dossier par les encadrants ; trouver un frigoriste et valider avec lui compresseur,
    fluide et unité électronique.
-2. Commander l'électronique, écrire la simulation Wokwi (E0), puis E1 et E12.
+2. Commander l'électronique, faire E0 (simulation sur un ESP32 seul), puis E1 et E12.
 3. Construire le caisson (E2) et le bain, faire E3 et E4 **avec de la glace de congélateur** avant de
    commander le circuit frigorifique.

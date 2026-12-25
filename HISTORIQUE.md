@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme du réfrigérateur à vaccins (U-07)
+
+- Écrit : `U-07-frigo-vaccins/firmware/frigo_vaccins/` et `tests/test_frigo.cpp`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 218 313 octets (92 %), simulation 1 142 938 octets (87 %) ; tests de la logique réussis.
+- Corrections du dossier : la nuit, une seule mesure sous 2 °C déclenche l'alarme GEL (sinon 10 min au lieu de 5) ; 30 jours de mesures au lieu de 90 (mémoire) ; le programme ne peut pas couper la charge de la pile.
+- La nuit, le Wi-Fi est coupé : l'alarme sonne sur place seulement. SMS non écrit (option).
+- Reste : essai E0 en simulation sur un ESP32 seul, puis E1 et E12.
+
 ## 25 décembre 2026 (suite) · Programme de l'éolienne de toit (U-06)
 
 - Écrit : `U-06-eolienne-toit/firmware/eolienne_toit/`, `logiciel/analyse_vent.py` et leurs tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : éolienne 462 390 octets (35 %), station de vent 459 482 octets (35 %), simulation 409 794 octets (31 %) ; tests de la logique réussis.

@@ -24,8 +24,9 @@ Règles pour tous les essais :
 - **Statut : À faire** (aucune mesure, aucun résultat).
 
 - **But :** vérifier la logique du programme avant d'avoir le matériel.
-- **Montage :** `firmware/frigo_vaccins/` avec `diagram.json` (DS18B20 = sondes, potentiomètre =
-  puissance du panneau, LED = relais et alarmes), horloge accélérée (1 h = 1 min).
+- **Montage :** un ESP32 seul (réel ou Wokwi) avec `firmware/frigo_vaccins/` et `MODE_SIMULATION true`, horloge accélérée
+  (1 h = 1 min). Touches : `s` plus de soleil, `d` sonde LIMITE débranchée, `g` produit à 1,5 °C, `o` couvercle ouvert, `a` couper
+  le son. Les seuils sont déjà vérifiés par le compilateur ; le sommeil de la nuit ne se teste qu'avec le vrai montage (E12).
 - **Méthode :** dérouler les scénarios du tableau.
 - **Critère de réussite :** toutes les décisions conformes ; jamais deux autorisations du compresseur
   à moins de 5 min (simulées) ; alarme GEL en ≤ 5 min simulées.

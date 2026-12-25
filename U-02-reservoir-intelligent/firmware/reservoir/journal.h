@@ -33,7 +33,9 @@ void ajouterLigne(const char* chemin, const char* entete, const char* ligne) {
     return;
   }
   if (nouveau) f.println(entete);
-  f.println(ligne);
+  String texte = ligne;               // ces lignes ne contiennent pas d'autre point que celui des nombres
+  texte.replace('.', SIGNE_DECIMAL);
+  f.println(texte);
 }
 
 /** Efface les fichiers les plus vieux (les noms se trient comme les dates). */

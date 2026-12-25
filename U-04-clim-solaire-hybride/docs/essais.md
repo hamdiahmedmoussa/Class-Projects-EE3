@@ -20,8 +20,9 @@ Règles pour tous les essais :
 - **Statut :** à faire
 
 - **But :** vérifier la logique avant d'avoir le matériel.
-- **Montage :** `firmware/clim_maquette/` avec `diagram.json` (potentiomètres = puissances, DS18B20 et
-  DHT22 = températures, LED = sorties), horloge accélérée (1 h = 1 min).
+- **Montage :** un ESP32 seul (réel ou Wokwi) avec `firmware/clim_maquette/` et `MODE_SIMULATION true` : maquette
+  imaginaire, horloge accélérée (1 h = 1 min), aucune sortie commandée. Touches : `n` nuages, `d` capteur débranché,
+  `r` relais collé, `+` vitesse.
 - **Méthode :** dérouler une journée : lever du soleil, plein soleil, nuage de 20 min, fin du soleil,
   soirée, glace épuisée (bac > 10 °C), capteur de la pièce débranché, batterie « vide ».
 - **Critère de réussite :** chaque transition de la machine à états se produit au bon moment ; jamais

@@ -429,6 +429,8 @@ tests/
 | `/bilans` | CSV : litres, kWh, **litres par kWh**, heures de pompage, **heures à vide évitées**, alarmes de chaque jour |
 | `/journal?jour=AAAA-MM-JJ` | CSV : mesures minute par minute |
 
+Les nombres des CSV ont une virgule décimale, pour Excel en français (`SIGNE_DECIMAL` dans `config.h`).
+
 Commandes : acquitter une alarme, arrêter ou reprendre la pompe, mettre l'horloge à l'heure du téléphone.
 
 ### Simulation

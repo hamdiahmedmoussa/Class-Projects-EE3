@@ -16,8 +16,8 @@ confié à un frigoriste qualifié**.
 
 ## Statut (19/12/2026)
 
-Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
-aucun programme écrit.** Tous les chiffres sont des estimations.
+Conception : dossier complet rédigé (README + docs). **Programme de la maquette écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -60,12 +60,14 @@ aucun programme écrit.** Tous les chiffres sont des estimations.
 I²C 21/22 ; 1-Wire 4 ; PZEM RX2 16 / TX2 17 ; glacière 25 ; relais réseau (NF) 26 ; pompe 27 ;
 ventilateur 14 ; résistance 33 ; débitmètre (option) 34 ; bouton 32 ; buzzer 23 ; LED IR 13.
 
-## Programme (pas encore écrit)
+## Programme (maquette écrite le 25/12/2026, jamais essayée sur une carte)
 
-Architecture, machine à états (NUIT, CHARGE_SOLAIRE, PRE_REFROIDISSEMENT, RESTITUTION, APPOINT_RESEAU,
-REFERENCE, DEFAUT) et liste des fonctions : README, rubrique 10. Logique pure (`froid.h`, `energie.h`,
-`indicateurs.h`) testable sur PC avec `g++`. Mots de passe dans `config.h` non publié. Commencer par la
-simulation Wokwi (E0).
+`firmware/clim_maquette/` : logique pure dans `froid.h` (machine à états et seuils), `energie.h`, `indicateurs.h`, `simulation.h`
+(fonctions `constexpr`) ; matériel dans `materiel.h` ; détail, règles et limites : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 210 508 octets (92 %), simulation 1 145 512 octets (87 %) ; tests de la logique réussis.
+Tests : `tests/test_clim.cpp`, exécutés par le compilateur (`static_assert`, ≈ 2 min) ; **les relancer après toute modification** de la logique.
+Ajouts au dossier : journée sans soleil → RESTITUTION à 10 h ; retour du soleil → CHARGE_SOLAIRE ; détection du relais réseau collé.
+Le programme ne peut pas couper la charge solaire (alerte seulement). `firmware/clim_piece/` (phase 3, infrarouge) : pas écrit, attend la
+marque du climatiseur. `config.h` n'est pas publié ; `MODE_SIMULATION` ne commande aucune sortie.
 
 ## Budget
 
@@ -82,4 +84,4 @@ la clim dans la consommation des ménages ; normales climatiques ; essais faits.
 
 1. Faire relire le dossier par les encadrants.
 2. Choisir la glacière (redémarrage automatique, compresseur, prix) et commander le matériel de mesure.
-3. Écrire la simulation Wokwi (E0) pendant l'attente du matériel, puis E1, E7, E2, E3 dans cet ordre.
+3. Essai E0 (simulation sur un ESP32 seul) pendant l'attente du matériel, puis E1, E7, E2, E3 dans cet ordre.

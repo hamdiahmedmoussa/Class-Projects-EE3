@@ -421,51 +421,46 @@ Procédure complète, réglages et contrôles : [`docs/fabrication.md`](docs/fab
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Il le sera à l'arrivée des capteurs, en commençant par une version
-de simulation sur Wokwi. Voici l'architecture prévue.
+Le programme de la **maquette** est **écrit** (25/12/2026) dans [`firmware/clim_maquette/`](firmware/clim_maquette/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 210 508 octets (92 %), simulation 1 145 512 octets (87 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec de vrais capteurs** : les seuils restent des estimations jusqu'aux essais.
+Le programme de la **pièce réelle** (phase 3, `clim_piece`) n'est pas écrit : il dépend de la marque du climatiseur (protocole infrarouge).
 
-### Architecture
-
-Un seul programme Arduino sur l'ESP32 de la maquette, en tâches périodiques avec `millis()` (pas de
-`delay()` long) :
+### Ce qu'il fait
 
 | Tâche | Période | Rôle |
 |---|---|---|
-| Mesure électrique | 1 s | 3 × INA226 (tension, courant, puissance, cumul en Wh), PZEM-004T (kWh réseau) |
-| Mesure des températures | 10 s | SHT31 (pièce, extérieur), DS18B20 (bac, aller, retour, batterie, boîtier), contrôle de cohérence |
-| État de charge de la batterie | 1 s | Comptage des ampères-heures (la tension d'une LiFePO4 est trop plate pour donner la charge), recalage à 100 % en fin de charge |
-| Décision d'énergie | 10 s | Solaire disponible ? Réseau à autoriser ou interdire ? |
-| Pilotage du froid | 10 s | Machine à états (ci-dessous) : compresseur, pompe, ventilateur |
-| Sécurités | 1 s | Anti-court-cycle du compresseur, températures maximales, capteur absent |
-| Charge simulée | 1 s | MLI de la résistance (profil fixe ou profil « journée ») |
-| Enregistrement | 60 s | Ligne CSV dans la mémoire flash (LittleFS) ; bilan du jour à minuit |
-| Page web | en continu | Mesures et bilans sur le téléphone |
-| Écran | 2 s | Température pièce, mode, part solaire du jour |
+| Mesure électrique | 1 s | 3 × INA226, PZEM-004T, charge de la batterie (comptage des ampères-heures) |
+| Pilotage | 1 s | Machine à états, compresseur, pompe, réseau, charge simulée, alarmes |
+| Températures | 10 s | 2 × SHT31, 5 × DS18B20 (une lecture ratée est tolérée pendant 45 s) |
+| Journal | 2 min | Ligne CSV dans la mémoire de l'ESP32, 12 derniers jours gardés |
+| Bilan du jour | à minuit | Part solaire, kWh achetés, degrés-heures, confort, glace estimée ; jamais effacé |
+| Page web / écran | en continu / 2 s | Téléphone et OLED |
 
-**Machine à états du froid :**
+### Machine à états du froid
 
 ```
  NUIT (21 h-8 h) : tout arrêté sauf l'ESP32
-   │ (soleil : P_solaire > 40 W ou batterie > 60 %, après 8 h)
-   ▼
- CHARGE_SOLAIRE : compresseur en marche (bac jusqu'à −4 °C, relance à −2 °C), pièce régulée à 25 °C
-   │ (12 h-15 h et soleil fort)            ▲ (15 h)
-   ▼                                       │
- PRE_REFROIDISSEMENT : pièce régulée à 23 °C, compresseur en marche
-   │ (plus de soleil : P_solaire < 20 W et batterie < 50 %, ou 16 h)
-   ▼
- RESTITUTION : compresseur INTERDIT sur le réseau (il ne peut tourner qu'avec le soleil restant) ; pompe + ventilateur régulent la pièce à 26 °C avec la glace
-   │ (pièce > 28 °C et bac > 10 °C : glace épuisée)
-   ▼
- APPOINT_RESEAU : réseau autorisé, compresseur en « clim directe » (bac maintenu vers +5 °C, pas de glace)
+   │ soleil (P > 40 W ou batterie > 60 %)          │ 10 h et toujours pas de soleil
+   ▼                                               ▼
+ CHARGE_SOLAIRE : bac de −4 à −2 °C, pièce à 25 °C ─────► RESTITUTION : pièce à 26 °C avec la glace ;
+   │ ▲  (16 h, ou 30 min sans soleil : P < 20 W            compresseur seulement avec le soleil qui
+   ▼ │   et batterie < 50 %)                               reste, et jamais après 18 h
+ PRE_REFROIDISSEMENT : pièce à 23 °C                       │ pièce > 28 °C et bac > 10 °C
+ (12 h-15 h, soleil fort : P > 80 W                        ▼
+  ou batterie > 80 %)                              APPOINT_RESEAU : réseau autorisé, bac de +4 à +6 °C (pas de glace)
 
- REFERENCE (journées de comparaison) : réseau seul, thermostat simple à 25 °C de 9 h à 21 h, bac à +5 °C
- DEFAUT (capteur absent, boîtier > 60 °C, batterie > 50 °C) : compresseur arrêté, alarme, réseau autorisé
+ Le soleil revient 5 min avant 16 h : retour en CHARGE_SOLAIRE.
+ REFERENCE (choisi sur la page) : thermostat à 25 °C de 9 h à 21 h, bac de +4 à +6 °C.
+ DEFAUT (capteur absent, boîtier > 60 °C, batterie > 50 °C, heure pas réglée) : froid arrêté, réseau autorisé.
+   Sortie automatique quand la cause a disparu depuis 5 min.
 ```
 
-Règles fixes : 5 min d'arrêt minimum et 5 min de marche minimum pour le compresseur ; hystérésis de
-± 0,3 °C sur la pièce ; la glace n'est fabriquée **que** si le réseau est interdit (relais ouvert) ou si
-l'INA226 n°2 mesure un courant réseau nul.
+Règles fixes :
+
+- **Jamais de glace avec le réseau** : dans les modes solaires, le relais interdit le réseau tant que le compresseur tourne.
+- **Batterie faible** (< 15 % ou < 12,7 V) : le compresseur s'arrête **d'abord**, puis le réseau est autorisé. Reprise au-dessus de 30 %.
+- **Relais collé** : si l'INA226 n°2 voit du courant alors que le réseau est interdit, la fabrication de glace s'arrête et une alarme s'affiche.
+- **Compresseur** : 5 min d'arrêt minimum, toujours ; 5 min de marche minimum, sauf défaut, batterie faible ou changement de mode.
 
 **Indicateurs calculés chaque jour :**
 
@@ -479,67 +474,48 @@ Degrés-heures = Σ max(0 ; T_ext − 25 °C) × durée     (pour comparer des j
 La part solaire n'est juste que si la batterie a le même état de charge au début et à la fin de la
 journée : le programme note l'écart et le corrige (énergie de la batterie comptée à part).
 
-La logique « pure » (machine à états, calcul des indicateurs) sera écrite dans des fichiers `.h` sans
-dépendance au matériel, pour être **testée sur ordinateur** avec `g++`, comme pour les autres projets
-du dépôt.
-
-### Fichiers prévus
+### Fichiers
 
 ```
 firmware/clim_maquette/
-  clim_maquette.ino      boucle principale, tâches périodiques
-  mesures.h              INA226 ×3, PZEM-004T, cumuls en Wh, état de charge
-  temperatures.h         SHT31, DS18B20 (adresses, décalages d'étalonnage)
-  energie.h              décision « réseau autorisé / interdit » (logique pure, testable)
-  froid.h                machine à états du froid, anti-court-cycle (logique pure, testable)
-  indicateurs.h          part solaire, degrés-heures, économies (logique pure, testable)
-  journal.h              fichiers CSV dans LittleFS, bilan du jour
-  page.h                 page web et réponse JSON /etat
-  config.exemple.h       modèle de configuration (publié)
-  config.h               vraie configuration : Wi-Fi, mots de passe — NON publié (.gitignore)
-  diagram.json           montage Wokwi
-firmware/clim_piece/     phase 3 : PZEM ×2, SHT31, émission infrarouge (même découpage)
+  clim_maquette.ino      tâches, sorties, alarmes, page web, clavier
+  froid.h                machine à états, seuils de température     (logique pure, testée)
+  energie.h              batterie, glace estimée, lecture du PZEM   (logique pure, testée)
+  indicateurs.h          bilan du jour                              (logique pure, testée)
+  simulation.h           maquette imaginaire                        (logique pure, testée)
+  materiel.h             broches et capteurs
+  journal.h              fichiers CSV
+  page.h                 page du téléphone
+  securite.h             mots de passe (copie de celle de U-10)
+  config.exemple.h       modèle de réglages (publié) ; config.h, le vrai, n'est jamais publié
 tests/
-  test_froid.cpp, test_indicateurs.cpp   tests sur ordinateur
+  test_clim.cpp          tous les tests de la logique
 ```
 
-### Fonctions à écrire
+### Mise en route
 
-| Fonction | Rôle |
-|---|---|
-| `lireINA226(n)` | Tension, courant, puissance d'un INA226 ; cumul en Wh |
-| `lirePZEM()` | Tension, courant, puissance, kWh du réseau ; détection de PZEM absent |
-| `etatChargeBatterie()` | Comptage des Ah (I_solaire + I_réseau − I_charges), recalage à 100 % en fin d'absorption |
-| `lireTemperatures()` | SHT31 + DS18B20, décalages d'étalonnage (E1), valeur rejetée si incohérente |
-| `solaireDisponible()` | Vrai si P_solaire > seuil ou batterie au-dessus du seuil, avec temporisation (nuages) |
-| `autoriserReseau(bool)` | **La seule** fonction qui touche au relais du réseau |
-| `commanderCompresseur(bool)` | **La seule** fonction qui touche à la glacière ; applique l'anti-court-cycle |
-| `commanderPompeVentilateur(pct)` | MLI de la pompe et du ventilateur |
-| `etapeFroid()` | Machine à états du froid (NUIT, CHARGE_SOLAIRE, PRE_REFROIDISSEMENT, RESTITUTION, APPOINT_RESEAU, REFERENCE, DEFAUT) |
-| `stockFroidEstime()` | Estimation du froid restant (température du bac, palier de fusion autour de 0 °C, comptage d'énergie) |
-| `chargeSimulee()` | Profil de la résistance (5 W fixe, ou profil de journée) |
-| `bilanDuJour()` | kWh solaires, kWh réseau, part solaire, kWh achetés, degrés-heures, heures hors plage de confort, glace formée (estimée) |
-| `enregistrerLigne()` | Ligne CSV toutes les minutes, fichiers de plus de 60 jours effacés |
-| `servirEtat()` | JSON pour la page (mesures, mode, alarmes, bilans) |
-| `envoyerConsigneIR(temp, mode)` | Phase 3 : trame infrarouge complète de la clim (bibliothèque IRremoteESP8266) |
+1. Arduino IDE : carte **esp32 d'Espressif**, bibliothèques `OneWire`, `DallasTemperature`, `Adafruit SSD1306`, `Adafruit GFX Library`.
+   INA226, SHT31, DS3231 et PZEM-004T sont lus directement, sans bibliothèque.
+2. Copier `config.exemple.h` en `config.h` et changer les **deux mots de passe**.
+3. Laisser `MODE_SIMULATION true` : un ESP32 seul suffit, une journée dure 24 min, aucune sortie n'est commandée.
+   Se connecter au Wi-Fi « Clim-solaire », ouvrir `http://192.168.4.1`. Au Moniteur série : `n` nuages, `d` capteur débranché,
+   `r` relais collé, `+` vitesse.
+4. Avec la maquette : `MODE_SIMULATION false`, régler l'heure depuis la page, puis `l` et `p` pour dire quelle sonde est où.
 
-### Bibliothèques prévues
+### Limites connues
 
-Carte **ESP32 d'Espressif** (même version que les autres projets du dépôt ; à noter au moment de
-l'installation). Bibliothèques : `INA226` de Rob Tillaart, `PZEM004Tv30` (mandulaj), `Adafruit SHT31`,
-`OneWire` et `DallasTemperature`, `RTClib` d'Adafruit (DS3231), `Adafruit SSD1306` + `Adafruit GFX` ;
-phase 3 : `IRremoteESP8266` (vérifier que le protocole de la marque du climatiseur est pris en charge).
-`WebServer`, `LittleFS` et `Preferences` sont fournies avec la carte ESP32. **Versions : À compléter** à
-l'installation.
+- **Le programme ne peut pas couper la charge solaire** : aucune sortie ne commande le MPPT ni les panneaux. Au-dessus de 45 °C sur la
+  batterie, il alerte seulement ; il faut ouvrir le disjoncteur des panneaux à la main.
+- **La glace affichée est une estimation** (COP supposé de 1,3) : la vraie masse se pèse en E5. Remplacer le COP et les UA de `energie.h` après E2 et E3.
+- **La charge de la batterie est inconnue au premier démarrage** (50 % supposés) : elle devient juste après une charge complète.
+- La journée va de minuit à minuit ; pour E4, choisir « Journée de référence » la veille au soir.
 
-**Mots de passe :** Wi-Fi et accès à la page dans `config.h`, **jamais publié** (le dépôt est public).
+### Tests de la logique
 
-### Simulation Wokwi
-
-Wokwi n'a ni INA226, ni PZEM, ni SHT31 : on simule les puissances avec des **potentiomètres** (solaire,
-réseau, charges), la pièce et le bac avec des **DS18B20** et un **DHT22**, le DS3231 avec un **DS1307**,
-les sorties avec des **LED** et un module relais. Une « horloge accélérée » (1 h simulée en 1 min) permet
-de dérouler une journée entière. Le mode simulation se choisit dans `config.h`.
+Les tests sont exécutés **par le compilateur** (`static_assert`) : un test raté empêche la compilation (≈ 2 min). Ils simulent aussi deux
+journées, seconde par seconde, et vérifient à chaque seconde que la glace n'est jamais fabriquée avec le réseau et que le compresseur
+ne fait pas de court-cycle. Résultats du **modèle** (pas des mesures) : au soleil, ≈ 1,5 kg de glace, ≈ 480 Wh, 0 Wh du réseau ; temps gris,
+pas de glace et ≈ 120 Wh fournis par le réseau sur ≈ 325 Wh. Commande dans l'en-tête de `tests/test_clim.cpp`.
 
 ## 11. Plan de réalisation
 
@@ -640,7 +616,8 @@ Règles à respecter :
 - Un court-circuit fait passer des centaines d'ampères (câbles qui fondent, brûlures). **Fusible au plus
   près de la borne +**, coupe-batterie, outils isolés, bornes protégées.
 - Batterie avec **BMS**, à l'ombre et ventilée, jamais chargée au-dessus de ≈ 45 °C (limite courante des
-  fabricants, à vérifier sur la fiche) ; le programme arrête la charge solaire et alerte au-delà.
+  fabricants, à vérifier sur la fiche). Le programme **alerte** au-delà, mais il ne peut pas arrêter la charge :
+  ouvrir le disjoncteur des panneaux.
 
 ### Eau, glycol et condensats
 
@@ -730,6 +707,7 @@ dans la consommation nationale sont **À compléter** (source à trouver).
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
 | 19/12/2026 | Relu et corrigé : (1) réglage de l'alimentation réseau 12,9 V → ≈ 13,3 V (12,4 V = LiFePO4 presque vide, pas 10 %) ; (2) charge de la pièce réelle : 1,6 kW (étage intermédiaire) ou 2,75 kW (dernier étage), au lieu de « 2,3 à 2,8 kW » ; (3) marge de glace du soir ≈ 1,1 si le compresseur s'arrête dès 16 h ; (4) niveau logique du PZEM (5 V → pont diviseur) ; (5) fusible 230 V temporisé, plage de réglage de la Mean Well ; (6) sécurité du fluide frigorigène détaillée (plaque, R600a, fuite, rejet interdit) ; (7) fiches R1 à R5 avec statut ; arithmétique recalculée (valeurs inchangées sinon). |
+| 25/12/2026 | Programme de la maquette écrit (`firmware/clim_maquette/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 210 508 octets (92 %), simulation 1 145 512 octets (87 %) ; tests de la logique réussis. Page essayée dans un navigateur avec de fausses valeurs. Aucun essai sur carte, aucun matériel. |
 | À compléter | Avis des encadrants sur le dossier (maquette, puis choix d'un partenaire pour la pièce réelle) |
 | À compléter | Commande du matériel de la maquette |
 

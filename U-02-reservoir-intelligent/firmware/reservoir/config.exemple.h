@@ -43,4 +43,7 @@
 #define SEUIL_FUITE_L 4.0f
 #define SEUIL_RUPTURE_L 20.0f
 
+// --- Fichiers CSV : ',' pour Excel en français, '.' pour Python. ---
+#define SIGNE_DECIMAL ','
+
 #define BATTERIE_BASSE_V 12.4f           // LiFePO4 : presque vide (à vérifier sur la fiche de la batterie)

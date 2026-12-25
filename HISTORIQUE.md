@@ -3,12 +3,19 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la clim solaire (U-04) et CSV de U-02
+
+- Écrit : `U-04-clim-solaire-hybride/firmware/clim_maquette/` et `tests/test_clim.cpp`, même méthode que U-01 et U-02. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 210 508 octets (92 %), simulation 1 145 512 octets (87 %) ; tests de la logique réussis.
+- Décisions : journée sans soleil → froid restant à 10 h puis réseau ; détection d'un relais réseau collé ; le programme alerte au-dessus de 45 °C sur la batterie mais ne peut pas couper la charge solaire (dossier corrigé). Programme de la pièce réelle (phase 3) remis à plus tard : il dépend de la marque du climatiseur.
+- U-02 : fichiers CSV avec virgule décimale pour Excel en français (`SIGNE_DECIMAL`). Recompilé (vrai montage, 90 %).
+- Reste pour U-04 : essai E0 sur un ESP32 seul.
+- Projets encore sans programme : P-00, U-06, U-07, U-08, E-01, E-03, E-04, E-05, E-07, E-08, E-09, E-10.
+
 ## 25 décembre 2026 (suite) · Programme de la station eau solaire (U-01)
 
 - Écrit : `U-01-eau-solaire/firmware/station_eau/` et `tests/test_station.cpp`, même méthode que U-02. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 437 818 octets (33 %), simulation 384 726 octets (29 %) ; tests de la logique réussis.
 - Décisions : pas de Wi-Fi (donc pas de mot de passe, `config.h` publié) ; journée de mesure de 6 h à 6 h ; une bouteille vidée est reconnue et ne fausse pas la production ; CSV avec virgule décimale pour Excel en français.
 - Reste : essai en simulation sur un ESP32 seul, puis M0 (étalonnages).
-- Projets encore sans programme : P-00, U-04, U-06, U-07, U-08, E-01, E-03, E-04, E-05, E-07, E-08, E-09, E-10.
 
 ## 25 décembre 2026 · Programme du réservoir intelligent (U-02)
 

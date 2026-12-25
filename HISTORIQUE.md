@@ -3,6 +3,12 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programmes du hoverboard magnétique (E-01)
+
+- Écrit : `E-01-hoverboard-magnetique/firmware/` (banc et télécommande) et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : banc 446 999 octets (34 %), planche 1 021 703 (77 %), simulation 431 131 (32 %), télécommande 962 129 (73 %) ; tests de la logique réussis.
+- Mode simulation par défaut. Reste : essai de simulation sur carte, puis banc avec un seul rotor.
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme de la station hydrogène (P-00)
 
 - Écrit : `P-00-robot-hydrogene/firmware/station_energie/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.

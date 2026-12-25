@@ -22,8 +22,8 @@ Règles pour tous les essais :
 ## S0 : simulation Wokwi du programme
 
 - **But :** vérifier la logique du programme (rampe, limites, arrêts) avant d'avoir le matériel.
-- **Montage :** ESP32 simulé ; les ESC sont remplacés par 2 servos (même signal 1 000-2 000 µs), la
-  vitesse mesurée par un potentiomètre, le bouton d'arrêt par un bouton.
+- **Montage :** un ESP32 seul (réel ou Wokwi), `MODE_SIMULATION true` : banc imaginaire, ESC toujours à 1 000 µs. Pannes : `z 1` à `z 4`
+  (README, rubrique 10). La liaison perdue est vérifiée par les tests, puis sur la vraie planche.
 - **Méthode :** dérouler les scénarios du tableau.
 - **Critère de réussite :** toutes les réactions conformes.
 

@@ -400,55 +400,63 @@ aimants **un par un** en alternant N/S (époxy) → poser la frette à l'époxy 
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Voici l'architecture prévue ; le code sera écrit à l'étape 1
-du plan (rubrique 11), d'abord testé sur **Wokwi** (les ESC y sont remplacés par des servos, la vitesse
-par un potentiomètre).
-
-### Deux programmes
+Les programmes sont **écrits** (25/12/2026). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : banc 446 999 octets (34 %), planche 1 021 703 (77 %), simulation 431 131 (32 %), télécommande 962 129 (73 %) ; tests de la logique réussis.
+Ils n'ont **jamais tourné sur une vraie carte ni avec un vrai moteur**.
 
 | Programme | Carte | Rôle |
 |---|---|---|
-| `firmware/hoverboard_banc/` | ESP32 du banc / de la planche | Commande des ESC, mesures, sécurités, journal CSV |
-| `firmware/telecommande/` (phase 4) | 2ᵉ ESP32 | Bouton « homme mort », consigne de vitesse, envoi ESP-NOW toutes les 50 ms |
+| [`firmware/hoverboard_banc/`](firmware/hoverboard_banc/) | ESP32 du banc ou de la planche (`MODE_PLANCHE`) | Rotors, mesures, arrêts de sécurité, courbe portance / vitesse |
+| [`firmware/telecommande/`](firmware/telecommande/) (phase 4) | 2ᵉ ESP32 | Bouton « homme mort », bouton « armer », potentiomètre de vitesse (GPIO 32, 33, 34) |
 
-Le même programme `hoverboard_banc` sert sur le banc et sur la planche (une constante `MODE_PLANCHE`).
+### Sécurité dans le programme
 
-### Boucle principale (sans `delay()`, comme dans E-02)
+```
+ DESARME ─(a : tout est normal, consigne 0)─► ARMEMENT (3 s à 1 000 µs) ─► MARCHE
+    ▲                                                     │ la moindre anomalie, x, ou touche Entrée
+    └──(r : rotors immobiles et cause disparue)── ARRET ◄─┘
+```
 
-- toutes les **5 ms** : vérifier les arrêts (bouton, liaison, limites) ;
-- toutes les **20 ms** : mettre à jour la consigne des ESC (rampe douce de 200 tr/min par seconde au plus) ;
-- toutes les **100 ms** : lire INA226, HX711, VL6180X ; régulation du lacet (phase 4) ;
-- toutes les **1 000 ms** : lire les températures ; écrire une ligne CSV.
-
-### Fonctions à écrire
-
-| Fonction | Rôle |
+| Cause d'arrêt | Délai dans le programme |
 |---|---|
-| `armerESC()` | Envoie 1 000 µs pendant 3 s au démarrage ; refuse d'armer si la consigne n'est pas à zéro |
-| `ecrireESC(n, us)` | **Seule** fonction qui parle aux ESC ; borne entre 1 000 et la limite de sécurité |
-| `consigneVersPWM(trMin)` | Convertit une vitesse en largeur d'impulsion (table relevée en E1) |
-| `rampe()` | Fait avancer la consigne vers la cible sans à-coup |
-| `isrTachy1()`, `isrTachy2()` | Interruptions : mesurent la durée entre deux passages du repère |
-| `lireVitesse(n)` | Calcule les tr/min (moyenne glissante) ; 0 si aucun passage depuis 0,5 s |
-| `lirePuissance()` | INA226 : tension, courant, puissance, énergie cumulée (Wh) |
-| `lireForce()` | HX711 : portance en N (tare plaque faite au repos) |
-| `lireHauteur()` | VL6180X : hauteur en mm (planche) |
-| `lireTemperatures()` | DS18B20 : plaque, moteur 1, moteur 2 |
-| `verifierSecurite()` | Coupe tout si : bouton, liaison perdue > 200 ms, vitesse > 6 000 tr/min, écart de vitesse anormal (rotor qui se desserre), température > seuil, tension batterie < 3,5 V/élément, courant > 35 A |
-| `arretUrgence(raison)` | Met les deux ESC à 1 000 µs, bloque le réarmement, affiche et enregistre la raison |
-| `regulerLacet()` | Phase 4 : correcteur PI sur la vitesse de rotation (gyroscope MPU-6050) qui ajuste l'écart de vitesse entre les rotors |
-| `balayageCourbe()` | Banc : paliers automatiques de 1 000 à 6 000 tr/min, 10 s chacun, une ligne CSV par palier |
-| `traiterClavier()` | Commandes série : `a` armer, `+`/`-` consigne, `b` balayage, `t` tare, `i` infos, `x` arrêt |
-| `journalCSV()` | `temps_ms;tr_min_1;tr_min_2;tension_V;courant_A;puissance_W;force_N;hauteur_mm;T_plaque;T_m1;T_m2` |
+| Bouton d'arrêt ou fil coupé, vitesse > 6 000 tr/min, plaque > 60 °C, moteur > 80 °C, tension < 10,5 V | Immédiat (vérifié toutes les 5 ms) |
+| Planche : liaison perdue, ou homme mort lâché | 200 ms de silence, ou immédiat |
+| Courant > 35 A | 150 ms |
+| Les deux rotors diffèrent de plus de 25 % (planche) | 0,5 s |
+| Tachymètre muet alors que le rotor est commandé | 2 s |
+| INA226 ou sonde de température absents | 3 s, et armement refusé |
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+La consigne monte de 200 tr/min par seconde au plus et ne dépasse jamais 95 % de la limite. **Le coupe-batterie reste indispensable** : un ESC
+peut tomber en panne sans que l'ESP32 n'y puisse rien.
 
-- Carte **esp32** (Espressif) pour l'IDE Arduino, LEDC intégré pour la PWM (ou **ESP32Servo**) ;
-- **INA226** (Rob Tillaart), **HX711** (Bogdan Necula ou Rob Tillaart), **Adafruit VL6180X**,
-  **Adafruit MPU6050**, **OneWire** + **DallasTemperature** ; ESP-NOW intégré au cœur ESP32.
+### Mise en route
 
-Pas de mot de passe dans ce projet (ESP-NOW sans Wi-Fi). Si un envoi Wi-Fi est ajouté plus tard,
-les identifiants iront dans un `config.h` **non publié** (ajouté au `.gitignore`).
+1. Bibliothèques : `OneWire`, `DallasTemperature`, `Adafruit VL6180X`. INA226, HX711 et MPU-6050 sont lus directement.
+2. `MODE_SIMULATION true` : un ESP32 seul suffit, les ESC restent à l'arrêt (essai S0). Taper `a`, attendre 3 s, puis `v 3000` ou `b`.
+   `z 1` bouton d'arrêt, `z 2` tachymètre coupé, `z 3` plaque chaude, `z 4` survitesse.
+3. Banc : `MODE_SIMULATION false`, attribuer les sondes (`l`, `p`), tare et étalonnage de la balance (`t`, `c 500`).
+4. **E1 :** `LIMITE_TOURS_MIN 3000` pour vérifier la coupure ; relever la table avec `u 1100`, `u 1200`… et la recopier dans `TABLE_ESC`.
+5. **E2 :** `LIMITE_TOURS_MIN 9500`, **puis remettre 6000**. Le programme affiche un avertissement tant que la limite est relevée.
+6. **E3 :** `b` fait 6 paliers de 1 000 tr/min à 95 % de la limite et écrit une ligne `PALIER;…` par vitesse, à copier dans un tableur.
+
+| Commande | Effet |
+|---|---|
+| **Entrée** ou `x` | **Arrêt** |
+| `a` / `r` | Armer / réarmer après un arrêt |
+| `v 3000`, `+`, `-` | Vitesse |
+| `b` | Courbe portance / vitesse automatique |
+| `u 1200` | Impulsion imposée (E1, E2), par pas de 100 µs |
+| `i` / `j` | Infos / journal CSV chaque seconde |
+
+### Limites connues
+
+- La vitesse est commandée **sans correction** : en charge, le rotor tourne moins vite que la consigne. La courbe utilise la vitesse **mesurée**.
+- Le programme ne détecte pas un aimant qui se détache d'un rotor seul : c'est le rôle du carter et de l'essai E2.
+- Les gains du lacet sont à régler en E6. L'inclinaison par servos (E8) n'est pas écrite.
+
+### Tests de la logique
+
+`tests/test_hoverboard.cpp`, exécutés **par le compilateur** (`static_assert`) : les 12 causes d'arrêt avec leur délai, le verrouillage, la rampe,
+le lacet et un balayage complet sur un banc imaginaire. **Les relancer après toute modification de `rotors.h`.**
 
 ## 11. Plan de réalisation
 
@@ -581,6 +589,7 @@ télémétrie de vitesse par l'ESC (DShot) au lieu du capteur infrarouge.
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 11/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits (python3). F_0 idéal 48 → ≈ 45 N (B_s = 0,156 T) et valeurs à 5, 8, 20 mm ; puissance électrique 160/250 W → ≈ 150/240 W, courants ≈ 13/21 A, autonomie 7/4,5 min → ≈ 8/5 min (README et `calculs.md` alignés) ; `P = F_L·w` est exact (pas seulement pour v ≫ w) ; ajout du théorème d'Earnshaw, de la masse portée, de la hauteur d'équilibre (≈ 6 à 9 mm) et de la force entre aimants. Aucun code dans ce projet : rien à compiler ni à tester |
+| 25/12/2026 | Programmes du banc et de la télécommande écrits, avec leurs tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : banc 446 999 octets (34 %), planche 1 021 703 (77 %), simulation 431 131 (32 %), télécommande 962 129 (73 %) ; tests de la logique réussis. Aucun essai, aucun matériel |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

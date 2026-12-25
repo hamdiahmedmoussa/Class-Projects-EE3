@@ -17,8 +17,8 @@ brushless + contrôleurs, aimants néodyme, plaque Cu/Al, LiPo + microcontrôleu
 
 ## Statut (11/12/2026)
 
-Dossier de conception complet (README + docs). **Rien de commandé, rien de fabriqué, aucun essai, aucun
-programme écrit.** Tous les chiffres sont des estimations.
+Dossier de conception complet (README + docs). **Programmes écrits le 25/12/2026. Rien de commandé, rien de
+fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -46,9 +46,9 @@ programme écrit.** Tous les chiffres sont des estimations.
 - **ESP32** : ESC sur GPIO 25/26 (PWM 50 Hz), I²C 21/22, tachymètres 34/35, DS18B20 GPIO 4, HX711 16/17,
   bouton d'arrêt NF GPIO 27, servos d'inclinaison 18/19. Télécommande ESP-NOW « homme mort » (2ᵉ ESP32),
   arrêt si liaison perdue > 200 ms.
-- **Programme** : pas encore écrit. Architecture dans le README (rubrique 10) : une seule fonction
-  `ecrireESC()`, pas de `delay()`, rampe, `verifierSecurite()` / `arretUrgence()`, `balayageCourbe()`,
-  journal CSV. Simulation Wokwi (S0) d'abord.
+- **Programme** (écrit le 25/12/2026, jamais essayé) : `firmware/hoverboard_banc/` (logique pure dans `rotors.h`) et
+  `firmware/telecommande/`. Détail : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : banc 446 999 octets (34 %), planche 1 021 703 (77 %), simulation 431 131 (32 %), télécommande 962 129 (73 %) ; tests de la logique réussis. Tests : `tests/test_hoverboard.cpp`,
+  exécutés par le compilateur ; **les relancer après toute modification**. `ecrireESC()` est la seule fonction qui parle aux ESC.
 - **Sécurité** : essais en rotation **seulement avec un encadrant**, carter polycarbonate 4 mm, lunettes,
   personne dans le plan du rotor ; LiPo chargées en sac ignifugé, jamais au soleil.
 
@@ -64,5 +64,5 @@ prix réels à Djibouti (tôles Cu/Al), lieu d'essai validé par les encadrants,
 ## Prochaines étapes
 
 1. E0 (tubes de Lenz) dès réception des aimants.
-2. Écrire `firmware/hoverboard_banc/` + simulation Wokwi (S0), puis E1 sur banc sans aimants.
+2. Essai S0 (simulation sur un ESP32 seul), puis E1 sur banc sans aimants.
 3. Fabriquer les rotors, essai de survitesse E2, puis courbe portance / vitesse E3.

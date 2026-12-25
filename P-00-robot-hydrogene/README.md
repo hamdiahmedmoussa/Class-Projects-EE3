@@ -377,16 +377,57 @@ d'accostage et râtelier de cartouches. Photos : `docs/photos/`. **Statut : rien
 
 ## 10. Programme
 
-> **Aucun programme n'est encore écrit.** On décrit ici l'architecture prévue et les fonctions à écrire.
-> Le code ira dans `firmware/` (ESP32) et `logiciel/` (Raspberry Pi), un dossier par programme, avec un
-> `diagram.json` Wokwi quand la simulation est possible.
+> **Écrit (25/12/2026) : le programme de la station**, [`firmware/station_energie/`](firmware/station_energie/) (rubrique 10.0). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
+> Il n'a jamais tourné sur une vraie carte. **Les programmes du robot ne sont pas écrits** : ils dépendent du matériel choisi en année 2.
 >
-> **Code repris : aucun pour l'instant.** Ce dossier ne contient ni `firmware/` ni `logiciel/` ni
-> `tests/` : il n'y a donc rien à compiler ni à vérifier (relecture du 19/12/2026). Le programme des bras
-> (`firmware/robot_bras/`) sera **copié depuis le projet E-02** (`E-02-bras-main/firmware/`, dont la
-> compilation est notée dans le rapport d'E-02) ; au moment de la copie, noter ici la version d'origine,
-> les modifications faites et le résultat d'une **nouvelle compilation** (arduino-cli, cœur ESP32 et
-> version des bibliothèques).
+> Le programme des bras (`firmware/robot_bras/`) sera **copié depuis le projet E-02** (`E-02-bras-main/firmware/`) ; au moment de la copie,
+> noter ici la version d'origine, les modifications faites et le résultat d'une **nouvelle compilation**.
+
+### 10.0 La station (`station_energie`)
+
+**Trois protections dans le programme, en plus du câblage :**
+
+1. **L'hydrogène est interdit par défaut.** `HYDROGENE_AUTORISE false` dans `config.h` : la station mesure l'énergie (essais M1, ST1, ST2), mais
+   l'électrolyseur et la vanne restent coupés. On ne met `true` qu'après l'essai S0 (procédure signée) et avec un encadrant.
+2. **La production ne démarre jamais seule.** Il faut tenir le bouton 3 s, sur place. Elle s'arrête seule à la quantité demandée (20 NL estimés) ou après 4 h.
+3. **Une alarme coupe tout et reste verrouillée.** Il faut que la cause ait disparu et que quelqu'un tienne le bouton. Acquitter ne relance pas la production.
+
+```
+ ATTENTE ─(bouton 3 s, tout est normal)─► VENTILATION 60 s ─► PRODUCTION ─► FIN 10 s ─► ATTENTE
+    ▲                                              │ une anomalie, dans n'importe quel état
+    └─(bouton 3 s, cause disparue)─ ALARME ◄───────┘
+```
+
+| Déclenche une alarme | Empêche ou arrête la production, sans alarme |
+|---|---|
+| Arrêt d'urgence, détecteur certifié, MQ-8 (+ 0,4 V par rapport à l'air propre), pression ≥ 10 bar, cartouche > 45 °C, **tout capteur de sécurité absent** | Batterie < 50 % (60 % pour démarrer), plus d'eau, pression ≥ 8 bar, quantité atteinte, MQ-8 en chauffe (5 min) |
+
+> **Les seuils de pression et de température sont provisoires.** Les remplacer par ceux du fabricant dans `hydrogene.h` avant le premier hydrogène.
+> **Le MQ-8 est une indication, pas une sécurité.** L'arrêt d'urgence et le détecteur certifié doivent couper l'électrolyseur et la vanne **par le
+> câblage**, sans passer par l'ESP32.
+
+**Broches (ajoutées au dossier, à confirmer au câblage) :**
+
+| Fonction | Broche |
+|---|---|
+| I²C : INA226 solaire 0x40, éolien 0x41, batterie 0x44, électrolyseur 0x45 ; DS3231 0x68 | GPIO 21 / 22 |
+| Pression 1 (électrolyseur) / 2 (cartouches) ; MQ-8 n° 1 / n° 2 (ponts 10 kΩ / 20 kΩ) | GPIO 34 / 35 ; GPIO 36 / 39 |
+| DS18B20 : cartouche A, cartouche B, panneau, bain | GPIO 4 |
+| Anémomètre ; carte SD | GPIO 27 ; GPIO 18, 19, 23, 5 |
+| Relais électrolyseur ; électrovanne ; ventilateur ; buzzer (**10 kΩ vers la masse sur chaque sortie**) | GPIO 25 ; 26 ; 32 ; 33 |
+| Arrêt d'urgence ; détecteur certifié ; niveau d'eau (contacts fermés = tout va bien) | GPIO 16 ; 14 ; 13 |
+| Bouton (3 s) | GPIO 17 |
+
+**Mise en route :** bibliothèques `OneWire` et `DallasTemperature`. Laisser `MODE_SIMULATION true` et téléverser sur un ESP32 seul : 1 min simulée par
+seconde, aucune sortie commandée. Au Moniteur série : `d` bouton, `z 1` fuite, `z 2` plus d'eau, `z 3` arrêt d'urgence, `z 4` surpression.
+Commandes utiles aux essais : `f` (étanchéité H0, perte corrigée de la température), `m 1.8 110` (H2 : 1,8 g pesés pour 110 Wh → Wh/NL et rendement).
+Fichiers sur la carte SD : mesures par minute, événements, bilans du jour.
+
+**Limites :** les litres affichés sont **estimés** à partir de l'énergie (5,5 Wh/NL), la vraie mesure est la pesée ; l'envoi de l'état par Wi-Fi au robot
+n'est pas écrit (année 3) ; la pompe du bain n'est pas commandée.
+
+**Tests :** `tests/test_station.cpp`, exécutés **par le compilateur** (`static_assert`) : chaque anomalie, dans chaque état, coupe tout en une seconde et
+reste verrouillée. Ne jamais modifier `hydrogene.h` sans les relancer.
 
 ### 10.1 Qui fait quoi
 
@@ -647,6 +688,7 @@ en représentent environ les deux tiers. Coût réel : **à compléter**.
 | 2026 | Projet proposé dans le dossier de présentation (projet principal, plan sur 3 ans) |
 | 11/12/2026 | Dossier de conception rédigé : cahier des charges, choix, calculs, nomenclature estimée, plan de réalisation, fiches d'essais. Aucun matériel commandé, aucun essai |
 | 19/12/2026 | Relecture du dossier : calculs refaits (Faraday, Van 't Hoff, pile, supercondensateurs, stabilité, budget) ; précisions ajoutées (puissance système de l'électrolyseur, traction moyenne, énergie par mètre ≈ 28 Wh/km, section du câble batterie du robot portée à 6 mm²) ; aucun code repris à vérifier. Toujours aucun matériel commandé, aucun essai |
+| 25/12/2026 | Programme de la station écrit (`firmware/station_energie/`) avec ses tests, hydrogène interdit par défaut. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis. Aucun essai, aucun matériel, aucun hydrogène |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).
 

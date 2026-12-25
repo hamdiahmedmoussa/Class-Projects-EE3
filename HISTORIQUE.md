@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la station hydrogène (P-00)
+
+- Écrit : `P-00-robot-hydrogene/firmware/station_energie/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
+- `HYDROGENE_AUTORISE false` dans le dépôt : aucun hydrogène sans encadrant ni procédure écrite signée. Production seulement par un appui de 3 s sur place.
+- Programme du robot non écrit : son matériel n'est pas choisi.
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme de la sentinelle des routes (U-08)
 
 - Écrit : `U-08-sentinelle-routes/firmware/sentinelle/`, `logiciel/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 dans les quatre rôles : véhicule 440 653 octets (33 %), borne 368 165 (28 %), passerelle 375 987 (28 %), test de portée 354 350 (27 %) ; tests de la logique réussis.

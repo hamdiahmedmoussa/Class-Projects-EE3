@@ -10,7 +10,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 
 | Code | Projet | Dossier | État |
 |---|---|---|---|
-| **P-00** | Robot autonome à hydrogène vert (projet principal, plan sur 3 ans) | [`P-00-robot-hydrogene/`](P-00-robot-hydrogene/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| **P-00** | Robot autonome à hydrogène vert (projet principal, plan sur 3 ans) | [`P-00-robot-hydrogene/`](P-00-robot-hydrogene/) | dossier rédigé, programme de la station écrit (logique testée, hydrogène interdit par défaut), rien d'acheté ni d'essayé sur carte |
 | **I. Projets utiles pour Djibouti** | | | |
 | U-01 | Eau par le soleil, la mer et l'air (dessalement + eau atmosphérique) | [`U-01-eau-solaire/`](U-01-eau-solaire/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | U-02 | Réservoir intelligent | [`U-02-reservoir-intelligent/`](U-02-reservoir-intelligent/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |

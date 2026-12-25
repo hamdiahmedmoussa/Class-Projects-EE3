@@ -15,7 +15,8 @@ Année 1 : station + chaîne H₂ sur banc + 1er bras/main. Année 2 : base, 2 b
 Année 3 : navigation, gestion d'énergie, retour et raccordement automatiques.
 
 ## État (11/12/2026)
-Dossier de conception écrit (README 18 rubriques + docs/). **Rien de commandé, aucun essai, aucun code.**
+Dossier de conception écrit (README 18 rubriques + docs/). **Rien de commandé, aucun essai.**
+Programme de la station écrit le 25/12/2026 (robot : aucun programme).
 Tous les chiffres sont des estimations.
 Relecture du 19/12/2026 : calculs refaits et justes ; précisions sur l'électrolyseur (100 W dans la pile
 ≈ 120 W système), la traction moyenne et l'énergie par mètre (≈ 28 Wh/km en mission) ; câble batterie du
@@ -44,6 +45,11 @@ robot 6 mm². Aucun code repris (le code des bras sera copié d'E-02 puis recomp
 (salle ≥ 30 m³) ; budget ≈ 10 965 USD (≈ 1,95 M FDJ), ≈ 13 700 USD avec imprévus. 1 USD ≈ 177,7 FDJ ;
 kWh ≈ 0,28 $ ≈ 50 FDJ (Africa Energy Portal, 2022).
 
+## Programme de la station (écrit le 25/12/2026, jamais essayé sur une carte)
+`firmware/station_energie/` : logique pure dans `hydrogene.h` (sécurité, seuils) et `energie.h` ; détail : README, rubrique 10.0. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
+Tests : `tests/test_station.cpp`, exécutés par le compilateur ; **les relancer après toute modification**. `HYDROGENE_AUTORISE` reste à `false`
+tant que S0 n'est pas réussi : ne jamais le changer dans le dépôt. Pas de Wi-Fi, `config.h` publié.
+
 ## Sécurité
 Aucun hydrogène sans encadrant ni procédure écrite signée (essai S0). Lieu des essais H₂ : réponse de
 l'université attendue (question 2 du dossier). Électrovannes NF, arrêt d'urgence matériel, détecteur
@@ -58,4 +64,4 @@ cartouches : demander des devis et vérifier les fiches).
 1. Faire valider le dossier et la procédure de sécurité par les encadrants (S0).
 2. Demander des devis électrolyseur / pile / cartouches en vérifiant les critères de `docs/materiel.md` § 7.
 3. Commencer sans hydrogène : carte de mesure INA226 (M1), station solaire (ST1), kit pédagogique (H1).
-4. Quand le code commence : `firmware/station_energie/` d'abord (architecture : README rubrique 10).
+4. Essayer `firmware/station_energie/` en simulation sur un ESP32 seul, puis M1, ST1 et ST2 (sans hydrogène).

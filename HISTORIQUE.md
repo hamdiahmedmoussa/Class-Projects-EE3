@@ -3,6 +3,15 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 · Programme du réservoir intelligent (U-02)
+
+- Décision : écrire les programmes manquants **un projet à la fois**, en commençant par U-02.
+- Écrit : `U-02-reservoir-intelligent/firmware/reservoir/` et `tests/test_reservoir.cpp`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : simulation 1 133 746 octets (86 %), vrai montage 1 187 618 octets (90 %) ; tests de la logique réussis.
+- Méthode réutilisable : pas de g++ sur le poste, donc la logique est en `constexpr` et les tests en `static_assert` ; le compilateur de l'ESP32 les **exécute** pendant la compilation. Vérifié en abîmant le code de 5 façons : 5 échecs détectés.
+- Écarts avec l'architecture prévue (raisons dans le README, rubrique 10) : simulation intégrée au programme au lieu du montage Wokwi complet, 10 jours de mesures détaillées au lieu de 60, INA226 et DS3231 lus sans bibliothèque.
+- Reste : essai E0 (ESP32 seul), puis les capteurs (E1 à E3).
+- Projets encore sans programme : P-00, U-01, U-04, U-06, U-07, U-08, E-01, E-03, E-04, E-05, E-07, E-08, E-09, E-10.
+
 ## 19 décembre 2026 (suite) · Harmonisation des servos (E-02)
 
 - Décision : **une seule table de canaux PCA9685 pour tout le bras**, celle de la main déjà câblée : 0-4 doigts, 5 poignet, 6 coude, 7 épaule, 8 base (9 et 10 libres). **Une seule loi d'impulsion : 500-2500 µs** (servos diymore).

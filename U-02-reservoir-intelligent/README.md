@@ -346,9 +346,18 @@ Procédure complète, réglages et contrôles : [`docs/fabrication.md`](docs/fab
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (pas de dossier `firmware/` ni de `tests/` : rien à compiler, aucun test
-Python ou C++ à lancer ; aucune compilation ESP32 ni simulation Wokwi n'a eu lieu). Il sera écrit à l'arrivée
-des capteurs, en commençant par une version de simulation sur Wokwi. Voici l'architecture prévue.
+Le programme est **écrit** (25/12/2026) dans [`firmware/reservoir/`](firmware/reservoir/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : simulation 1 133 746 octets (86 %), vrai montage 1 187 618 octets (90 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec de vrais capteurs** : les réglages
+(seuils, étalonnages) restent des estimations jusqu'aux essais E1 à E10.
+
+### Mise en route
+
+1. Installer dans l'Arduino IDE la carte **esp32 d'Espressif** et les bibliothèques `OneWire`,
+   `DallasTemperature`, `Adafruit SSD1306` et `Adafruit GFX Library`.
+2. Copier `config.exemple.h` en `config.h` et changer les **deux mots de passe** (sinon la compilation est refusée).
+3. Laisser `MODE_SIMULATION true` pour le premier essai : un ESP32 seul suffit, aucun capteur.
+4. Téléverser, ouvrir le Moniteur série (115200 bauds), se connecter au Wi-Fi « Reservoir », ouvrir `http://192.168.4.1`.
+5. Avec le vrai montage : `MODE_SIMULATION false`, téléverser, puis taper `i` pour lire les mesures brutes.
 
 ### Architecture
 
@@ -374,64 +383,66 @@ ARRET_NUIT ──(tension à vide du panneau > seuil)──► ESSAI_DEMARRAGE �
  DEFAUT (flotteur bas, capteur absent, 3 échecs de suite) : pompe arrêtée jusqu'à acquittement
 ```
 
-La logique « pure » (machine à états, détection de fuite, conversions) sera écrite dans des fichiers `.h`
-sans dépendance au matériel, pour être **testée sur ordinateur** avec `g++`, comme dans les projets
-`station-meteo` et `coupure-clim` du dépôt `hamdiahmedmoussa/Engineering-Project` (branche
-`claude/projets-ingenierie`, non consulté ici).
-
-### Fichiers prévus
+### Fichiers
 
 ```
 firmware/reservoir/
-  reservoir.ino          boucle principale, tâches périodiques
-  niveau.h               ultrasons → distance → hauteur → litres (table d'étalonnage)
-  debit.h                compteurs d'impulsions, facteurs d'étalonnage K
-  energie.h              INA226 : tension, courant, puissance, Wh
-  pompe.h                machine à états de la pompe (logique pure, testable)
-  fuite.h                bilan de l'eau et alertes (logique pure, testable)
+  reservoir.ino          boucle principale, tâches, relais, écran, page web, commandes
+  pompe.h                machine à états de la pompe             (logique pure, testée)
+  fuite.h                bilan de l'eau et alertes               (logique pure, testée)
+  niveau.h               écho → distance → litres, médiane       (logique pure, testée)
+  simulation.h           réservoir imaginaire pour les essais    (logique pure, testée)
+  materiel.h             broches et capteurs : JSN-SR04T, YF-S201, INA226, DS3231, DS18B20, batterie
   journal.h              fichiers CSV dans LittleFS, bilan du jour
-  page.h                 page web (HTML) et réponse JSON /etat
-  securite.h             copie de commun/securite.h (mot de passe Digest, refus de compiler avec les mots de passe d'exemple)
-  config.exemple.h       modèle de configuration (publié)
-  config.h               vraie configuration : Wi-Fi, mots de passe — NON publié (.gitignore)
-  diagram.json           montage Wokwi
+  page.h                 page du téléphone
+  securite.h             mots de passe (copie de celle de U-10)
+  config.exemple.h       modèle de réglages (publié) ; config.h, le vrai, n'est jamais publié
+  diagram.json           montage Wokwi (ESP32, écran, bouton, LED d'alarme)
 tests/
-  test_pompe.cpp, test_fuite.cpp   tests sur ordinateur
+  test_reservoir.cpp     tous les tests de la logique
 ```
 
-### Fonctions à écrire
+### Choix faits en écrivant le programme
 
-| Fonction | Rôle |
+- **Manque de soleil ≠ panne.** Si la tension du panneau s'écroule quand la pompe démarre, c'est le soleil qui manque :
+  pause de 10 min, sans compter un échec. Sinon la pompe se mettrait en défaut chaque matin. Un débit nul
+  avec de la puissance, ou une pompe qui ne tire rien, compte comme un échec (3 de suite → défaut).
+- **Arrêt à sec après 10 s aussi pendant le démarrage** (pas 15 s) : l'exigence X4 (≤ 12 s) est respectée partout.
+- **Flotteur haut ouvert = les deux nœuds à 0** (ils sont en série) : le programme ne conclut « cuve basse vide »
+  que si le nœud A est à 1 et le nœud B à 0.
+- **Anti-cycle dès l'allumage** : après une coupure de courant, la pompe attend 10 min.
+- **Un défaut n'est pas gardé en mémoire** : après un redémarrage de l'ESP32, la pompe peut réessayer au bout de 10 min.
+  Si la cause est toujours là, le défaut revient. L'arrêt demandé sur la page, lui, est gardé.
+- **Bilan de fuite** : un seul nombre suivi (pompé − distribué − litres du réservoir). Le seuil de 4 L est augmenté de 5 % de
+  l'eau distribuée (erreur du débitmètre), et 3 minutes de suite au-dessus du seuil sont demandées.
+- **10 jours de mesures détaillées au lieu de 60** : ≈ 70 ko par jour pour ≈ 1,4 Mo de mémoire. Le bilan de chaque jour
+  (`/bilans`) n'est jamais effacé.
+- **INA226 et DS3231 lus directement** (quelques registres) : `RTClib` et `INA226` de Rob Tillaart ne sont pas nécessaires.
+- **Chien de garde** : si le programme se bloque 15 s, l'ESP32 redémarre et le relais s'ouvre.
+
+### Page du téléphone et commandes
+
+| Adresse | Contenu |
 |---|---|
-| `mesurerDistanceCm()` | 7 mesures JSN-SR04T, médiane, vitesse du son corrigée : c = 331,3 + 0,606·T (m/s) |
-| `hauteurVersLitres(h)` | Table d'étalonnage (essai E10), interpolation linéaire |
-| `compterImpulsions()` (interruption) | Compte les impulsions des deux débitmètres |
-| `debitLmin(n)`, `volumeL(n)` | Conversion avec le facteur K étalonné (≈ 450 impulsions/L au départ) |
-| `lirePuissancePompe()` | Tension, courant, puissance (INA226), cumul en Wh |
-| `lireFlotteurs()` | État des nœuds A et B, cause du dernier arrêt câblé |
-| `etapePompe()` | Machine à états, hystérésis 80 % / 90 %, anti-cycle de 10 min |
-| `commanderRelais(bool)` | **La seule** fonction qui touche au relais |
-| `bilanFuite()` | Fuite estimée = V_pompé − V_distribué − ΔV_réservoir, sur 1 h et sur la nuit |
-| `detecterDebitPermanent()` | Débit distribué jamais nul entre 1 h et 4 h du matin → fuite après le compteur |
-| `compterMarcheAVideEvitee()` | Temps où une minuterie simple (8 h-16 h) aurait fait tourner la pompe alors que le contrôle l'a arrêtée (plein ou cuve vide) |
-| `bilanDuJour()` | Litres pompés, kWh, litres/kWh, heures de pompage, fuites, alarmes |
-| `enregistrerLigne()` | Ajoute une ligne au CSV du jour (LittleFS), efface les fichiers de plus de 60 jours |
-| `servirEtat()` | JSON pour la page (niveau, litres, puissance, état, alarmes) |
-| `traiterCommande()` | Acquitter une alarme, arrêt forcé (avec mot de passe et en-tête anti-CSRF) |
+| `/` | Page principale, mise à jour toutes les 2 s |
+| `/etat` | Les mêmes valeurs en JSON |
+| `/bilans` | CSV : litres, kWh, **litres par kWh**, heures de pompage, **heures à vide évitées**, alarmes de chaque jour |
+| `/journal?jour=AAAA-MM-JJ` | CSV : mesures minute par minute |
 
-### Bibliothèques prévues
+Commandes : acquitter une alarme, arrêter ou reprendre la pompe, mettre l'horloge à l'heure du téléphone.
 
-Carte **ESP32 d'Espressif** (même version que les autres projets du dépôt ; à noter au moment de
-l'installation). Bibliothèques : `OneWire` et `DallasTemperature` (DS18B20), `RTClib` d'Adafruit
-(DS3231), `INA226` de Rob Tillaart, `Adafruit SSD1306` + `Adafruit GFX` (écran) ; `WebServer`, `LittleFS`
-et `Preferences` sont fournies avec la carte ESP32. **Versions : À compléter** à l'installation.
+### Simulation
 
-### Simulation Wokwi
+`MODE_SIMULATION true` remplace les capteurs par un réservoir imaginaire (1 journée = 24 min) ; **le relais n'est jamais
+commandé**. C'est plus simple que le montage Wokwi prévu au départ (boutons pour les impulsions, potentiomètre pour le soleil).
+Touches du Moniteur série : `f` fuite 5 L/h, `r` rupture, `v` cuve basse vide, `b` vanne bouchée, `n` nuages, `o` robinet ouvert,
+`+` vitesse, `a` acquitter, `x` arrêt/reprise. Limite : les vrais capteurs ne sont pas simulés, ils se vérifient en E1 à E3.
 
-Wokwi n'a ni JSN-SR04T, ni débitmètre, ni INA226 : on simule avec un **HC-SR04** (même principe TRIG/ECHO),
-des **boutons** pour les impulsions de débit, des **interrupteurs à glissière** pour les flotteurs, un
-**potentiomètre** à la place de la puissance du panneau, un **DS1307** à la place du DS3231, et un module
-relais. Le mode simulation se choisit dans `config.h`.
+### Tests de la logique
+
+Les tests sont exécutés **par le compilateur** (`static_assert`) : un test raté empêche la compilation. Ils couvrent la machine à
+états, les flotteurs, la marche à sec, les fuites (5 L/h en moins d'une heure, 1 L/h en une nuit, pas de fausse alerte avec un
+bruit de ± 1,3 L) et deux journées simulées seconde par seconde. Commande dans l'en-tête de `tests/test_reservoir.cpp`.
 
 ## 11. Plan de réalisation
 
@@ -585,6 +596,7 @@ Les chiffres d'impact réels (nombre de foyers équipés, prix de l'eau) sont **
 |---|---|
 | 11/12/2026 | Création du dossier : rapport complet, calculs, nomenclature, fabrication et protocole d'essais, à partir de la fiche du dossier de présentation. Aucun matériel commandé, aucun essai fait, aucun programme écrit. |
 | 19 décembre 2026 | Relu et corrigé : (1) seuils de fuite : 5 L/h donnait exactement 5 L en 1 h et 1 L/h exactement 6 L en 6 h, soit le seuil lui-même (jamais détecté) → seuil unique de 4 L ; (2) pression au robinet : 3,5 m → 3 m (support de 3 m), soit 0,29 bar (0,38 bar plein) ; (3) dilatation de l'eau : 0,03 % → 0,3 % (0,6 L sur 200 L) ; (4) économie « minuterie » 13 600 → 13 700 FDJ/an ; (5) X4 : « < 10 s » incompatible avec une temporisation de 10 s → flotteur < 2 s, débit nul ≤ 12 s ; (6) X7 aligné sur 11 000 à 22 000 L/kWh, valeur centrale 18 300 partout ; coût réseau aligné sur calculs.md (34 Wh/m³, η 40 %) ; (7) ajouts : note sur le volume réel de la citerne « 200 L » (≈ 238 L), courant d'appel du relais, consigne « pas de débrancher un MC4 en charge » ; (8) critères d'essais README et `docs/essais.md` alignés, statut « à faire » sur chaque fiche ; (9) dépôt d'origine du code précisé. Formules et ordres de grandeur refaits avec Python : le reste est juste. Aucun code, donc aucun test lancé. |
+| 25/12/2026 | Programme écrit (`firmware/reservoir/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : simulation 1 133 746 octets (86 %), vrai montage 1 187 618 octets (90 %) ; tests de la logique réussis. Page du téléphone essayée dans un navigateur avec de fausses valeurs. Aucun essai sur carte ni sur Wokwi, aucun matériel. |
 | À compléter | Avis des encadrants sur le dossier et sur l'emplacement du réservoir |
 | À compléter | Commande du matériel |
 

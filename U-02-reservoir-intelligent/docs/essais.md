@@ -1,19 +1,20 @@
 # Fiches d'essais du projet U-02
 
 Remplir une fiche par essai : date, montage, mesures, ce qui a marché, ce qui n'a pas marché.
-Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible. **Aucun essai n'est encore fait** (aucun programme n'existe non plus : pas de test de code lancé).
+Ajouter une photo ou une vidéo dans `docs/photos/` quand c'est possible. **Aucun essai n'est encore fait** (le programme est écrit et sa logique testée par le compilateur, mais il n'a tourné sur aucune carte).
 Une valeur non mesurée reste vide : ne jamais recopier l'estimation à la place de la mesure.
 
 ## E0 : simulation Wokwi
 
 - **Statut : à faire**
 - **But :** vérifier la logique avant d'avoir le matériel.
-- **Montage :** HC-SR04 (niveau), boutons (impulsions de débit), interrupteurs (flotteurs), potentiomètre
-  (puissance du panneau), DS1307, module relais.
+- **Montage :** `firmware/reservoir/diagram.json` (ESP32, écran, bouton, LED d'alarme), ou un ESP32 seul.
+  `MODE_SIMULATION true` : les capteurs sont remplacés par un réservoir imaginaire, le relais n'est pas commandé.
 - **Méthode :** jouer les scénarios : matin (le soleil monte), remplissage jusqu'à 90 %, flotteur haut,
-  cuve basse vide, débit nul pendant le pompage, fuite simulée la nuit, redémarrage de l'ESP32.
-- **Critère de réussite :** chaque scénario donne l'état attendu de la machine à états ; jamais de relais
-  fermé quand un flotteur est ouvert.
+  cuve basse vide, débit nul pendant le pompage, fuite simulée la nuit, redémarrage de l'ESP32. Touches du Moniteur série : `f` fuite, `r` rupture, `v` cuve vide, `b` vanne
+  bouchée, `n` nuages, `o` robinet ouvert, `a` acquitter, `x` arrêt, `+` vitesse.
+- **Critère de réussite :** chaque scénario donne l'état attendu de la machine à états ; jamais « pompage »
+  affiché quand un flotteur est ouvert (le vrai relais se vérifie en E5).
 - **Date :** ___ **Résultat :**
 - **Conclusion :**
 

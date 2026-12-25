@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "author": "Electric Engineering 3, Universite de Djibouti",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    { "type": "board-ssd1306", "id": "ecran", "top": -80, "left": 180, "attrs": { "i2cAddress": "0x3c" } },
+    { "type": "wokwi-pushbutton", "id": "bouton", "top": 80, "left": 200, "attrs": { "color": "blue", "label": "Acquitter" } },
+    { "type": "wokwi-led", "id": "alarme", "top": 60, "left": -120, "attrs": { "color": "red", "label": "Alarme" } },
+    { "type": "wokwi-resistor", "id": "r1", "top": 140, "left": -130, "attrs": { "value": "220" } }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "esp:3V3", "ecran:VCC", "red", [] ],
+    [ "esp:GND.2", "ecran:GND", "black", [] ],
+    [ "esp:21", "ecran:SDA", "green", [] ],
+    [ "esp:22", "ecran:SCL", "yellow", [] ],
+    [ "esp:16", "bouton:1.l", "blue", [] ],
+    [ "esp:GND.3", "bouton:2.l", "black", [] ],
+    [ "esp:13", "r1:1", "orange", [] ],
+    [ "r1:2", "alarme:A", "orange", [] ],
+    [ "alarme:C", "esp:GND.1", "black", [] ]
+  ]
+}

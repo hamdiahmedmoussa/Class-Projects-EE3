@@ -15,8 +15,8 @@ capteurs, surtensions.
 
 ## Statut (relu et corrigé le 19/12/2026 ; voir journal du README)
 
-Conception : dossier complet rédigé (README + docs). **Rien de commandé, rien de fabriqué, aucun essai,
-aucun programme écrit.** Tous les chiffres sont des estimations.
+Conception : dossier complet rédigé (README + docs). **Programme écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -45,12 +45,13 @@ TRIG 26, ECHO 27 (pont) ; débit n°1 34, n°2 35 (ponts) ; nœud A (flotteur ha
 19 ; relais 23 (niveau haut, 10 kΩ vers GND) ; I²C 21/22 (INA226 0x40, DS3231 0x68, OLED 0x3C) ;
 DS18B20 4 ; batterie 36 (pont 100 k / 22 k) ; buzzer 13 ; bouton 16.
 
-## Programme (pas encore écrit)
+## Programme (écrit le 25/12/2026, jamais essayé sur une carte)
 
-Architecture et liste des fonctions : README, rubrique 10. Logique pure (`pompe.h`, `fuite.h`) testable
-sur PC avec g++. Sécurité web : recopier `commun/securite.h` du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie` (non vérifié ; mot de passe
-Digest, refus de compiler avec les mots de passe d'exemple, en-tête anti-CSRF) ; `config.h` non publié.
-Commencer par Wokwi (HC-SR04, boutons, interrupteurs, potentiomètre, DS1307).
+`firmware/reservoir/` : logique pure dans `pompe.h`, `fuite.h`, `niveau.h`, `simulation.h` (fonctions `constexpr`) ;
+matériel dans `materiel.h` ; détail et choix : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : simulation 1 133 746 octets (86 %), vrai montage 1 187 618 octets (90 %) ; tests de la logique réussis.
+Tests : `tests/test_reservoir.cpp`, exécutés par le compilateur (`static_assert`), donc sans g++ pour PC ; **les relancer après
+toute modification** de la logique (commande dans l'en-tête, ≈ 45 s). `commanderRelais()` est la seule fonction qui touche au relais.
+`config.h` n'est pas publié. `MODE_SIMULATION` ne commande jamais le relais.
 
 ## Budget
 
@@ -65,5 +66,5 @@ l'eau à Djibouti (avec source), fournisseurs locaux, dates de présentation et 
 ## Prochaines étapes
 
 1. Avis des encadrants sur le dossier et sur l'emplacement.
-2. Simulation Wokwi (E0) pendant la commande du matériel.
+2. Simulation (E0 : ESP32 seul ou Wokwi, `MODE_SIMULATION true`) pendant la commande du matériel.
 3. E1 (niveau), E2 (débitmètres), puis banc pompe + panneau (E3, E4).

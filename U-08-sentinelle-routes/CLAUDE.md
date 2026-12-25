@@ -13,8 +13,8 @@ couverte, qui envoie un **SMS** aux secours. Faisabilité « bonne » ; vigilanc
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README 18 rubriques + docs). **Rien de commandé, rien de fabriqué, aucun
-essai, aucun programme écrit.** Tous les chiffres sont des estimations.
+Dossier de conception complet (README 18 rubriques + docs). **Programme écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai sur carte ni par radio.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -34,6 +34,14 @@ essai, aucun programme écrit.** Tous les chiffres sont des estimations.
   réel** (chariot d'essai ≤ 5 kg, ≤ 4 m/s, + rejeu de données publiques).
 - Numéros de téléphone et clé de signature : dans `config.h`, **jamais publié**.
 
+## Programme (écrit le 25/12/2026, jamais essayé sur une carte)
+
+`firmware/sentinelle/` : un seul programme, rôle choisi dans `config.h` (véhicule, borne, passerelle, ping). Logique pure dans `detection.h`,
+`protocole.h`, `signature.h` (fonctions `constexpr`) ; choix et limites : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 dans les quatre rôles : véhicule 440 653 octets (33 %), borne 368 165 (28 %), passerelle 375 987 (28 %), test de portée 354 350 (27 %) ; tests de la logique réussis.
+Tests : `tests/test_sentinelle.cpp`, exécutés par le compilateur (`static_assert`) ; **les relancer après toute modification** de la logique.
+Outils : `logiciel/rejouer_crash.cpp` (T0), `logiciel/analyse_portee.py` (T1-T4). Par défaut : mode observation, SMS simulés.
+`config.h` (clé, numéros de téléphone) n'est JAMAIS publié.
+
 ## Budget
 
 ≈ 455 $ (95 + 2 × 115 + 110 + 20), ≈ 500 $ avec 10 % de rechange ; fourchette annoncée 450-520 $ ≈
@@ -47,6 +55,6 @@ relevé des zones sans réseau.
 
 ## Prochaines étapes
 
-1. Demandes d'autorisation (étape 0) ; commander ; `ping_lora` (T1) puis portée sur route (T3).
+1. Demandes d'autorisation (étape 0) ; commander ; `ROLE_PING` (T1) puis portée sur route (T3).
 2. `detection.h` sur PC (T0), puis boîtier véhicule (T7, T8), roulages en mode observation (T9).
 3. Relais et passerelle (T10, T11), bornes solaires (T12, T13), démonstration terrain.

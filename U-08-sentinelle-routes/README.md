@@ -358,7 +358,8 @@ détection de choc (sature à 16 g), PLA, module SIM800L (2G), modules LoRa 433 
 - Antenne reliée par un câble coaxial court (≤ 1 m) avec parafoudre ou au moins mise à la terre du mât.
 
 **Broches de la borne (prévision) :** SPI et RFM95W comme le boîtier véhicule ; GPIO35 tension
-batterie ; GPIO27 DS18B20 ; GPIO2 LED d'état (éteinte en fonctionnement normal).
+batterie ; GPIO27 DS18B20 ; GPIO25 coupure de la charge (1 = interdite) ; GPIO2 LED d'état (éteinte en
+fonctionnement normal).
 
 ### Passerelle
 
@@ -384,26 +385,17 @@ vérification).
 
 ## 10. Programme
 
-**Aucun code n'existe encore pour ce projet** (pas de programme correspondant dans le dépôt d'origine
-`Engineering-Project`). Conformément au plan, on ne l'écrit pas maintenant : voici l'architecture
-prévue et la liste des fonctions à écrire. Le code ira dans `firmware/` (un dossier par programme) et
-les outils PC dans `logiciel/`.
+Le programme est **écrit** (25/12/2026) dans [`firmware/sentinelle/`](firmware/sentinelle/). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 dans les quatre rôles : véhicule 440 653 octets (33 %), borne 368 165 (28 %), passerelle 375 987 (28 %), test de portée 354 350 (27 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte ni avec une vraie radio** : la portée et les fausses alertes restent à mesurer.
 
-### Architecture (qui fait quoi)
+**Un seul programme pour toutes les cartes :** le rôle (véhicule, borne, passerelle, essai de portée) se choisit dans `config.h`.
 
-| Programme | Carte | Rôle |
-|---|---|---|
-| `firmware/vehicule/` | Boîtier véhicule | Mesures 1 kHz, détection, compte à rebours, envoi et répétition de l'alerte, journal |
-| `firmware/relais/` | Borne | Écoute permanente, relais avec anti-doublon et délai aléatoire, état de la batterie, sommeil |
-| `firmware/passerelle/` | Passerelle | Réception, vérification, SMS, accusé final, journal série vers PC |
-| `firmware/ping_lora/` | 2 cartes quelconques | Essais de portée (T1 à T4) : envoi numéroté, RSSI, SNR, taux de réception |
-| `firmware/commun/` | — | `protocole.h` (format des messages, signature), `parametres.h` (seuils publics) |
-| `logiciel/rejouer_crash/` | PC | Rejoue des enregistrements d'accélération (crash-tests publics, roulages) dans **la même** fonction de détection que l'ESP32 (essai T0) |
-| `logiciel/analyse_portee/` | PC | Trace taux de réception, RSSI et SNR en fonction de la distance (T3, T4) |
-
-La **logique de détection** (`detection.h`) est écrite **sans aucune dépendance matérielle**, pour être
-testée sur ordinateur avec les mêmes données que sur la carte (même méthode que `regles.h` du projet
-U-05).
+| Rôle | Ce que fait la carte |
+|---|---|
+| `ROLE_VEHICULE` | Lit l'accéléromètre à 800 Hz dans une tâche à part, détecte le choc ou le retournement, compte à rebours, alerte, enregistre 2 s de mesures |
+| `ROLE_BORNE` | Écoute, relaie, dort entre deux messages, envoie son état toutes les 6 h, coupe la charge au-dessus de 45 °C |
+| `ROLE_PASSERELLE` | Vérifie la signature, envoie un SMS par accident, puis l'accusé final |
+| `ROLE_PING` | Essais de portée T1 à T4 |
 
 **Machine d'états du boîtier véhicule :**
 
@@ -420,64 +412,20 @@ SURVEILLANCE ──(pré-déclenchement)──► ANALYSE (150 ms)
                                   ACQUITTEE (LED verte)          ANNULEE (message « annulé »)
 ```
 
-### Format du message (32 octets, prévision)
+### Format du message (32 octets)
 
 | Champ | Octets | Contenu |
 |---|---|---|
 | Version / type | 1 + 1 | Alerte, annulation, accusé, état de borne, ping |
 | N° de l'émetteur d'origine | 4 | Numéro du boîtier (pas la plaque) |
-| N° du message | 2 | Compteur, pour l'anti-doublon |
+| N° du message | 2 | Nouveau à **chaque** envoi, répétitions comprises (anti-doublon) |
 | Sauts / rang | 1 + 1 | Compteur de sauts (max 15), rang de l'émetteur courant |
 | Latitude, longitude | 4 + 4 | Entiers en 10⁻⁷ degré |
 | Heure GPS (UTC) | 4 | Secondes depuis 1970 |
 | ΔV, pic, vitesse avant choc | 1 + 1 + 1 | 0,1 m/s ; g ; km/h |
 | Drapeaux | 1 | Position valide, retournement, alimentation coupée, SOS manuel |
-| Réserve | 2 | — |
+| N° d'accident | 2 | Le même pour toutes les répétitions : un seul SMS par accident |
 | Signature | 4 | HMAC-SHA256 tronqué (clé dans `config.h`) |
-
-### Fonctions à écrire
-
-**Commun (`protocole.h`)** : `encoderMessage()`, `decoderMessage()`, `signerMessage()`,
-`verifierSignature()`.
-
-**Boîtier véhicule :**
-- `initialiserCapteurs()` : ADXL375 à 800-1 600 Hz en mode FIFO, MPU-6050, GPS.
-- `lireFifoAccelerometre()` : vide la FIFO de l'ADXL375 dans un tampon circulaire de 2 s.
-- `calibrerVerticale()` : direction de la gravité, véhicule à l'arrêt, gardée en mémoire (Preferences).
-- `retirerGraviteEtDecalage()` : soustrait la moyenne de la seconde précédant l'événement (gravité +
-  décalage du capteur, voir `docs/calculs.md`).
-- `analyserFenetre()` : renvoie pic horizontal, ΔV horizontale, ΔV verticale, durée, direction.
-- `estChocViolent()` : applique les seuils de `parametres.h`.
-- `detecterRetournement()` : angle avec la verticale (MPU-6050).
-- `vitesseAvantChoc()` / `vehiculeImmobile()` : à partir du GPS (TinyGPSPlus).
-- `gererCompteARebours()` / `annulationDemandee()` : buzzer, LED, bouton.
-- `envoyerAlerte()` / `repeterAlerte()` : respect du temps d'émission autorisé.
-- `surveillerAlimentation()` : bascule sur supercondensateur, mise en veille quand le moteur est coupé
-  depuis 10 min (réveil par l'accéléromètre).
-- `journaliserEvenement()` : enregistre 1 s avant / 1 s après chaque pré-déclenchement dans la mémoire
-  flash (LittleFS), pour régler les seuils (T9).
-- `modeObservation` : détecte et journalise **sans jamais envoyer** (roulages T9).
-
-**Borne relais :** `dejaVu()`, `memoriserMessage()`, `doitRelayer()` (rang), `delaiAleatoire()`,
-`relayer()`, `ecouterAccuseImplicite()`, `envoyerEtat()` (toutes les 6 h : tension, température,
-nombre de messages relayés), `lireTensionBatterie()`, `surveillerTemperature()`,
-`dormirJusquauPaquet()` (sommeil léger de l'ESP32, réveil par DIO0).
-
-**Passerelle :** `initialiserModem()`, `envoyerSMS()`, `formaterAlerte()`, `envoyerAccuseFinal()`,
-`journaliserSerie()` (pour mesurer les délais T11), `verifierReseau()` (alerte locale si le réseau 4G
-est perdu).
-
-### Bibliothèques prévues (versions à noter à la première compilation)
-
-| Bibliothèque | Usage | Licence |
-|---|---|---|
-| Carte ESP32 (Espressif, cœur Arduino) | Base | LGPL-2.1 / Apache-2.0 |
-| RadioLib (jgromes) | Pilote SX1276 | MIT |
-| TinyGPSPlus (Mikal Hart) | Lecture des trames NMEA | LGPL-2.1 |
-| Adafruit ADXL375 (ou registres lus directement) | Accéléromètre ± 200 g | BSD |
-| Adafruit MPU6050 | Orientation | BSD |
-| TinyGSM (ou commandes AT directes) | Module 4G | LGPL-3.0 |
-| mbedTLS (inclus dans l'ESP32) | HMAC-SHA256 | Apache-2.0 |
 
 ### Signature des messages
 
@@ -486,17 +434,68 @@ champs « sauts » et « rang » changent à chaque relais et sont donc **exclus
 croissant par boîtier permet de refuser les anciens messages rejoués. 4 octets = 1 chance sur 2³² de
 deviner une signature : suffisant pour un prototype (à réexaminer avant un vrai déploiement).
 
-### Configuration
+### Fichiers
 
-- `parametres.h` (publié) : seuils de détection, fréquence, SF, rang de la borne, délais.
-- `config.h` (**jamais publié**, ajouté au `.gitignore`) : **numéros de téléphone** des destinataires,
-  **clé de signature**, numéro du boîtier. Un `config.exemple.h` sans valeurs réelles sera fourni.
+```
+firmware/sentinelle/
+  sentinelle.ino      choisit le rôle, commandes au clavier
+  detection.h         choc, retournement, états du boîtier, seuils      (logique pure, testée)
+  protocole.h         message, relais, temps d'émission, un SMS par accident   (logique pure, testée)
+  signature.h         HMAC-SHA256                                       (logique pure, testée)
+  radio.h             module LoRa, file d'émission
+  vehicule.h  borne.h  passerelle.h  ping.h   le matériel de chaque rôle
+  config.exemple.h    modèle de réglages (publié) ; config.h, avec la clé et les numéros, n'est JAMAIS publié
+logiciel/
+  rejouer_crash.cpp   rejoue un enregistrement avec le même detection.h que l'ESP32 (essai T0)
+  analyse_portee.py   tableau taux / distance (essais T1 à T4)
+tests/                test_sentinelle.cpp (logique), test_analyse_portee.py
+```
 
-### Compiler, téléverser, simuler
+### Mise en route
 
-Arduino IDE 2 ou `arduino-cli`, carte « ESP32 Dev Module ». Wokwi permet de simuler l'ESP32, le
-MPU-6050 et des boutons, **mais pas la radio LoRa** ni l'ADXL375 : la détection se teste sur PC
-(`logiciel/rejouer_crash/`), la radio sur les vraies cartes.
+1. Arduino IDE : carte **esp32 d'Espressif**, bibliothèques `RadioLib` (8.0.0), `TinyGPSPlus` (1.0.3), `OneWire`, `DallasTemperature`.
+   ADXL375, MPU-6050 et module 4G sont pilotés directement.
+2. Copier `config.exemple.h` en `config.h` : rôle, numéro de la carte, et **la même clé** sur toutes les cartes.
+3. **Visser l'antenne avant d'alimenter** : une radio qui émet sans antenne peut être détruite.
+4. Essai sur table : une carte véhicule, une borne, une passerelle. Mettre `MODE_OBSERVATION false`, taper `c` sur le véhicule (choc
+   simulé), attendre 15 s : la passerelle écrit le SMS et la LED verte du véhicule s'allume.
+5. Dans le véhicule : garé à plat, taper `z` pour enregistrer la verticale.
+
+**Réglages prudents par défaut :** le véhicule est en mode observation (il n'émet jamais) et la passerelle écrit les SMS sans les envoyer
+(`SMS_REELS false`). Tous les SMS commencent par « ESSAI ».
+
+| Rôle | Commandes (Moniteur série) |
+|---|---|
+| Véhicule | `i` mesures, `z` verticale, `c` choc simulé, `d` liste des chocs, `d 3` enregistrement n° 3, `effacer` |
+| Borne | `i` état, `e` envoyer l'état (mettre `DORMIR false` pour utiliser le Moniteur série) |
+| Passerelle | `i` état |
+| Portée | `g 50` lancer 50 messages (émetteur), `d 1500` noter la distance (écoute), `sf 7` changer le facteur d'étalement |
+
+### Choix faits en écrivant le programme
+
+- **Chaque répétition a un nouveau numéro.** Avec le même numéro, une borne qui avait déjà vu l'alerte l'aurait ignorée : une alerte perdue au
+  milieu de la chaîne n'aurait jamais pu repasser. Le numéro d'accident évite les SMS en double.
+- **La verticale vient du MPU-6050**, pas de l'ADXL375 : un zéro faux de 0,4 g donnerait ≈ 20° d'erreur. Les deux capteurs doivent être montés
+  dans le même sens. La verticale n'est jamais corrigée si l'angle dépasse 15° : un véhicule couché ne doit pas devenir « normal ».
+- **Sans GPS** (tunnel, démarrage), un choc est gardé : l'occupant a 15 s pour annuler.
+- **L'accusé ne part que si le réseau a accepté le SMS.** Si le SMS échoue, le véhicule continue de répéter et la passerelle réessaie.
+- **La règle du 1 % est appliquée par le programme**, avec la moitié du temps réservée aux alertes.
+
+### Limites connues
+
+- **Essais de portée longs :** avec la règle du 1 %, un message SF10 toutes les 45 s, donc **200 messages ≈ 2 h 30 par point**. Pour T3 (7 points),
+  prévoir 50 messages par point (≈ 40 min) ou demander au régulateur une bande à 10 % du temps.
+- **Retournement avec le contact coupé :** si le boîtier dort, il se réveille au mouvement mais perd les premières millisecondes du choc.
+- **Coupure de charge de la borne :** la sortie GPIO 25 (à 1 = charge interdite) est **ajoutée** au schéma ; elle va vers l'entrée thermistance ou
+  « CE » du chargeur, à vérifier sur sa fiche.
+- 4 octets de signature et une clé commune à toutes les cartes : suffisant pour un prototype, pas pour un vrai déploiement.
+
+### Tests de la logique
+
+Les tests sont exécutés **par le compilateur** (`static_assert`, ≈ 1 min 30) : exemples officiels de SHA-256 et HMAC, message modifié octet par octet
+(T17), chocs de synthèse (30 km/h, nid-de-poule, dos d'âne, freinage, coup de poing, chariot de T7), états du boîtier (T14, T16), et une chaîne
+de 3 bornes : 100 alertes sur 100 arrivent une seule fois (T10), puis avec 30 % de messages perdus sur chaque liaison. Ce sont des
+**simulations** : elles ne remplacent ni T3, ni T7, ni T9. `rejouer_crash.cpp` : syntaxe vérifiée, pas encore exécuté (pas de g++ sur le poste).
 
 ## 11. Plan de réalisation
 
@@ -507,7 +506,7 @@ fausses alertes) sont traités **tôt**.
 | Étape | Contenu | Preuve que c'est fini | Durée estimée | Dépend de |
 |---|---|---|---|---|
 | 0 | Demandes : bande radio autorisée, accord pour essais au bord de la route, encadrant présent ; relevé des zones sans réseau sur un trajet | Réponses écrites ; carte du relevé (T2, partie réseau) | 2-4 semaines (en parallèle) | — |
-| 1 | Deux ESP32 + RFM95W au labo : programme `ping_lora` | T1 : ≥ 99 messages sur 100, RSSI et SNR affichés | 1-2 séances | Matériel reçu |
+| 1 | Deux ESP32 + RFM95W au labo : programme `sentinelle` en `ROLE_PING` | T1 : ≥ 99 messages sur 100, RSSI et SNR affichés | 1-2 séances | Matériel reçu |
 | 2 | Portée sur le campus puis **sur une route de la région** (antennes sur mâts de 3 m), SF7 à SF12 | T2, **T3** : courbe taux de réception / distance ; distance à 95 % notée | 3-4 séances | Étapes 0 et 1, autorisation |
 | 3 | Portée véhicule → borne (antenne dans l'habitacle, puis sur le toit) | T4 | 1-2 séances | Étape 2 |
 | 4 | GPS seul, accéléromètres seuls : précision, démarrage, cadence de 1 000 mesures/s sans perte | T5, T6 | 2 séances | — |
@@ -620,6 +619,7 @@ améliorations.
 |---|---|
 | 19 décembre 2026 | Dossier complet rédigé à partir de la fiche du dossier de présentation : cahier des charges, calculs, nomenclature, plan, fiches d'essais. Aucun matériel commandé, aucun essai fait. |
 | 19 décembre 2026 | Relu et corrigé : fichiers manquants créés (`CLAUDE.md`, `docs/materiel.md`, `docs/fabrication.md`, `docs/essais.md`) ; calculs refaits avec python3 ; portée véhicule → borne 3,5 → 3,6 km et borne → borne 7,9 → 8,0 km (3,56 et 7,98 km) ; courant de charge 0,5 A = 0,08 C (et non « ≤ 0,5 C » avec la mauvaise comparaison) ; consommation véhicule : 120 mA sous 3,3 V (≈ 0,4 W) et non sous 5 V, chaîne de convertisseurs ≈ 77 % → 0,52 W (0,7 W gardé comme valeur de conception) ; exemple de déploiement 50 km : 10 bornes (et non 11) ≈ 1 260 $ ; exigence X9/T14 rendue cohérente avec la répétition toutes les 60 s (≥ 150 s, 3 envois à 0, 60, 120 s ; supercondensateur ≈ 220 s) ; pire cas du délai (≈ 40 s) corrigé ; signature : champs sauts/rang exclus ; remarque statistique sur « 0 fausse alerte sur 300 km » ; vérification de la tension à vide du panneau ; budget détaillé ligne par ligne ; chariot d'essai : durée d'arrêt nécessaire pour atteindre 4 g. Aucun code à vérifier (aucun programme). |
+| 25/12/2026 | Programme écrit (`firmware/sentinelle/`), outils PC et tests. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 dans les quatre rôles : véhicule 440 653 octets (33 %), borne 368 165 (28 %), passerelle 375 987 (28 %), test de portée 354 350 (27 %) ; tests de la logique réussis. Aucun essai sur carte ni par radio, aucun matériel. |
 | À compléter | — |
 
 ## 18. Références et licences

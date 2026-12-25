@@ -19,7 +19,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | U-05 | Coupure de la clim quand la salle est vide | [`U-05-coupure-clim/`](U-05-coupure-clim/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | U-06 | Éolienne de toit | [`U-06-eolienne-toit/`](U-06-eolienne-toit/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | U-07 | Réfrigérateur à vaccins sans batterie | [`U-07-frigo-vaccins/`](U-07-frigo-vaccins/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
-| U-08 | Sentinelle des routes isolées | [`U-08-sentinelle-routes/`](U-08-sentinelle-routes/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-08 | Sentinelle des routes isolées | [`U-08-sentinelle-routes/`](U-08-sentinelle-routes/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | U-09 | Panneaux solaires sous le climat de Djibouti (banc PV) | [`U-09-banc-pv/`](U-09-banc-pv/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | U-10 | Compteur qui prédit la facture | [`U-10-compteur-facture/`](U-10-compteur-facture/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | **II. Exploration scientifique** | | | |

@@ -30,7 +30,7 @@ La variation de vitesse pendant un choc est l'intégrale de l'accélération :
 horizontal ≥ 4 g, laisse une marge d'environ ×6 sur le nid-de-poule et ×1,7 sur le freinage, tout en
 détectant un choc dès ≈ 10-15 km/h. Ces seuils sont **à régler** avec T0, T7, T8 et T9.
 
-### 1.3 Seuils initiaux (`parametres.h`)
+### 1.3 Seuils initiaux (`detection.h`)
 
 | Paramètre | Valeur initiale | Justification |
 |---|---|---|
@@ -70,7 +70,8 @@ normale) : à mesurer pendant les roulages T9.
 
 ### 1.6 Où est l'horizontale ?
 
-À l'arrêt, l'accéléromètre ne mesure que la gravité : son vecteur (gx, gy, gz) donne la verticale.
+À l'arrêt, un accéléromètre ne mesure que la gravité : son vecteur (gx, gy, gz) donne la verticale. On utilise le
+**MPU-6050** (zéro précis), pas l'ADXL375 : un zéro faux de 0,4 g donnerait atan(0,4) ≈ 22° d'erreur.
 L'accélération horizontale est la partie de a perpendiculaire à g :
 
 ```

@@ -3,6 +3,14 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la sentinelle des routes (U-08)
+
+- Écrit : `U-08-sentinelle-routes/firmware/sentinelle/`, `logiciel/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 dans les quatre rôles : véhicule 440 653 octets (33 %), borne 368 165 (28 %), passerelle 375 987 (28 %), test de portée 354 350 (27 %) ; tests de la logique réussis.
+- Un seul programme, le rôle se choisit dans `config.h` (véhicule, borne, passerelle, test de portée). `config.h` (clé, téléphones) n'est **jamais publié**.
+- Corrections du dossier : chaque répétition a un nouveau numéro de message, avec un numéro d'accident pour n'envoyer qu'un SMS ; la verticale vient du MPU-6050.
+- Mode observation et SMS simulés par défaut.
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme du réfrigérateur à vaccins (U-07)
 
 - Écrit : `U-07-frigo-vaccins/firmware/frigo_vaccins/` et `tests/test_frigo.cpp`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 1 218 313 octets (92 %), simulation 1 142 938 octets (87 %) ; tests de la logique réussis.

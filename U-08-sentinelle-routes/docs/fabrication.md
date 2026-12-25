@@ -15,7 +15,7 @@ finit par une **vérification** : on ne passe à la suivante que si elle réussi
 
 | Étape | Travail | Vérification (preuve que c'est fini) |
 |---|---|---|
-| F1 | **Banc LoRa** : souder les barrettes, monter 2 cartes ESP32 + RFM95W sur plaque d'essai, antennes vissées **avant** toute émission | Les 2 cartes démarrent ; un multimètre confirme 3,3 V sur le RFM95W ; programme `ping_lora` (T1) |
+| F1 | **Banc LoRa** : souder les barrettes, monter 2 cartes ESP32 + RFM95W sur plaque d'essai, antennes vissées **avant** toute émission | Les 2 cartes démarrent ; un multimètre confirme 3,3 V sur le RFM95W ; programme `sentinelle` en `ROLE_PING` (T1) |
 | F2 | **Platine véhicule** : ESP32, RFM95W, ADXL375, MPU-6050, GPS sur barrettes femelles, SPI partagé (GPIO18/19/23), CS séparés | Aucun court-circuit (multimètre), lecture des identifiants des capteurs, 1 g sur l'axe vertical (T6) |
 | F3 | **Alimentation véhicule** : fusible, Schottky, TVS, LM2596HV réglé à **5,3 V à vide, sans rien brancher en aval**, diodes D2/D3, 4,7 Ω, supercondensateur, convertisseur 3,3 V | 5,3 V et 3,3 V mesurés sous 12 V puis sous 24 V (alimentation de labo) ; pas d'échauffement ; sortie du fusible sans pointe anormale |
 | F4 | **Boîtier véhicule** : imprimer en PETG, flèche « avant » gravée, accéléromètre **vissé** près du point de fixation, trappe du bouton annuler | Les pièces rentrent sans forcer ; le boîtier ne bouge pas quand on le secoue (fixation rigide) |

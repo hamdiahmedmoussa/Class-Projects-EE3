@@ -5,8 +5,8 @@
 numéros et les critères sont les mêmes que dans le tableau de la rubrique 12 du `README.md`. Photos et
 vidéos : `docs/photos/`.
 
-**Vérifications de code :** aucun programme n'existe pour ce projet (rubrique 10 du README) : rien à compiler ni
-à tester pour l'instant ; compilation ESP32 non vérifiée ici.
+**Vérifications de code (25/12/2026) :** programme écrit, logique testée par le compilateur avec des chocs et une chaîne de bornes **simulés** (rubrique 10
+du README). Aucun essai sur carte ni par radio.
 
 **Règles communes aux essais sur route (T3, T4, T9, T11, T15) :** autorisation préalable, un encadrant
 informé et présent ou désigné, au moins 3 personnes, gilets, véhicules hors de la chaussée, pas d'essai de nuit
@@ -60,7 +60,7 @@ ni aux heures les plus chaudes ; SMS **uniquement vers des téléphones de test*
 | Statut | **À faire** |
 | Critère de réussite | ≥ 99/100, RSSI/SNR notés |
 | Méthode (résumé) | 100 messages numérotés |
-| Matériel | 2 ESP32 + RFM95W, antennes vissées, 2 m d'écart, programme `ping_lora` |
+| Matériel | 2 ESP32 + RFM95W, antennes vissées, 2 m d'écart, programme en `ROLE_PING` |
 | Date, lieu, personnes | À compléter |
 | Montage | À compléter |
 | Mesures | À compléter |
@@ -76,7 +76,7 @@ ni aux heures les plus chaudes ; SMS **uniquement vers des téléphones de test*
 | Statut | **À faire** |
 | Critère de réussite | Courbe taux / distance |
 | Méthode (résumé) | Distance croissante, plusieurs SF |
-| Matériel | 2 cartes `ping_lora`, GPS de référence (téléphone), mètre ou carte ; téléphone en mode relevé de signal pour la partie réseau mobile |
+| Matériel | 2 cartes en `ROLE_PING`, GPS de référence (téléphone), mètre ou carte ; téléphone en mode relevé de signal pour la partie réseau mobile |
 | Date, lieu, personnes | À compléter |
 | Montage | À compléter |
 | Mesures | À compléter |
@@ -92,14 +92,14 @@ ni aux heures les plus chaudes ; SMS **uniquement vers des téléphones de test*
 | Statut | **À faire** |
 | Critère de réussite | Distance à 95 % ≥ 5 km (objectif) |
 | Méthode (résumé) | Mâts 3 m, 200 messages par point |
-| Matériel | 2 bornes (ou cartes `ping_lora` sur mâts de 3 m), GPS de référence, autorisation écrite, encadrant, ≥ 3 personnes |
+| Matériel | 2 bornes (ou cartes en `ROLE_PING` sur mâts de 3 m), GPS de référence, autorisation écrite, encadrant, ≥ 3 personnes |
 | Date, lieu, personnes | À compléter |
 | Montage | À compléter |
 | Mesures | À compléter |
 | Photos | À compléter (`docs/photos/`) |
 | Conclusion (réussi / échec) | À compléter |
 
-**Étapes :** 1. Mât fixe à un bout, mât mobile à 1, 2, 3, 4, 5, 6, 8 km. 2. 200 messages par point. 3. Noter taux, RSSI, SNR ; distance où le taux reste ≥ 95 %. 4. Comparer à ≈ 8,0 km (estimation).
+**Étapes :** 1. Mât fixe à un bout, mât mobile à 1, 2, 3, 4, 5, 6, 8 km. 2. 200 messages par point (≈ 2 h 30 par point en SF10 avec la règle du 1 % ; 50 messages ≈ 40 min). 3. Noter taux, RSSI, SNR ; distance où le taux reste ≥ 95 %. 4. Comparer à ≈ 8,0 km (estimation).
 
 ## T4 · Portée véhicule → borne
 

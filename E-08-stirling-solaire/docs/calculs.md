@@ -382,9 +382,13 @@ gramme. Serrer progressivement, relever la vitesse à chaque palier → courbe p
   de l'ordre de ± 3 kPa : elle décale la boucle p-V sans changer beaucoup son aire (donc W).
 - ADC 12 bits de l'ESP32 (≈ 0,8 mV par pas, non linéaire près des extrêmes : étalonnage en E0) :
   **≈ 0,06 kPa par pas**, soit plusieurs centaines de pas pour une variation réelle de ± 15 à 25 kPa.
-- Échantillonnage à 5 kHz : ≈ 625 points par cycle à 480 tr/min. Angle par l'AS5600 (sortie analogique,
+- Échantillonnage à 2 kHz, chaque point étant la moyenne de 20 mesures : ≈ 250 points par cycle à 480 tr/min. Angle par l'AS5600 (sortie analogique,
   12 bits sur 360°) recalé à chaque passage de l'index Hall. La non-linéarité de l'ADC de l'ESP32 peut fausser l'angle de
-  quelques degrés (étalonnage AS5600 en E0) : elle décale la phase de la boucle, pas son aire.
+  quelques degrés (étalonnage AS5600 en E0). **Corrigé le 25/12/2026 :** le dossier disait que cela ne changeait pas l'aire de la
+  boucle ; c'est faux. Avec p = p₀ + a sin θ + b cos θ, W est proportionnel à `a cos δ ± b sin δ` pour une erreur δ. Avec
+  a ≈ 17 kPa et b ≈ 18 kPa, **3° d'erreur changent W de ≈ 5 %**. Le programme compense donc le retard des capteurs
+  (≈ 1 ms pour la pression, ≈ 0,3 ms pour l'angle : ≈ 2° à 480 tr/min), et le zéro (commande `z`) doit être fait avec soin.
+- L'ADC de l'ESP32 sature vers 3,1 V : l'AS5600 est réglé par I²C sur une sortie de 10 à 90 % (0,33 à 2,97 V).
 - Le tube entre la prise de pression et le capteur ajoute du volume mort et retarde le signal : le garder
   **≤ 50 mm**, Ø intérieur ≤ 2 mm (≈ 0,16 cm³).
 

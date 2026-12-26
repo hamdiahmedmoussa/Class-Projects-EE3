@@ -3,6 +3,12 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme du Stirling solaire (E-08)
+
+- Écrit : `E-08-stirling-solaire/firmware/stirling_mesures/`, `logiciel/trace_pv.py` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrais capteurs 437 423 octets (33 %), simulation 425 139 octets (32 %) ; tests de la logique réussis.
+- Corrections du dossier : 3° d'erreur d'angle changent le travail mesuré de ≈ 5 % (le dossier disait que non) ; l'AS5600 doit être relié aussi à l'I²C.
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme du volant d'inertie (E-07)
 
 - Écrit : `E-07-volant-inertie/firmware/volant_banc/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai banc 348 255 octets (26 %), simulation 333 191 octets (25 %) ; tests de la logique réussis.

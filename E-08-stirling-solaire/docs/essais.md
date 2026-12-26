@@ -27,8 +27,8 @@ Règles pour tous les essais :
 
 - **Statut :** à faire
 - **But :** vérifier la logique du programme avant d'avoir le matériel.
-- **Montage :** ESP32 simulé ; DS18B20 simulées ; thermocouples, pression et angle remplacés par des
-  potentiomètres ; index par un bouton ; buzzer par une LED.
+- **Montage :** une carte ESP32 seule, `MODE_SIMULATION true` (valeurs inventées), puis `false` sans aucun capteur : le programme doit
+  tourner et tout annoncer absent. Les alarmes et la vitesse sont vérifiées par `tests/test_stirling.cpp`.
 - **Critère de réussite :** toutes les réactions conformes.
 
 | Scénario | Réaction attendue | Réaction obtenue | OK ? |

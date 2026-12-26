@@ -18,7 +18,7 @@ des yeux près du point focal**.
 ## Statut (19/12/2026)
 
 Dossier de conception complet (README 18 rubriques + `docs/`). **Rien de commandé, rien de fabriqué,
-aucun essai, aucun programme de carte écrit** (seul code : `logiciel/calculs_e08.py`, calculs). Tous les
+aucun essai.** Programme de l'enregistreur écrit le 25/12/2026. Tous les
 chiffres sont des estimations. Relu et corrigé le 19/12/2026.
 
 ## Décisions prises
@@ -49,9 +49,10 @@ chiffres sont des estimations. Relu et corrigé le 19/12/2026.
   Calorimètre aluminium 0,486 kg pour la puissance au foyer ; frein de Prony pour l'arbre.
 - **Broches prévues** : SPI 18/19/23, CS 5/16/17 (thermocouples) et 13 (SD), 1-Wire 4, I²C 21/22,
   pression GPIO 34, angle GPIO 35, index GPIO 27, buzzer 25, bouton 26.
-- **Programme** : pas encore écrit. Architecture et fonctions dans le README (rubrique 10) : enregistreur
-  sans actionneur, minuterie 5 kHz pour le p-V, tâche 1 Hz, `verifierSecurite()` / `alarme()`, CSV ;
-  simulation Wokwi (S0) d'abord.
+- **Programme** (écrit le 25/12/2026, jamais essayé ; détail : README, rubrique 10) : `firmware/stirling_mesures/`, enregistreur sans
+  actionneur, logique pure dans `mesures.h`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrais capteurs 437 423 octets (33 %), simulation 425 139 octets (32 %) ; tests de la logique réussis. `MODE_SIMULATION true` par défaut. p-V à 2 kHz, retards des capteurs compensés.
+  AS5600 relié **aussi à l'I²C** (sortie 10-90 %, filtre rapide). `logiciel/trace_pv.py` : dessin de la boucle. Tests : `tests/`, ceux
+  en C++ exécutés par le compilateur ; **les relancer après toute modification**.
 - **Plan B** : kit Stirling du commerce (référence de mesure, démonstration de secours ; pas au plein foyer).
 - **Sécurité** : essais au soleil **seulement avec un encadrant**, lunettes de soudage **teinte 10 minimum** (la teinte 5 ne suffit pas : un
   miroir renvoie le soleil à ≈ 85 % de sa brillance), jamais regarder l'antenne, zone interdite (rayon ≥ 3 m
@@ -72,6 +73,6 @@ Djibouti (inox, tube rodé, graphite, miroirs), lieu d'essai au soleil validé, 
 
 ## Prochaines étapes
 
-1. Commander les capteurs, étalonner (E0), écrire `firmware/stirling_mesures/` et le simuler (S0).
+1. Commander les capteurs, étalonner (E0) ; essai S0 du programme sur une carte seule (`MODE_SIMULATION true`).
 2. Récupérer l'antenne (E1), coller les miroirs, mesurer la température et la puissance au foyer (E2, E3).
 3. En parallèle : plans cotés du moteur dans `plans/`, usinage du piston et essai de chute (E6).

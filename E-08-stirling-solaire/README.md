@@ -360,7 +360,7 @@ puissance produite **brute**, puis on en déduit la puissance **nette** en retra
 | I²C SDA | INA219 n°1 (0x40), INA219 n°2 (0x41), écran OLED (0x3C) | GPIO 21 | |
 | I²C SCL | idem | GPIO 22 | |
 | Pression | MPX4250AP (sortie 0,2-4,8 V) → diviseur 10 kΩ / 18 kΩ | GPIO 34 (ADC1) | ≈ 0,13 à 3,1 V à l'entrée |
-| Angle du vilebrequin | AS5600 (sortie analogique, alimenté en 3,3 V) | GPIO 35 (ADC1) | Aimant diamétral au bout du vilebrequin |
+| Angle du vilebrequin | AS5600 (sortie analogique, alimenté en 3,3 V) | GPIO 35 (ADC1), **et I²C 21 / 22** | Aimant diamétral au bout du vilebrequin |
 | Index point mort haut | Capteur à effet Hall + aimant sur le volant | GPIO 27 (interruption) | Tirage 10 kΩ vers 3,3 V (sortie à collecteur ouvert) |
 | Rayonnement direct (estimation) | Mini-cellule PV en court-circuit sur shunt, lue par l'INA219 n°2 | I²C | Cellule au fond d'un tube noir pointé vers le soleil |
 | Alarme | Buzzer actif (via transistor) | GPIO 25 | |
@@ -409,66 +409,46 @@ boîtier de mesure, les supports de capteurs et de câbles, le support du tube c
 
 ## 10. Programme
 
-**Aucun programme de la carte ESP32 n'est encore écrit** (19/12/2026) : rien n'a été compilé, ni simulé sur
-Wokwi, ni essayé. Le seul code du dossier est `logiciel/calculs_e08.py`, un script Python écrit le
-19/12/2026 pour refaire les calculs de `docs/calculs.md` ; aucun code n'est repris d'un autre dépôt (le dépôt
-`hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, n'a pas été consulté pour ce
-projet). Vérification faite le 19/12/2026 : `python3 -I logiciel/calculs_e08.py` s'exécute sans erreur et ses
-contrôles internes (`assert`) passent ; il n'existe pas de tests unitaires (`unittest`) pour ce script. Le
-programme de la carte ne commande **aucun actionneur** dans la version de base (la visée est manuelle) : c'est un **enregistreur de mesures** avec alarmes. Architecture
-prévue :
+L'enregistreur de mesures est **écrit** (25/12/2026) dans [`firmware/stirling_mesures/`](firmware/stirling_mesures/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrais capteurs 437 423 octets (33 %), simulation 425 139 octets (32 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte**. Il ne commande **aucun actionneur** : quand il sonne, c'est une personne qui défocalise la parabole.
 
-### Un programme (puis un second en bonus)
-
-| Dossier prévu | Carte | Rôle |
-|---|---|---|
-| `firmware/stirling_mesures/` | ESP32 | Lit tous les capteurs, calcule vitesse, travail indiqué et puissance, écrit le journal CSV, affiche, déclenche les alarmes |
-| `firmware/suivi_soleil/` (bonus, phase 6) | ESP32 (le même ou un 2ᵉ) | Suivi automatique du soleil par 4 photorésistances et 2 moteurs ; à concevoir après E4 |
-| `logiciel/` (prévu) | PC | Script Python : trace du diagramme p-V, courbes vitesse / température / puissance à partir des CSV |
-
-### Organisation du temps (sans `delay()`, comme dans E-02)
-
-- **Interruption** du capteur à effet Hall : horodate chaque passage au point mort haut → vitesse et début
-  de cycle.
-- **Minuterie à 5 kHz** (≈ 600 points par tour à 500 tr/min) : lit la pression et l'angle et les range
-  dans un tampon circulaire ; pendant 1 cycle sur 10 seulement, pour laisser du temps au reste.
-- **Tâche lente à 1 Hz** (`millis()`) : thermocouples, DS18B20 (conversion lancée en avance, non
-  bloquante), INA219, cellule PV, sécurité, écran, une ligne CSV.
-
-### Fonctions à écrire
-
-| Fonction | Rôle |
+| Fichier | Contenu |
 |---|---|
-| `initialiserCapteurs()` | Démarre SPI, I²C, 1-Wire ; vérifie la présence de chaque capteur et l'affiche (absent = message clair, pas de blocage) |
-| `lireThermocouples()` | Lit les 3 MAX31855 ; détecte « thermocouple ouvert » ou court-circuit (bits de défaut) |
-| `lireDS18B20()` | Lit les 5 sondes (adresses enregistrées en E0) sans bloquer |
-| `isrIndex()` | Interruption : mémorise l'instant du point mort haut |
-| `calculerVitesse()` | tr/min à partir des intervalles entre index, moyenne glissante sur 5 tours |
-| `echantillonnerCycle()` | Appelée par la minuterie : range (pression, angle) dans le tampon |
-| `angleVersVolume(θ)` | Volume du piston moteur par la cinématique bielle-manivelle (manivelle 15 mm, bielle à mesurer) |
-| `calculerTravailIndique()` | `W = ∮ p dV` par la méthode des trapèzes sur un cycle complet ; P_ind = W × f |
-| `lirePuissanceElec()` | Tension, courant, puissance de la génératrice (INA219 n°1) |
-| `estimerDNI()` | Courant de court-circuit de la mini-cellule (INA219 n°2) × coefficient d'étalonnage |
-| `calculerChaleurRejetee()` | `Q = débit × 4 186 × (T_sortie − T_entrée)` ; débit saisi au clavier après mesure au seau |
-| `verifierSecurite()` | Tête chaude > 500 °C, vitesse > 1 200 tr/min, eau de sortie > 70 °C, capteur en défaut → `alarme()` |
-| `alarme(raison)` | Buzzer + message à l'écran (« DÉFOCALISER ») + ligne dans le journal |
-| `ecrireCSV()` | Une ligne par seconde sur la microSD (horodatage, toutes les mesures, marqueur du bouton) ; fichier de cycle p-V séparé à la demande |
-| `afficherEcran()` | Écran OLED : T tête chaude, tr/min, W électriques, alarme |
-| `traiterCommandes()` | Liaison série : `d` démarrer / arrêter le journal, `p` enregistrer un cycle p-V, `q` saisir le débit d'eau, `z` zéro de l'angle au point mort haut, `i` état des capteurs |
+| `firmware/stirling_mesures/mesures.h` | Vitesse, thermocouples, pression, travail p-V, chaleur, alarmes (logique pure, testée) |
+| `firmware/stirling_mesures/config.h` | Réglages : longueur de la bielle, numéros des sondes, étalonnage de la mini-cellule |
+| `firmware/stirling_mesures/stirling_mesures.ino` | Lecture des capteurs, journal sur microSD, écran, alarmes, clavier |
+| `logiciel/trace_pv.py` | Dessine le diagramme p-V (fichier SVG) et recalcule le travail |
+| `logiciel/calculs_e08.py` | Calculs du dossier (19/12/2026) |
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+### Ce que fait le programme
 
-- Cartes **ESP32 d'Espressif** pour l'IDE Arduino (version à noter ; E-02 utilise la 4.0.0).
-- **Adafruit MAX31855** ; **OneWire** + **DallasTemperature** ; **Adafruit INA219** ;
-  **Adafruit SSD1306** + **Adafruit GFX** ; bibliothèque **SD** fournie avec la carte.
-- Aucun mot de passe : pas de Wi-Fi dans la version de base. Si une liaison Wi-Fi est ajoutée plus tard,
-  les identifiants iront dans un `config.h` **non publié**.
+- **Chaque seconde :** toutes les mesures, une ligne de journal, l'écran, les alarmes. Un capteur débranché laisse une case **vide** (jamais 0) et le reste continue.
+- **Diagramme p-V :** 2 000 points par seconde (chacun moyenne de 20 mesures) pendant 1,2 s, soit ≈ 10 tours, rangés par cases de 5°. Travail indiqué `∮ p dV`,
+  calculé en continu ; la commande `p` enregistre aussi la boucle sur la carte.
+- **Alarmes « DÉFOCALISER » :** tête > 500 °C, **sonde de la tête muette 3 s pendant la chauffe**, vitesse > 1 200 tr/min, eau > 70 °C. Pré-alarme lente à 480 °C.
 
-### Compiler, téléverser, simuler
+**⚠️ Câblage à compléter :** l'AS5600 doit être relié à l'**I²C** (SDA 21, SCL 22) en plus de sa sortie analogique (GPIO 35). Sinon les 20 derniers degrés sont perdus (l'ADC
+de l'ESP32 sature vers 3,1 V) et le programme refuse le diagramme p-V.
 
-IDE Arduino 2.x, carte « ESP32 Dev Module ». **Simulation Wokwi d'abord (S0)** : ESP32 + DS18B20 (présents
-dans Wokwi) ; les thermocouples, la pression et l'angle sont remplacés par des potentiomètres, l'index par
-un bouton. Le fichier `diagram.json` sera rangé avec le programme.
+### Mise en route
+
+1. **S0, sans matériel :** `MODE_SIMULATION true` (valeur publiée). Taper `i`, `d`, `p` : le travail affiché doit être ≈ 1 J par tour.
+2. **E0 :** `MODE_SIMULATION false`. `i` montre les capteurs absents ; `o` affiche les numéros des sondes DS18B20, à recopier dans `config.h`.
+3. **Avant E10 :** piston au point mort **haut**, `z`. **Avec le circuit d'eau :** débit mesuré au seau, `q 0.8` (L/min). **E3 :** `c` au début et à la fin.
+4. Bouton repère : met un `X` dans la ligne de journal. `d` démarre un nouveau fichier `mesNNN.csv`.
+
+Carte « ESP32 Dev Module ». Bibliothèques : OneWire, DallasTemperature, Adafruit SSD1306, Adafruit GFX. Pas de Wi-Fi, pas de mot de passe.
+
+### Limites connues
+
+- Il n'y a pas d'horloge : le journal compte les secondes depuis l'allumage. Noter l'heure de départ sur la fiche d'essai.
+- Une erreur de 3° sur le zéro change le travail indiqué de ≈ 5 % (`docs/calculs.md`, § 9.3).
+- Le suivi automatique du soleil (bonus, phase 6) n'est pas écrit : ses moteurs ne sont pas choisis.
+
+### Tests
+
+`tests/test_stirling.cpp`, exécuté **par le compilateur** (`static_assert`) : boucles p-V dont l'aire est connue exactement, points faux du codeur, valeurs de la fiche technique du
+MAX31855, alarmes. `tests/test_trace_pv.py` : `python tests/test_trace_pv.py`. **Les relancer après toute modification.**
 
 ## 11. Plan de réalisation
 
@@ -691,6 +671,7 @@ avis des encadrants ; génératrice à faible frottement (moteur sans fer).
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits (script `logiciel/calculs_e08.py`). Corrigés : somme du moteur 294 → 299 USD (total ≈ 940 → ≈ 965 USD avec les masques FFP3 et les lunettes teinte 10) ; convection de la tête chaude (11-22 W, pas 15-30) et chaleur dans le gaz ≈ 100-110 W ; tableau de Schmidt recalculé (≈ 0,94 à 1,05 J, 78-133 kPa) ; texte de Beale faux (B baisse quand la tête est plus froide : ≈ 0,3-0,5 W) donc puissance à l'arbre 0,3-2,3 W et électricité 0,15-1,3 W, avec avertissement que X8 (≥ 0,3 W) n'est pas garanti ; rendement optique minimal 35 → 33 % (120 W / 360 W) ; rendement ≈ 2,5 % de Carnot expliqué (pas de régénérateur). **Erreur technique de sécurité corrigée** : lunettes de soudage teinte 5 (transmission ≈ 1,9 %) remplacées par teinte 10 minimum, car un miroir renvoie le soleil à ≈ 85 % de sa brillance ; rubrique 13 détaillée (brûlures, éblouissement, cône de lumière, zone interdite, défocalisation en tournant la parabole, premiers secours). Fiches d'essais : statut « à faire » ajouté |
+| 25/12/2026 | Programme de l'enregistreur et tracé p-V écrits, avec leurs tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrais capteurs 437 423 octets (33 %), simulation 425 139 octets (32 %) ; tests de la logique réussis. Dossier corrigé : une erreur d'angle change l'aire de la boucle p-V ; AS5600 relié aussi à l'I²C. Aucun essai. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

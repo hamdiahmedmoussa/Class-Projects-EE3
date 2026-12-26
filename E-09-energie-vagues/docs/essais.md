@@ -21,9 +21,9 @@ Règles pour tous les essais :
 ## S0 : simulation du programme
 
 - **But :** vérifier la logique du programme (mesures, analyse des vagues, CSV) avant le matériel.
-- **Montage :** ESP32 sur Wokwi ; un potentiomètre remplace la hauteur d'eau, un autre la tension.
-- **Méthode :** faire varier le potentiomètre « hauteur » de façon régulière (environ 1 aller-retour par
-  seconde) ; vérifier les vagues détectées ; commandes série.
+- **Montage :** une carte ESP32 seule, `MODE_SIMULATION true` : vagues de 7 cm toutes les secondes, moteur simulé.
+- **Méthode :** `s`, attendre 60 s, `i` ; puis `b`, `f 0.7`, `i`, `x`. Avec le vrai sonar : lever et baisser une planche
+  devant le capteur, environ 1 aller-retour par seconde, et compter.
 - **Critère de réussite :** nombre de vagues détectées = nombre d'allers-retours (± 1 sur 30) ; période
   calculée correcte à ± 10 % ; toutes les colonnes CSV présentes ; touche `x` arrête le moteur simulé.
 - **Résultats :** vagues faites ___ / détectées ___ ; période vraie ___ s / calculée ___ s ; CSV OK : oui / non

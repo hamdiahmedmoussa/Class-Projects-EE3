@@ -17,8 +17,8 @@ exigeante). Vigilance : **corrosion, ancrage, sécurité des essais en mer**.
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README 18 rubriques + docs). **Rien de commandé, rien de fabriqué, aucun
-essai, aucun programme écrit** (architecture en rubrique 10). Tous les chiffres sont des estimations.
+Dossier de conception complet (README 18 rubriques + docs). **Programme écrit le 25/12/2026. Rien de commandé,
+rien de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -58,17 +58,18 @@ Banc ± 50 mm 0,7 Hz : ≈ 0,8 W sur 42 Ω (≈ 0,7 W après pont), F ≈ 14 N. 
 0,5 m/s (d'où la TVS). Ressource du golfe probablement faible (mer du vent) : à établir en E0.
 Budget ≈ 756 USD (≈ 870 avec imprévus ≈ 154 600 FDJ), hors port/douane.
 
-## Programme (pas écrit)
+## Programme (écrit le 25/12/2026, jamais essayé)
 
-`firmware/houle_mesure/` à créer : modes BANC / BASSIN / MER, tâches `millis()` sans `delay()`
-(INA226 100 Hz, VL53L1X 50 Hz, JSN 10 Hz, stats et SD 1 Hz), fonctions listées en rubrique 10,
-`config.h` non publié pour le Wi-Fi. Simulation Wokwi = essai S0.
+`firmware/houle_mesure/` : logique pure dans `vagues.h` ; détail : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis.
+Modes BANC / BASSIN / MER (moteur interdit en mer) ; `appliquerMoteur()` est la seule fonction qui commande le moteur. `MODE_SIMULATION true`
+par défaut. Partie VL53L1X écrite mais non compilée (bibliothèque Pololu absente du PC). Pas de page web. Tests : `tests/test_houle.cpp`,
+exécuté par le compilateur ; **le relancer après toute modification**.
 
 ## Prochaines étapes
 
 1. Validation des calculs et de la sécurité par les encadrants ; trouver un lieu d'essai en mer
    (jetée/ponton) et l'autorisation ; vérifier si un bassin existe déjà.
-2. E0 (données Copernicus/ERA5) ; commander ; E1 (une bobine), écrire le programme (S0).
+2. E0 (données Copernicus/ERA5) ; commander ; E1 (une bobine), essai S0 du programme sur une carte seule (`MODE_SIMULATION true`).
 3. Banc : E2 → E4 ; corrosion E8 en parallèle ; enrobage E5 ; canal E6, E7 ; mer E9.
 
 ## À compléter (informations de l'équipe)

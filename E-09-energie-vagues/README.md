@@ -325,7 +325,7 @@ nos ≈ 0,1 à 0,3 A. Vérifier la valeur du shunt sur le module reçu (inscript
 | GPIO 32 / 33 | HX711 DOUT / SCK | Banc seulement |
 | GPIO 25 | BTS7960 RPWM (vitesse moteur) | PWM LEDC 20 kHz |
 | GPIO 14 | BTS7960 LPWM | Maintenu à 0 (un seul sens) |
-| GPIO 13 | BTS7960 R_EN + L_EN | 0 = moteur désactivé |
+| GPIO 13 | BTS7960 R_EN + L_EN | 0 = moteur désactivé ; **10 kΩ vers la masse** |
 | GPIO 34 | Capteur Hall A3144 (tour de manivelle) | Entrée seule : tirage externe 10 kΩ vers 3,3 V |
 | GPIO 35 | Bouton « marquer » (repère dans le fichier) | Entrée seule : tirage externe 10 kΩ |
 | GPIO 2 | DEL d'état | |
@@ -361,67 +361,53 @@ Procédure complète, plans et réglages : [`docs/fabrication.md`](docs/fabricat
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (19/12/2026). Architecture prévue :
+Le programme de mesure est **écrit** (25/12/2026) dans [`firmware/houle_mesure/`](firmware/houle_mesure/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis. Il n'a **jamais tourné sur une vraie carte**.
 
-### Un seul programme, trois modes
+| Fichier | Contenu |
+|---|---|
+| `vagues.h` | Analyse des vagues, puissance par classe de hauteur, moteur et ses arrêts (logique pure, testée) |
+| `config.h` | Réglages : shunt, étalonnage de la force, vitesse du moteur |
+| `houle_mesure.ino` | Capteurs, carte microSD, moteur, clavier |
 
-`firmware/houle_mesure/` (à créer) : un programme ESP32 avec trois modes choisis au moniteur série ou
-sur la page web :
+### Trois modes
 
-| Mode | Usage | Capteurs actifs | Moteur |
+| Mode | Touche | Mesures | Moteur |
 |---|---|---|---|
-| `BANC` | Banc à mouvement imposé | INA226, HX711, Hall, DS18B20 | Moteur du banc (fréquence réglée) |
-| `BASSIN` | Canal à houle | INA226, VL53L1X, JSN-SR04T, DS18B20 | Moteur du batteur (période réglée) |
-| `MER` | Essai sur jetée | INA226, JSN-SR04T, DS18B20, MPU-6050 (option) | Aucun |
+| `BANC` | `b` | Électricité, force, tours de manivelle | Moteur du banc, 0,2 à 1,0 Hz |
+| `BASSIN` | `s` | Électricité, hauteur d'eau, position du flotteur (option) | Batteur, 0,2 à 1,0 Hz |
+| `MER` | `m` | Électricité, hauteur d'eau | **Interdit** |
 
-### Boucle principale (sans `delay()`, comme dans E-02)
+### Ce que fait le programme
 
-Tâches périodiques avec `millis()` / `micros()` :
+- **Électricité à 100 Hz** (INA226). Si le capteur se tait, ces instants **ne comptent pas** dans la moyenne : ils ne sont jamais comptés comme 0 W.
+- **Vagues à 10 Hz** (JSN-SR04T) : faux échos écartés, hauteur et période de chaque vague par passages par zéro montants, crêtes retrouvées entre deux mesures.
+- **La mesure promise :** `i` ou `n` affiche la puissance moyenne **par classe de hauteur de vague** (1 cm en bassin, 5 cm en mer), avec H moyenne, H1/3 et la
+  puissance transportée par la vague (formule).
+- **Fichier `houleNNN.csv`** : 20 lignes par seconde, écrites par une tâche à part pour ne pas perturber la mesure. `r 47` (résistance de charge) commence un
+  nouveau fichier : une résistance = une séance.
+- **Arrêt du moteur :** `x`, manivelle bloquée ou capteur Hall muet, force > 80 N, trop rapide, 30 min de marche. Il repart seulement avec `f`.
 
-| Tâche | Période | Contenu |
-|---|---|---|
-| Mesure électrique | 10 ms (100 Hz) | INA226 : tension, courant, puissance ; accumulation de l'énergie (Wh) |
-| Position flotteur | 20 ms | VL53L1X (budget de temps 20 ms) |
-| Force / tour (banc) | 12,5 ms | HX711 en mode 80 Hz ; impulsions Hall par interruption |
-| Hauteur de vague | 100 ms | JSN-SR04T (un écho toutes les 100 ms au plus) |
-| Température | 2 s | DS18B20 (conversion non bloquante) |
-| Statistiques | 1 s | P moyenne, P max, V eff, hauteur et période des vagues (passages par zéro montants) |
-| Écriture SD | 1 s | Tampon de lignes CSV écrit d'un coup |
-| Page web / série | 1 s | Résumé affiché, commandes reçues |
+**⚠️ Résistance à ajouter :** 10 kΩ entre GPIO 13 (EN du BTS7960) et la masse, pour que le moteur reste coupé tant que le programme ne tourne pas.
 
-### Fonctions à écrire
+### Mise en route
 
-| Fonction | Rôle |
-|---|---|
-| `initCapteurs()` | Démarre l'I²C, détecte chaque capteur et affiche ceux qui manquent (le programme continue sans eux) |
-| `lireINA226()` | Lit V, I ; calcule P = V·I ; ajoute P·dt à l'énergie |
-| `lirePositionFlotteur()` | Distance VL53L1X → position du flotteur (mm), avec filtre médian sur 3 valeurs |
-| `lireHauteurEau()` | Déclenche le JSN-SR04T, mesure l'écho (non bloquant), convertit en hauteur d'eau |
-| `analyserVagues()` | Détecte les passages par zéro montants ; donne hauteur et période de chaque vague, puis H moyenne, H1/3, T moyenne |
-| `lireForce()` / `compterTours()` | HX711 (tare au démarrage) ; fréquence de la manivelle par interruption Hall |
-| `commanderMoteur(frequence)` | PWM du BTS7960 avec rampe douce ; régulation simple de la fréquence de manivelle (PI) |
-| `arretMoteur()` | EN à 0 immédiatement (touche `x`, bouton, perte de capteur) |
-| `ecrireCSV()` | Ligne : temps, mode, V, I, P, E, position, hauteur d'eau, force, fréquence, température, repère |
-| `calculerStatistiques()` | Moyennes sur 1 s et sur la séance ; P moyenne par classe de hauteur de vague |
-| `serveurWeb()` | Point d'accès Wi-Fi, page de lecture des mesures (pas de mot de passe dans le dépôt : `config.h` non publié) |
-| `commandesSerie()` | `b`/`s`/`m` mode BANC/BASSIN/MER, `f` fréquence, `r` résistance utilisée (noter dans le fichier), `t` tare, `n` nouvelle séance, `x` arrêt, `i` infos |
+1. **S0, sans matériel :** `MODE_SIMULATION true` (valeur publiée). `s`, attendre 60 s, `i` : ≈ 7 cm et 1 s. `b`, `f 0.7`, `i`, `x`.
+2. **Vrai montage :** `MODE_SIMULATION false`. `i` montre les capteurs absents. Régler l'horloge (`h 2027-02-14 07:30`), une seule fois.
+3. **Force (E2) :** `t` à vide, accrocher une masse connue, `e 2.0` (kg). L'étalonnage est gardé en mémoire.
+4. **Chaque séance :** mode, `r` et la résistance, `n` à la fin pour le bilan. Le bouton repère met un `X` dans le fichier.
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+Carte « ESP32 Dev Module ». Bibliothèques : OneWire, DallasTemperature. Pas de Wi-Fi, pas de mot de passe.
 
-| Bibliothèque | Usage |
-|---|---|
-| Carte **esp32** d'Espressif (Arduino) | Base |
-| `INA226` (Rob Tillaart) | Mesure électrique |
-| `VL53L1X` (Pololu) | Position du flotteur |
-| `HX711` (bogde ou Rob Tillaart) | Capteur de force |
-| `OneWire` + `DallasTemperature` | DS18B20 |
-| `RTClib` (Adafruit) | DS3231 |
-| `SD` (fournie avec la carte ESP32) | Carte microSD |
-| `WiFi` + `WebServer` (fournies) | Page de lecture |
+### Limites connues
 
-Simulation : la logique (analyse des vagues, statistiques, CSV) peut être testée sur **Wokwi** avec un
-potentiomètre à la place des capteurs (essai S0). Le dépouillement final des fichiers CSV se fera en
-Python ou au tableur (`logiciel/` à créer si besoin).
+- **VL53L1X (position du flotteur) :** partie écrite mais **ni compilée ni testée** ; elle demande la bibliothèque « VL53L1X » de Pololu, puis `AVEC_VL53L1X true`.
+- Les vagues de moins de ≈ 1 cm en bassin (6 cm en mer) sont ignorées : c'est le bruit du capteur. Le JSN-SR04T ne voit rien à moins de 22 cm : le placer assez haut.
+- Pas de page web ni de MPU-6050 (options du dossier) : en mer, il faut un portable à terre pour voir les mesures, ou lire la carte après.
+
+### Tests
+
+`tests/test_houle.cpp`, exécuté **par le compilateur** (`static_assert`) : houles simulées de hauteur et période connues, échos perdus et aberrants, H1/3, puissance avec capteur muet,
+moteur 20 % plus lent que prévu, chaque arrêt. **Le relancer après toute modification.**
 
 ## 11. Plan de réalisation
 
@@ -654,6 +640,7 @@ Pièces d'usure : bagues de glissement, cordes, butées en caoutchouc, gaine du 
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : (1) puissance de mer recalculée avec la formule irrégulière `0,49 · Hs² · Te` (mer calme Hs 0,3 m = 0,13 kW/m, plus 0,26) et hauteurs réalistes du golfe ajoutées ; production en mer ramenée de 0,5-1,5 W à ≈ 0,2-0,6 W (vague régulière → mer irrégulière) ; (2) erreur de l'eau « presque profonde » du bassin corrigée (la formule profonde sous-estime P de ≈ 2 / 10 / 17 % à 0,8 / 1,0 / 1,2 s, et non < 3 / < 5 %) ; (3) exemple d'extrapolation refait avec 0,3 kW/m au lieu de 2 kW/m ; (4) câble H07RN-F 2 × 1 mm² (n'existe pas) remplacé par 2 × 1,5 mm², résistance 0,035 Ω/m corrigée ; (5) TVS : dissipation continue signalée ; (6) sécurité en mer détaillée (noyade, marée, chaleur) ; corrosion en eau chaude ajoutée (calculs section 9) ; (7) critères du tableau d'essais alignés sur `docs/essais.md`. Vérifié : formules, sommes du budget (756 USD) et liens ; aucun code dans ce projet, donc aucun test à lancer |
+| 25/12/2026 | Programme de mesure écrit, avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis. Partie VL53L1X non compilée. Aucun essai, aucun matériel. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

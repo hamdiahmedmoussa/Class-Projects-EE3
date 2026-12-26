@@ -23,10 +23,9 @@ Règles pour tous les essais :
 ## S0 : simulation Wokwi du programme de la piste
 
 - **But :** vérifier la logique de commutation et les arrêts avant d'avoir le matériel.
-- **Montage :** ESP32 simulé ; 8 boutons à la place des capteurs Hall, 8 LED à la place des broches SD,
-  1 LED sur la sortie 100 kHz (ou analyseur logique de Wokwi), potentiomètre à la place du courant mesuré.
-- **Méthode :** dérouler les scénarios du tableau. Une LED allumée = SD à 0 (bobine allumée) ; SD est
-  active au niveau haut sur l'IR2184, donc le programme inverse le niveau pour une vraie broche SD.
+- **Montage :** une carte ESP32 seule, `MODE_SIMULATION true` : le véhicule, les capteurs et le courant sont simulés.
+- **Méthode :** Moniteur série : `v 0.3`, `v 0.1`, `3` puis `0`, `b`, `x` puis `r`. Les scénarios « courant » et « bouton » sont vérifiés par
+  `tests/test_route.cpp`, puis en vrai à l'essai T1.
 - **Critère de réussite :** toutes les réactions conformes.
 
 | Scénario | Réaction attendue | Réaction obtenue | OK ? |

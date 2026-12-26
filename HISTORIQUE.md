@@ -3,6 +3,12 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programmes de la route qui recharge (E-05)
+
+- Écrit : `E-05-route-recharge/firmware/` (piste et véhicule) et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : piste 1 020 511 octets (77 %), véhicule 1 056 393 octets (80 %), simulations 418 657 et 1 047 197 octets ; tests de la logique réussis.
+- Extinction : 0,45 s sans puissance reçue, 1 s sans nouveau capteur (0,5 s seul empêchait de rouler à 0,1 m/s).
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programmes de la main bionique (E-03)
 
 - Écrit : `E-03-main-bionique/firmware/` (brassard et main), `logiciel/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : brassard 979 873 octets (74 %), main 1 008 081 octets (76 %), simulations 991 268 et 1 004 865 octets ; tests de la logique réussis.

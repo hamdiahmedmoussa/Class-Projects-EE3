@@ -453,66 +453,45 @@ Règle de base : **aucun métal ferreux à moins de 5 cm des bobines** (vis, éq
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Voici l'architecture prévue ; le code sera écrit aux étapes 1 à
-4 du plan (rubrique 11), d'abord testé sur **Wokwi** (essai S0).
+Les deux programmes sont **écrits** (25/12/2026). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : piste 1 020 511 octets (77 %), véhicule 1 056 393 octets (80 %), simulations 418 657 et 1 047 197 octets ; tests de la logique réussis. Ils n'ont **jamais tourné sur une vraie carte**.
 
-### Deux programmes
-
-| Programme (prévu) | Carte | Rôle |
+| Dossier | Carte | Fichiers |
 |---|---|---|
-| `firmware/piste/` | ESP32-DevKitC | Génère le 100 kHz, active les bobines selon les capteurs Hall, mesure la puissance d'entrée et les températures, reçoit la télémétrie du véhicule, sécurités, journal CSV |
-| `firmware/vehicule/` | ESP32-C3 Super Mini | Mesure la puissance reçue et la tension des supercondensateurs, commande les moteurs, envoie la télémétrie par ESP-NOW toutes les 20 ms |
+| [`firmware/piste/`](firmware/piste/) | ESP32-DevKitC | `route.h` (choix de la bobine, sécurités, bilan ; logique pure, testée), `simulation.h` (véhicule simulé), `config.h`, `piste.ino` |
+| [`firmware/vehicule/`](firmware/vehicule/) | ESP32-C3 Super Mini (USB CDC On Boot : Enabled) | `course.h` (conduite ; logique pure, testée), `config.h`, `vehicule.ino` |
 
-### Boucle principale de la piste (sans `delay()`, comme dans E-02)
+`paquet_route.h` (messages radio) est **copié à l'identique** dans les deux dossiers : changer les deux en même temps.
 
-- **interruptions** des 8 capteurs Hall : notent le numéro et l'instant du passage ;
-- dans la boucle, dès qu'un passage est noté : allumer la bobine `i`, éteindre `i − 1` (< 5 ms) ;
-- toutes les **5 ms** : sécurités (bouton, courant, durée d'activation sans récepteur) ;
-- toutes les **10 ms** : lire l'INA219 du bus, intégrer l'énergie d'entrée ;
-- toutes les **1 000 ms** : températures ; ligne de synthèse.
+### Ce que fait la piste
 
-### Fonctions à écrire (piste)
+- Le capteur `n` allume la bobine `n` et éteint les autres. `activerBobine()`, seule fonction qui touche aux broches SD, éteint d'abord : jamais deux bobines.
+- **Capteurs vérifiés :** l'aimant doit être encore là, le numéro doit suivre (un capteur manqué au plus) et la vitesse rester sous 0,8 m/s. Le reste
+  est compté comme « suspect » (parasites du 100 kHz).
+- **Extinction :** 0,45 s sans puissance reçue (rien au-dessus), 1 s sans nouveau capteur, véhicule muet 200 ms, supercondensateurs à 5,15 V, bout de piste.
+- **Arrêt bloqué** (il faut taper `r`) : bouton, courant > 2,8 A, température > 60 °C, INA219 muet.
+- **Bilan de chaque passage** (T9) : énergie d'entrée, énergie reçue, rendement, énergie stockée, vitesse. Une mesure manquante reste **vide**, jamais 0.
 
-| Fonction | Rôle |
-|---|---|
-| `demarrerOscillateur(f)` | Configure le LEDC sur GPIO 25 : fréquence `f`, rapport cyclique 50 % |
-| `activerBobine(n)` | **Seule** fonction qui touche aux broches SD : met toutes les autres à 1 (éteintes), puis met SD de `n` à 0 (allumée) ; `n = 0` : tout éteindre |
-| `isrHall(n)` | Interruption de chaque capteur : enregistre `n` et `micros()` (rien d'autre dans l'interruption) |
-| `suivreVehicule()` | Décide quelle bobine allumer à partir du dernier capteur déclenché ; calcule la vitesse (80 mm / Δt) |
-| `lirePuissanceEntree()` | INA219 : tension, courant, puissance ; énergie cumulée en joules |
-| `recevoirTelemetrie()` | Rappel ESP-NOW : puissance reçue, énergie reçue, tension des supercondensateurs, numéro de paquet |
-| `lireTemperatures()` | DS18B20 : bobine, `C1`, `Lf`, ambiance |
-| `verifierSecurite()` | Coupe tout si : bouton ouvert, courant > 2,8 A, température > 60 °C, bobine allumée > 0,5 s sans nouveau passage ni puissance reçue, perte de la télémétrie > 200 ms en mode dynamique, supercondensateurs pleins (≥ 5,2 V) |
-| `arretUrgence(raison)` | `activerBobine(0)`, coupe le LEDC, bloque le réarmement, affiche et enregistre la raison |
-| `balayageFrequence(fmin, fmax, pas)` | Banc : balaye la fréquence avec une bobine allumée et enregistre puissance d'entrée et puissance reçue pour trouver la résonance |
-| `modeStatique(n)` | Banc : bobine `n` allumée en continu (limité à 10 min), pour les courbes distance / décalage |
-| `bilanPassage()` | À la fin d'un passage : énergie d'entrée, énergie reçue, gain d'énergie stockée, vitesse moyenne, rendement dynamique |
-| `traiterClavier()` | Commandes série : `1`-`8` allumer une bobine, `0` tout éteindre, `f` fréquence, `b` balayage, `d` mode dynamique, `i` infos, `x` arrêt |
-| `journalCSV()` | `temps_ms;bobine;f_Hz;V_bus;I_bus;P_entree_W;P_recue_W;V_supercond;T_bobine;T_C1;T_Lf;vitesse_m_s` |
+### Mise en route
 
-### Fonctions à écrire (véhicule)
+1. **S0, sans matériel :** `MODE_SIMULATION true` (valeur publiée). Taper `v 0.3` : un véhicule simulé passe, puis le bilan s'affiche. Aucune bobine n'est commandée.
+2. **Banc (T1 à T6) :** `MODE_SIMULATION false`. `1` à `8` allume une bobine (10 min au plus, 1 min sans sonde de température). Avec une résistance à la
+   place des supercondensateurs : `SUPERCONDENSATEURS false` côté véhicule.
+3. **T2 :** bus à **6 V**, `b 1` balaye de 85 à 115 kHz (refusé au-dessus de 7 V). Reporter la fréquence dans `config.h`.
+4. **T7 à T9 :** `d` mode dynamique, `c 60` vitesse du véhicule, `j` journal CSV, bouton du véhicule pour partir.
 
-| Fonction | Rôle |
-|---|---|
-| `lirePuissanceRecue()` | INA219 : tension et courant à la sortie du pont de diodes ; énergie cumulée |
-| `lireSupercond()` | Tension par l'ADC (moyenne de 16 lectures, étalonnage au multimètre) et énergie `½CV²` |
-| `ecrireMoteurs(pourcent)` | **Seule** fonction qui touche au DRV8833 ; rampe douce |
-| `envoyerTelemetrie()` | Paquet ESP-NOW de taille fixe toutes les 20 ms (structure identique dans les deux programmes, numéro de groupe pour filtrer) |
-| `gererCourse()` | Départ au bouton, vitesse de consigne, arrêt en fin de piste (temps ou commande de la piste), arrêt si tension < 2,2 V |
+Bibliothèques : OneWire, DallasTemperature (piste). Aucune pour le véhicule. Pas de mot de passe : ESP-NOW n'utilise pas de réseau Wi-Fi.
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+### Limites connues
 
-- Carte **esp32** (Espressif) pour l'IDE Arduino (LEDC, ESP-NOW et Wi-Fi intégrés) ;
-- **Adafruit INA219** ; **OneWire** + **DallasTemperature**.
+- Un seul sens de marche : l'aimant est **devant** la bobine. En marche arrière, la piste s'éteint.
+- La vitesse du véhicule n'est pas régulée (consigne en %) : la mesurer avec les capteurs (T8).
+- GPIO 14 change brièvement d'état au démarrage de l'ESP32 : sans danger (le signal à 100 kHz est encore à 0), **mais mettre l'ESP32 sous tension avant le bus 15 V**.
+- À très basse vitesse (< 0,08 m/s), la bobine s'éteint avant le capteur suivant, puis se rallume.
 
-Pas de mot de passe : ESP-NOW fonctionne sans réseau Wi-Fi. Si un envoi vers un réseau est ajouté plus
-tard, les identifiants iront dans un `config.h` **non publié** (ajouté au `.gitignore`).
+### Tests
 
-### Simulation (Wokwi)
-
-Simulation S0 du programme de la piste : les 8 capteurs Hall sont remplacés par des boutons, les broches
-SD par des LED, l'INA219 par un potentiomètre ; on vérifie qu'une seule LED est allumée à la fois, que
-l'arrêt fonctionne et que la bobine s'éteint au bout de 0,5 s sans nouveau passage.
+`tests/test_route.cpp`, exécuté **par le compilateur** (`static_assert`) : passages simulés à 0,1, 0,3 et 0,5 m/s (≈ 3,9 J reçus à 0,3 m/s, comme `docs/calculs.md`),
+aimant sans récepteur, parasites, chaque sécurité, bilan avec mesures manquantes, course du véhicule. **Le relancer après toute modification.**
 
 ## 11. Plan de réalisation
 
@@ -657,6 +636,7 @@ réglage automatique de la fréquence ; circuit imprimé à la place des plaques
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, choix LCC, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (k, Wheeler, Neumann, η_max, SS, LCC confirmés) ; tableau rendement/puissance du § 8 recalculé (P reçue = Vdc²/R_dc : 6,5 W et 72 % à 10 mm, au lieu de 7,2 W et 78 %) ; bilan de passage recalculé (3,9 à 5,8 J reçus, pas 4,7 J ; une piste 100 % équipée ne suffit pas si k − 15 %) ; décalage limite ± 15 mm (au lieu de ± 17) ; courant du bus ≈ 1,2 A (et non 2,6 A, qui est le courant alternatif) ; **SD de l'IR2184 active au niveau haut** : tirage vers 3,3 V (et non la masse), logique inversée ; **drivers alimentés en 12 V séparés** (impossible avec un bus de 6 V) ; premier centre de bobine à 320 mm (et non 280) ; R = 0,22 Ω cohérent ; comparaison à l'ICNIRP en valeur efficace ; énergie d'entrée T6 ≈ 240 J ; budget 102 USD pour le groupe 1 (régulateur 12 V). Aucun code dans ce projet, aucune compilation |
+| 25/12/2026 | Programmes de la piste et du véhicule écrits, avec leurs tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : piste 1 020 511 octets (77 %), véhicule 1 056 393 octets (80 %), simulations 418 657 et 1 047 197 octets ; tests de la logique réussis. Aucun essai, aucun matériel. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

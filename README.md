@@ -27,7 +27,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | **E-02** | **Bras et main robotiques** | [`E-02-bras-main/`](E-02-bras-main/) | **Phase 1 (main) : code testé sur Wokwi, matériel en commande ; gant conçu (code compilé, pas essayé)** |
 | E-03 | Main bionique | [`E-03-main-bionique/`](E-03-main-bionique/) | dossier rédigé, programmes écrits (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-04 | Bobine Tesla musicale | [`E-04-bobine-tesla/`](E-04-bobine-tesla/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
-| E-05 | Route qui recharge | [`E-05-route-recharge/`](E-05-route-recharge/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-05 | Route qui recharge | [`E-05-route-recharge/`](E-05-route-recharge/) | dossier rédigé, programmes écrits (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-06 | Drone piloté par les doigts | [`E-06-drone-doigts/`](E-06-drone-doigts/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | E-07 | Volant d'inertie | [`E-07-volant-inertie/`](E-07-volant-inertie/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
 | E-08 | Moteur Stirling solaire | [`E-08-stirling-solaire/`](E-08-stirling-solaire/) | dossier rédigé et relu, rien d'acheté ni d'essayé |

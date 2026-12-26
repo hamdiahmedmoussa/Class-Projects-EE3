@@ -16,8 +16,8 @@ miniature. Faisabilité « bonne ». Vigilance : **alignement, échauffement**.
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README + docs). **Rien de commandé, rien de fabriqué, aucun essai, aucun
-programme écrit.** Tous les chiffres sont des estimations.
+Dossier de conception complet (README + docs). **Programmes écrits le 25/12/2026. Rien de commandé, rien
+de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -50,9 +50,10 @@ programme écrit.** Tous les chiffres sont des estimations.
   (± 10 mm si k − 15 %) ; ≈ 3,9 à 5,8 J reçus contre ≈ 7,6 J consommés par passage à 0,3 m/s →
   **bilan négatif** : ≈ 70 % de piste équipée (modèle filaire) ou plus que 100 % (k − 15 %), donc il faut
   mieux coupler (à vérifier, T9). Courant moyen du bus ≈ 1,2 A à 5 mm (2,6 A eff. seulement en alternatif).
-- **Programme** : pas encore écrit. Architecture et liste des fonctions dans le README (rubrique 10) :
-  `activerBobine()` seule fonction qui touche aux SD, `isrHall()`, `verifierSecurite()`, `arretUrgence()`,
-  `balayageFrequence()`, `bilanPassage()`, journal CSV. Simulation Wokwi (S0) d'abord.
+- **Programme** (écrit le 25/12/2026, jamais essayé ; détail : README, rubrique 10) : `firmware/piste/` et `firmware/vehicule/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : piste 1 020 511 octets (77 %), véhicule 1 056 393 octets (80 %), simulations 418 657 et 1 047 197 octets ; tests de la logique réussis.
+  `activerBobine()` est la seule fonction qui touche aux SD, `ecrireMoteurs()` la seule qui touche aux moteurs. `MODE_SIMULATION true` par
+  défaut. `paquet_route.h` identique dans les deux dossiers. Tests : `tests/test_route.cpp`, exécuté par le compilateur ; **le relancer
+  après toute modification**. Extinction : 0,45 s sans puissance reçue, 1 s sans nouveau capteur (0,5 s seul empêchait de rouler à 0,1 m/s).
 - **Sécurité** : arrêt d'urgence matériel sur le + du bus, alimentation limitée à 3 A, fusibles 3 A
   (piste) et 2 A (supercondensateurs), arrêt à 60 °C, **rien de métallique sur la piste**, pas de porteur
   de stimulateur cardiaque près des essais, encadrant présent pour T2-T5 et T9.
@@ -71,5 +72,5 @@ par l'équipe.
 ## Prochaines étapes
 
 1. Commander le Litz, les condensateurs film, les IR2184 / MOSFET, l'ESP32.
-2. Enrouler 3 bobines et les caractériser (T0) ; écrire le programme de la piste et le simuler (S0).
+2. Enrouler 3 bobines et les caractériser (T0) ; faire l'essai S0 sur une carte seule (`MODE_SIMULATION true`).
 3. Banc à une paire de bobines : T1, T2 à 6 V, puis courbes T3 / T4 à 15 V.

@@ -10,7 +10,7 @@ Récapitulatif :
 | N° | Essai | Critère de réussite | Statut |
 |---|---|---|---|
 | T0 | Tests des règles et de la sécurité sur ordinateur | « Tous les tests passent. » pour les 2 tests | **Réussi le 19/12/2026** (voir fiche) |
-| T1 | Compilation pour ESP32 | Compilation sans erreur | Non vérifiée ici (à refaire) |
+| T1 | Compilation pour ESP32 | Compilation sans erreur | **Réussi** le 26/12/2026 |
 | T2 | Simulation sur l'ESP32 seul | Scénario complet visible en 3 min sur le téléphone | À faire |
 | T3 | Protocole IR de la clim de l'université | Nom de protocole reconnu (pas `UNKNOWN`) | À faire |
 | T4 | Portée de l'émetteur IR | Clim allumée et éteinte 10 fois sur 10 depuis l'emplacement prévu | À faire |
@@ -60,10 +60,11 @@ Récapitulatif :
 - **Environnement :** carte esp32:esp32 **4.0.0**, IRremoteESP8266 **2.9.0**, DHT sensor library
   **1.4.7**, Adafruit Unified Sensor **1.1.15**.
 - **Critère de réussite :** compilation sans erreur.
-- **Résultat :** **compilation ESP32 non vérifiée ici** (arduino-cli absent de ce poste). Une compilation
-  du 11/12/2026 est mentionnée dans les notes du dossier, mais ses résultats (mémoire, avertissements)
-  ne sont pas consignés : **à compléter** après une compilation refaite (date, versions, taille).
-- **Statut :** à faire
+- **Résultat (26/12/2026) :** au premier essai, une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée.
+  Ensuite, compilation réussie : vrais capteurs (`MODE_SIMULATION false`) 1 230 079 octets (93 %) ;
+  simulation 1 044 091 octets (79 %) ; mémoire vive 16 %. Mots de passe d'exemple refusés, comme prévu.
+- **À surveiller :** à 93 %, il reste ≈ 80 ko pour les fonctions à ajouter.
+- **Statut :** réussi. Pas encore téléversé sur une carte.
 - **Remarque :** avec les mots de passe de l'exemple, la compilation **doit échouer** (c'est voulu :
   `securite.h` l'interdit).
 

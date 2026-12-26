@@ -56,7 +56,7 @@ maison entière, la reconnaissance des appareils, la prévision de la facture et
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Programme de base : mesure d'un appareil, kWh, coût, tableau de bord, mode simulation | **Fait** (repris du dépôt d'origine) ; tests de calcul sur ordinateur réussis le 19/12/2026 (T0) ; compilation ESP32 **non vérifiée ici** (T1) |
+| 0 | Programme de base : mesure d'un appareil, kWh, coût, tableau de bord, mode simulation | **Fait** (repris du dépôt d'origine) ; tests de calcul sur ordinateur réussis le 19/12/2026 (T0) ; compilation ESP32 réussie le 26/12/2026 (T1) |
 | 1 | Prototype sur plaque d'essai, un appareil sur rallonge, calibration | À faire (matériel à commander) |
 | 2 | Mémoire des kWh, horloge, mesure de la tension (puissance réelle et facteur de puissance) | À faire (code à écrire) |
 | 3 | Pince sur l'arrivée du logement (**posée par un électricien**), maison entière | À faire |
@@ -432,7 +432,7 @@ d'être branché dans le `.ino`** (comme `mesure.h`).
 | Page « facture » | Facture prévue, part de chaque appareil, saisie du jour de relevé et de la grille ; page « appareils » (apprentissage) | `page.h` |
 | `logiciel/analyse.py` *(option)* | Lire l'export CSV sur un PC, tracer les courbes, régler les seuils de reconnaissance | `logiciel/` (à créer) |
 
-### Bibliothèques (carte et versions prévues ; compilation ESP32 non vérifiée ici)
+### Bibliothèques (versions utilisées pour la compilation du 26/12/2026)
 
 | Bibliothèque | Version |
 |---|---|
@@ -471,7 +471,7 @@ par le Moniteur série (115200 bauds) sur un téléphone connecté au même Wi-F
 **Wokwi :** pas de `diagram.json` (Wokwi ne simule pas une pince ampèremétrique) ; le **mode
 simulation** intégré remplace cette étape.
 
-**Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 non vérifiée ici** (arduino-cli absent) ; rien n'a été essayé sur une carte ESP32. Voir essais T0 et T1 (rubrique 12).
+**Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 réussie le 26/12/2026** (carte 4.0.0) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; rien n'a été essayé sur une carte ESP32. Voir essais T0 et T1 (rubrique 12).
 
 ## 11. Plan de réalisation
 
@@ -480,7 +480,7 @@ pour une équipe qui travaille quelques heures par semaine ; dates réelles à c
 
 | N° | Étape | Prouvé par | Durée estimée | Dépend de |
 |---|---|---|---|---|
-| 0 | Programme de base compilé ; tests de calcul | T0, T1 | Fait (T0 réussi le 19/12/2026 ; T1 non vérifié) | — |
+| 0 | Programme de base compilé ; tests de calcul | T0, T1 | Fait (T0 réussi le 19/12/2026 ; T1 réussi le 26/12/2026) | — |
 | 1 | ESP32 seul en mode simulation, page sur le téléphone, mot de passe | T2 | 1 séance | Matériel reçu |
 | 2 | Pince SCT-013-030 sur plaque d'essai, à vide puis sur une rallonge dédoublée avec un appareil résistif (bouilloire) ; calibration | T3, T4 | 1 à 2 séances | Rallonge préparée par l'électricien |
 | 3 | Plusieurs charges (lampe, ventilateur, fer, clim mobile) : linéarité | T5 | 1 séance | Étape 2 |
@@ -502,7 +502,7 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
 | T0 | Tests des calculs sur ordinateur | `g++` + `tests/*.cpp` | « Tous les tests passent. » | **Réussi le 19/12/2026** (g++ 13.3.0) : les deux programmes affichent « Tous les tests passent. » |
-| T1 | Compilation du programme | `arduino-cli compile`, carte esp32 4.0.0 | Compilation réussie ; refus avec les mots de passe d'exemple | **Non vérifié ici** (arduino-cli absent) : à faire |
+| T1 | Compilation du programme | `arduino-cli compile`, carte esp32 4.0.0 | Compilation réussie ; refus avec les mots de passe d'exemple | **Réussi** le 26/12/2026 (80 %) |
 | T2 | Mode simulation et tableau de bord | ESP32 seul, téléphone | Page lisible, mot de passe demandé, clim simulée | À faire |
 | T3 | Pince à vide, consommation du boîtier | Pince sans câble ; mesure sur l'USB | 0 A affiché ; boîtier ≤ 1 W | À faire |
 | T4 | Calibration sur un appareil résistif | Rallonge dédoublée, pince multimètre | Écart ≤ 3 % après calibration | À faire |
@@ -634,8 +634,8 @@ n'est envoyée à aucun service extérieur.
   (arrivée triphasée, circuits séparés), reconnaissance des climatiseurs inverter, notification sur le
   téléphone quand internet est disponible.
 
-**À ce jour (19/12/2026) :** les calculs du programme de base (repris du dépôt d'origine) passent leurs
-tests sur ordinateur (T0). La compilation pour l'ESP32 n'a pas été vérifiée ici (T1) et aucun essai
+**À ce jour (26/12/2026) :** les calculs du programme de base (repris du dépôt d'origine) passent leurs
+tests sur ordinateur (T0). Le programme compile pour l'ESP32 (T1) ; aucun essai
 matériel n'a encore été fait.
 
 ## 17. Journal d'avancement
@@ -644,6 +644,7 @@ matériel n'a encore été fait.
 |---|---|
 | 11/12/2026 | Dossier créé selon `MODELE_PROJET.md` ; code de `compteur-energie/` repris du dépôt d'origine ; fonctions à écrire listées |
 | 19 décembre 2026 | Relu et corrigé : tests g++ exécutés (T0 réussi, 2 programmes) ; mention « compilation vérifiée » retirée (T1 sans résultat enregistré, non vérifié ici) ; fiche T1 aux champs vides corrigée ; consommation du boîtier recalculée (18 à 29 FDJ/mois au lieu de 20 à 30) ; facteur de calibration de la tension corrigé (≈ 420 pour 12 V, `calculs.md` § 5) ; tension du réseau (220 ou 230 V) à mesurer ; rubrique 13 Sécurité détaillée (consignation, vérification d'absence de tension, EPI, rallonge, pince, conduite en cas d'accident) |
+| 26 décembre 2026 | Essai T1 réussi : compilation ESP32 (carte 4.0.0), vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; mots de passe d'exemple refusés. Pas encore essayé sur une carte. |
 | À compléter | Réception du matériel, premiers essais |
 
 ## 18. Références et licences

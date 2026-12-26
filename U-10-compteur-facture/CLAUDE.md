@@ -34,7 +34,7 @@ reconnaissance. Vigilance : sécurité de l'installation au tableau.
   `"utilisateur"` dans `config.exemple.h` ; tests dans `tests/`.
 - Fait : mesure d'**un** appareil (courant, S = 220 × I, kWh, coût), tableau de bord, mode simulation.
 - Vérifié le 19/12/2026 : tests g++ 13.3.0 réussis (`test_mesure`, `test_securite` : « Tous les tests passent. »,
-  T0). **Compilation ESP32 non vérifiée ici** (arduino-cli absent, T1 à faire) ; rien essayé sur le matériel.
+  T0). **Compilation ESP32 réussie le 26/12/2026** (T1) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; rien essayé sur le matériel.
 - À écrire (liste complète en README rubrique 10) : voie tension et P/FP, mémoire des kWh
   (`Preferences`), horloge DS3231, historique LittleFS, `detecterSaut`, `apprendreAppareil`,
   `reconnaitre`, `prevoirFacture`, `appliquerGrilleTarifaire`, `verifierAlertes`, pages « facture » et
@@ -48,5 +48,5 @@ triphasé, calibre du disjoncteur, type de clim), électricien disponible, dates
 
 ## Prochaines étapes
 1. Commander le matériel (`docs/materiel.md`).
-2. T1 (compilation ESP32) ; T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
+2. T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
 3. Écrire la mémoire des kWh + horloge (T10), puis la voie tension (T6, T7).

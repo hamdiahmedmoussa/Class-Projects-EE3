@@ -39,9 +39,10 @@ faite par l'électricien (README, rubrique 13).
   à partir de `config.exemple.h` avec des mots de passe d'essai (non publiés), puis
   `arduino-cli compile --fqbn esp32:esp32:esp32 compteur-energie` (carte esp32 4.0.0).
 - **Critère de réussite :** compilation sans erreur ; occupation de la mémoire affichée.
-- **Statut : à faire.** Aucun résultat de compilation n'est enregistré dans ce dépôt ; arduino-cli
-  était absent lors de la relecture du 19/12/2026 : **compilation ESP32 non vérifiée ici**.
-- **Date / résultat (mémoire occupée) / conclusion :** à compléter
+- **Statut : réussi** le 26/12/2026.
+- **Résultat :** vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ;
+  mémoire vive 18 % et 16 %. Mots de passe d'exemple refusés, comme prévu.
+- **Conclusion :** le programme compile. Pas encore téléversé sur une carte.
 
 ## T2 : mode simulation et tableau de bord
 

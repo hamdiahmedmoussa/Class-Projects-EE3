@@ -29,8 +29,11 @@ l'état des salles et l'énergie économisée ; mesurer heures évitées, kWh et
 - `config.h` (Wi-Fi, mots de passe) **jamais publié** ; le programme refuse de compiler avec les
   mots de passe de l'exemple.
 - Vérifié le 19/12/2026 : `tests/test_regles.cpp` (16 `assert`) et `tests/test_securite.cpp` (4
-  `static_assert`) compilés avec g++ 13.3.0 et **réussis**. **Compilation ESP32 non vérifiée ici**
-  (arduino-cli absent) : une compilation du 11/12/2026 est mentionnée mais non consignée → T1 à refaire.
+  `static_assert`) compilés avec g++ 13.3.0 et **réussis**. **Compilation ESP32
+  réussie le 26/12/2026** (T1) : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %) ;
+  une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée.
+- **Mémoire programme presque pleine** (93 %, il reste ≈ 80 ko) : pour ajouter les fonctions « salle de classe »,
+  il faudra sans doute choisir un découpage de la mémoire avec plus de place pour le programme (à essayer).
 - **Piège :** `estLaNuit()` rend « nuit » toute la journée si début = fin → la clim ne s'éteint jamais.
   En salle : plage courte (3 h – 4 h) en attendant une option propre.
 
@@ -39,7 +42,7 @@ Aucune liaison du boîtier avec le secteur ; seul un chargeur USB CE est branch�
 intervention sur le câble de la clim = électricien habilité (README rubrique 13).
 
 ## À faire ensuite (ordre du plan, README rubrique 11)
-1. Refaire la compilation ESP32 (T1) ; simulation sur l'ESP32 (T2).
+1. Simulation sur l'ESP32 (T2).
 2. Commander le matériel (`docs/materiel.md`), puis T3 à T9.
 3. Écrire les fonctions « salle de classe » (README rubrique 10) : arrêt programmé + préavis +
    prolonger, mode observation, cumul mensuel en FDJ (Preferences), correction début = fin, envoi au

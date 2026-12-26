@@ -313,7 +313,8 @@ void setup() {
   serveur.on("/", []() { if (autorise(serveur)) serveur.send_P(200, "text/html; charset=utf-8", PAGE_CLIM); });
   serveur.on("/etat", []() { if (autorise(serveur)) envoyerEtat(); });
   serveur.on("/commande", HTTP_POST, []() { if (commandeAutorisee(serveur)) recevoirCommande(); });
-  serveur.collectHeaders(&EN_TETE_COMMANDE, 1);  // pour pouvoir lire l'en-tête X-Tableau
+  const char* enTetes[] = {EN_TETE_COMMANDE};
+  serveur.collectHeaders(enTetes, 1);  // pour pouvoir lire l'en-tête X-Tableau
   serveur.begin();
   noter("Boîtier démarré");
 }

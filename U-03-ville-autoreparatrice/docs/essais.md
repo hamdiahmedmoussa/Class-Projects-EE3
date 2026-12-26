@@ -31,14 +31,14 @@ maquette**, sur le réseau isolé, avec l'accord d'un encadrant (voir §13 du ra
 
 ## T0b : compilation de l'automate ESP32 du laboratoire
 
-- **Statut :** fait le 11/12/2026 (rapporté par le coordinateur) ; non vérifié ici
+- **Statut :** réussi ; refait le 26/12/2026
 
 - **Méthode :** `arduino-cli compile --fqbn esp32:esp32:esp32 firmware/automate-esp32` (carte esp32 4.0.0,
   arduino-cli 1.6.0), avec un `config.h` d'essai (copie hors du dépôt).
 - **Critère de réussite :** compile avec un mot de passe changé ; **refuse** de compiler avec celui de l'exemple.
-- **Date :** 11/12/2026.
-- **Résultat (11/12/2026, rapporté par le coordinateur ; **non vérifié le 19/12/2026** : arduino-cli absent) :** compilation réussie (973 596 octets = 74 % de la mémoire programme ; 51 356 octets = 15 % de
-  la mémoire vive). Avec le `config.h` d'exemple : erreur « static assertion failed: Change
+- **Dates :** 11/12/2026, refait le 26/12/2026.
+- **Résultat (26/12/2026) :** compilation réussie (973 556 octets = 74 % de la mémoire programme ; 51 356 octets = 15 % de
+  la mémoire vive ; le 11/12/2026 : 973 596 octets). Avec le `config.h` d'exemple : erreur « static assertion failed: Change
   RESEAU_LABO_MOT_DE_PASSE dans config.h. », comme prévu.
 - **Conclusion :** **réussi.** Pas encore téléversé sur une carte.
 

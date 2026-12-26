@@ -99,7 +99,7 @@ unsigned long derniereSimulation = 0;
 
 void loop() {
   // Nouveau client : on le place dans une case libre (ou on le refuse si tout est plein).
-  WiFiClient nouveau = serveur.available();
+  WiFiClient nouveau = serveur.accept();
   if (nouveau) {
     int k = 0;
     while (k < MAX_CLIENTS && clients[k].connected()) k++;

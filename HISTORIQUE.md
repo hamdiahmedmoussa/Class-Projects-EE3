@@ -3,6 +3,15 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 26 décembre 2026 · Compilation des programmes repris (U-03, U-05, U-10)
+
+- Compilés pour ESP32 (carte 4.0.0) : U-03 973 556 octets (74 %) ; U-05 vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %) ; U-10 vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %).
+- U-05 : une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée. U-03 : un appel obsolète remplacé.
+- Les trois refusent de compiler avec les mots de passe d'exemple.
+- U-05 : mémoire programme presque pleine avec les vrais capteurs, à prévoir avant d'ajouter des fonctions.
+- Les tests des calculs n'ont pas été relancés ce jour-là (seulement leur syntaxe) ; dernier passage réussi le 19/12/2026.
+- Jamais essayés sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme de la bobine Tesla musicale (E-04)
 
 - Écrit : `E-04-bobine-tesla/firmware/interrupteur_musical/`, `logiciel/resonance.py` et `tests/`. Compilation ESP32-S3 (carte 4.0.0) réussie le 26/12/2026 : vraie utilisation 353 681 octets (26 %), essai sur table 341 529 (26 %), MIDI USB 430 301 (32 %) ; tests de la logique réussis.

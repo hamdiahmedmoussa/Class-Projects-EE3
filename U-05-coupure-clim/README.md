@@ -51,7 +51,7 @@ Le programme de base existe déjà : il vient du dossier `coupure-clim/` du dép
 
 | Phase | Contenu | Statut |
 |---|---|---|
-| 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; tests sur ordinateur passés le 19/12/2026 (essai T0) ; compilation ESP32 non vérifiée ici (essai T1) |
+| 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; tests sur ordinateur passés le 19/12/2026 (essai T0) ; compilation ESP32 réussie le 26/12/2026 (essai T1) |
 | 1 | Prototype sur plaque d'essai, mise au point des capteurs | À faire (matériel à commander) |
 | 2 | Adaptation aux salles de classe (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel) | À faire (code à écrire) |
 | 3 | Salle pilote : semaine de référence puis mois actif | À faire (**autorisation de l'administration** demandée) |
@@ -336,7 +336,7 @@ Les commentaires de `securite.h` parlent de `commun/securite.h` et d'un script
 - **Wi-Fi** : se connecte au réseau indiqué ; sinon crée son propre réseau (`Coupure-Clim`). L'heure
   vient d'internet (NTP, UTC+3).
 
-### Bibliothèques (versions indiquées par le coordinateur pour une compilation du 11/12/2026, non refaite ici)
+### Bibliothèques (versions utilisées pour la compilation du 26/12/2026)
 
 | Bibliothèque | Version |
 |---|---|
@@ -382,7 +382,7 @@ la place du radar et une LED à la place de l'émetteur est possible plus tard.
 
 **Ce qui a été vérifié :**
 - **19/12/2026 :** les deux programmes de `tests/` compilés avec **g++ 13.3.0** (`-std=c++17 -Wall`, sans avertissement) et exécutés : `test_regles` (16 vérifications `assert`) et `test_securite` (4 `static_assert`) affichent « Tous les tests passent. » (essai T0). Ces tests ne couvrent que `regles.h` et `securite.h`, pas le `.ino`.
-- **Compilation ESP32 : non vérifiée ici** (arduino-cli absent). Une compilation du 11/12/2026 est mentionnée dans les notes du dossier, mais son résultat détaillé n'est pas consigné : à refaire et à noter (essai T1).
+- **Compilation ESP32 : réussie le 26/12/2026** (carte 4.0.0, essai T1) : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %). Avant cela, une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée. Les mots de passe d'exemple sont bien refusés. **Attention :** à 93 %, il reste ≈ 80 ko pour les fonctions à ajouter ; il faudra sans doute choisir un découpage de la mémoire avec plus de place pour le programme (à essayer).
 - Aucun essai sur matériel (rien n'est encore commandé).
 
 ### Fonctions à écrire pour la salle de classe (pas encore codées)
@@ -434,7 +434,7 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 | N° | Essai | Méthode (résumé) | Résultat attendu | Statut |
 |---|---|---|---|---|
 | T0 | Tests sur ordinateur | `g++` sur `tests/` | « Tous les tests passent. » pour les 2 programmes | **Réussi le 19/12/2026** (g++ 13.3.0, 2 programmes sur 2) |
-| T1 | Compilation ESP32 | `arduino-cli compile` | Sans erreur | Non vérifiée ici (arduino-cli absent) ; résultat du 11/12 à compléter |
+| T1 | Compilation ESP32 | `arduino-cli compile` | Sans erreur | **Réussi** le 26/12/2026 (93 % avec les vrais capteurs) |
 | T2 | Simulation | ESP32 seul, `MODE_SIMULATION true` | Scénario complet visible en 3 min sur le téléphone | À faire |
 | T3 | Protocole IR | Récepteur + télécommande de la salle | Protocole reconnu | À faire |
 | T4 | Portée IR | 10 allumages / extinctions | 10/10 | À faire |
@@ -550,7 +550,7 @@ climatisées à Djibouti n'est pas connu : **à compléter**.
 **À compléter** au fil des essais. État au 19/12/2026 :
 - **Ce qui existe :** un programme complet pour une pièce (règles testables, infrarouge, radar,
   tableau de bord protégé, compteur de temps évité), repris du dépôt d'origine ; ses tests sur
-  ordinateur passent (essai T0). Sa compilation pour ESP32 reste à vérifier (essai T1).
+  ordinateur passent (essai T0). Il compile pour ESP32 (essai T1, 26/12/2026).
 - **Ce qui manque :** le matériel, les essais réels, les fonctions propres à la salle de classe
   (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel en FDJ, tableau de bord
   central), et l'autorisation de l'administration.
@@ -567,6 +567,7 @@ climatisées à Djibouti n'est pas connu : **à compléter**.
 | 11/12/2026 | Création de ce dossier : code recopié, rapport selon le modèle, nomenclature, calculs, fiches d'essais. Point relevé : plage « nuit » permanente si début = fin. |
 | À compléter | Commande du matériel, demande d'autorisation à l'administration. |
 | 19 décembre 2026 | Relu et corrigé : tests C++ hôte exécutés avec g++ 13.3.0 (2/2 réussis) ; espaces réservés « RESULTAT_… » supprimés (T1 : compilation ESP32 non vérifiée ici) ; rubrique 13 : sécurité secteur 230 V détaillée ; tableau des essais aligné sur `docs/essais.md` ; piège « début = fin » confirmé par un calcul (1440 min sur 1440 en « nuit »). Calculs refaits : valeurs inchangées et cohérentes. |
+| 26 décembre 2026 | Essai T1 : une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée. Compilation ESP32 réussie : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %). Pas encore essayé sur une carte. |
 
 ## 18. Références et licences
 

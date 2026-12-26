@@ -53,7 +53,7 @@ La partie cybersécurité existe déjà : le **laboratoire Modbus** (`labo-ot`) 
 | Phase | Contenu | Statut |
 |---|---|---|
 | 0 | Laboratoire Modbus sur PC (automate simulé, pare-feu, supervision, attaque) | **Fait** (repris) : 13 tests passent (revérifié le 19/12/2026) |
-| 1 | Automate ESP32 du laboratoire (3 LED = 3 disjoncteurs) | Compilation rapportée le 11/12/2026 (non revérifiée ici) ; logique `poste.h` testée sur PC le 19/12/2026 ; pas encore essayé sur carte |
+| 1 | Automate ESP32 du laboratoire (3 LED = 3 disjoncteurs) | Compilation réussie le 26/12/2026 ; logique `poste.h` testée sur PC le 19/12/2026 ; pas encore essayé sur carte |
 | 2 | Simulateur du réseau en boucle + logique de rétablissement (PC) | À faire |
 | 3 | Un tronçon réel : relais, capteur de courant, défaut simulé, protection locale | À faire |
 | 4 | Maquette complète (4 quartiers, 5 organes de coupure), rétablissement automatique | À faire |
@@ -496,7 +496,7 @@ Wi-Fi, ce que Wokwi gratuit ne permet pas facilement : **non essayé**.
 | Tests Python | `python3 -P -m unittest discover -s tests -t .` (dans `logiciel/labo-ot`) | **13 tests, 13 réussis (OK)**, 0,06 s |
 | Même tests, sortie en cp1252 | `PYTHONIOENCODING=cp1252` devant la même commande | **13 tests, 2 erreurs** (`UnicodeEncodeError`, « → » du pare-feu) : le problème décrit en §16 est reproduit |
 | Test C++ de `poste.h` | `g++ -std=c++17 -o test firmware/tests/test_poste.cpp && ./test` | Compile sans erreur ; affiche **« Tous les tests passent. »** (code de sortie 0) |
-| Compilation ESP32 | — | **Non vérifiée ici** (arduino-cli absent) ; le résultat du 11/12/2026 ci-dessus est celui rapporté par le coordinateur |
+| Compilation ESP32 | — | Non faite ce jour-là ; **refaite le 26/12/2026 : réussie**, 973 556 octets (74 %) de mémoire programme, 51 356 octets (15 %) de mémoire vive ; mot de passe d'exemple refusé |
 
 Ces vérifications ne prouvent rien sur le matériel : l'automate ESP32 n'a **jamais été essayé sur une carte**.
 ### Programme à écrire pour la maquette (architecture prévue, aucun code écrit)
@@ -572,7 +572,7 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md). Les protocoles sont écr
 | N° | Essai | Méthode (résumé) | Résultat attendu | Statut |
 |---|---|---|---|---|
 | T0 | Tests du logiciel `labo-ot` | `python -P -m unittest discover -s tests -t .` | 13/13 | **Fait** le 11/12/2026 (Windows) et le 19/12/2026 (Linux) : 13/13 ; sortie en cp1252 : 2 erreurs (voir §16) |
-| T0b | Compilation de l'automate ESP32 | `arduino-cli compile` (esp32 4.0.0) | Compile ; refuse le mot de passe d'exemple | Réussi le 11/12/2026 (rapporté par le coordinateur) ; **non vérifié ici** (19/12/2026) |
+| T0b | Compilation de l'automate ESP32 | `arduino-cli compile` (esp32 4.0.0) | Compile ; refuse le mot de passe d'exemple | **Réussi**, refait le 26/12/2026 : 973 556 octets (74 %) |
 | T0c | Test C++ de `poste.h` | g++ | « Tous les tests passent » | **Fait le 19/12/2026** : compile, « Tous les tests passent. » |
 | T1 | Laboratoire avec l'ESP32 et 3 LED | 3 expériences d'attaque | Directe : LED éteintes ; via pare-feu : bloquée | À faire |
 | T2 | Logique de rétablissement simulée | Tests Python, 4 positions + fugitif | Bonnes manœuvres dans le bon ordre | À faire |
@@ -676,7 +676,7 @@ Entretien proposé : avant chaque démonstration, essai rapide T5 (un défaut en
 
 - **Ce qui marche (sur ordinateur seulement) :** le laboratoire Modbus sur PC (13 tests, dont un scénario complet
   automate + pare-feu + attaque) ; le test C++ de `poste.h` ; la compilation de l'automate ESP32 et son refus du
-  mot de passe d'exemple (rapportés le 11/12/2026, non revérifiés ici). Rien n'a été essayé sur du matériel.
+  mot de passe d'exemple (revérifiés le 26/12/2026). Rien n'a été essayé sur du matériel.
 - **Ce qui reste à faire :** toute la partie « réseau qui se répare » (simulateur, logique de rétablissement,
   maquette, automates de poste), l'adaptation du pare-feu et les essais.
 - **Problèmes relevés dans le code repris :**
@@ -702,6 +702,7 @@ Entretien proposé : avant chaque démonstration, essai rapide T5 (un défaut en
 | Date à compléter | Laboratoire Modbus `labo-ot` réalisé dans le dépôt `Engineering-Project` |
 | 11/12/2026 | Création de ce dossier : reprise du code `labo-ot`, rapport en 18 rubriques, nomenclature, calculs, plan de réalisation et fiches d'essais. Tests Python 13/13 (avec `PYTHONIOENCODING=utf-8`), compilation ESP32 réussie, garde du mot de passe vérifiée. |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits : puissance dans la résistance de défaut ≈ 23-26 W (et non 30 W : pertes du chemin oubliées), fusible T 1,25 A : temps de coupure « quelques secondes » corrigé (de quelques s à > 2 min), résistance 50 W recommandée ; rapport « 1 000 fois plus court » corrigé (≈ 1 000 à 3 000) ; 6 INA219 nécessaires (K3 mesuré des deux côtés) au lieu de 5, budget ≈ 150-225 USD ; vérifications refaites : 13/13 tests Python, test C++ `poste.h` réussi (g++), 2 erreurs cp1252 reproduites ; compilation ESP32 non vérifiée ici. |
+| 26 décembre 2026 | Compilation de l'automate ESP32 refaite (carte 4.0.0) : réussie, 973 556 octets (74 %) ; mot de passe d'exemple refusé. Appel obsolète `serveur.available()` remplacé par `serveur.accept()`. Pas encore essayé sur une carte. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine (par le coordinateur).
 

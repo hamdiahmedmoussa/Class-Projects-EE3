@@ -13,7 +13,7 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 | Phase | Contenu | Statut |
 |---|---|---|
 | 0 | Laboratoire Modbus `labo-ot` sur PC (repris) | Fait : 13/13 tests (revérifié le 19/12/2026 ; 2 erreurs si sortie cp1252) |
-| 1 | Automate ESP32 du labo (3 LED) | Compilé le 11/12/2026 (esp32 4.0.0), pas essayé sur carte |
+| 1 | Automate ESP32 du labo (3 LED) | Compilé le 26/12/2026 (esp32 4.0.0), pas essayé sur carte |
 | 2 | Simulateur de la boucle + `flisr.py` (PC) | À faire (aucun code) |
 | 3-4 | Tronçon réel, puis maquette complète sur 1 ESP32 | À faire |
 | 5-6 | 3 automates Modbus TCP + pare-feu adapté + attaques | À faire |
@@ -31,7 +31,7 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 
 ## Code
 - `logiciel/labo-ot/` : repris de `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, dossier `labo-ot/` (11/12/2026). Python pur, aucune dépendance. Lancer `automate.py`, `pare_feu.py`, `supervision.py`, puis `demonstration_attaque.py --labo [--port 5020] [--usurper]`.
-- `firmware/automate-esp32/` : automate Modbus TCP (port 502), Wi-Fi « Labo-OT » en 192.168.4.1, LED GPIO25/26/27. `config.h` à créer depuis `config.exemple.h` (non publié, refuse de compiler avec le mot de passe d'exemple). `firmware/tests/test_poste.cpp` : vérifié le 19/12/2026 (g++ 13.3.0, « Tous les tests passent. »). Compilation ESP32 : non revérifiée ici.
+- `firmware/automate-esp32/` : automate Modbus TCP (port 502), Wi-Fi « Labo-OT » en 192.168.4.1, LED GPIO25/26/27. `config.h` à créer depuis `config.exemple.h` (non publié, refuse de compiler avec le mot de passe d'exemple). `firmware/tests/test_poste.cpp` : vérifié le 19/12/2026 (g++ 13.3.0, « Tous les tests passent. »). Compilation ESP32 refaite le 26/12/2026 : 973 556 octets (74 %).
 - Tests : `cd logiciel/labo-ot && PYTHONIOENCODING=utf-8 python -P -m unittest discover -s tests -t .`
 
 ## Points ouverts

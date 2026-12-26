@@ -32,7 +32,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | E-07 | Volant d'inertie | [`E-07-volant-inertie/`](E-07-volant-inertie/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-08 | Moteur Stirling solaire | [`E-08-stirling-solaire/`](E-08-stirling-solaire/) | dossier rédigé, enregistreur de mesures écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-09 | Énergie des vagues | [`E-09-energie-vagues/`](E-09-energie-vagues/) | dossier rédigé, programme de mesure écrit (logique testée), rien d'acheté ni d'essayé sur carte |
-| E-10 | Batterie de sable | [`E-10-batterie-sable/`](E-10-batterie-sable/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-10 | Batterie de sable | [`E-10-batterie-sable/`](E-10-batterie-sable/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 
 Objectif : au moins 11 projets réalisés d'ici la fin du cursus.
 

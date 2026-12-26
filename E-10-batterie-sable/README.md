@@ -384,8 +384,8 @@ et le même arrêt d'urgence s'il est utilisé.
 | GPIO 32 | Bus 1-Wire : 3 × DS18B20 (air ambiant, air d'entrée, paroi extérieure) | Résistance de tirage 4,7 kΩ vers 3,3 V |
 | GPIO 16 / 17 | RX2 / TX2 vers le MAX485 (RO / DI) | Liaison RS485 vers le PZEM-017 (9 600 bauds, Modbus RTU) |
 | GPIO 33 | DE + RE du MAX485 | Sens de la liaison |
-| GPIO 22 | Commande du relais statique, circuit A | Via le module ou directement si le relais accepte 3 V |
-| GPIO 21 | Commande du relais statique, circuit B | |
+| GPIO 22 | Commande du relais statique, circuit A | Via le module ou directement si le relais accepte 3 V ; **10 kΩ vers la masse** |
+| GPIO 21 | Commande du relais statique, circuit B | **10 kΩ vers la masse** |
 | GPIO 15 | PWM de la soufflante | Broche de démarrage : vérifier que la soufflante ne démarre pas au boot ; sinon ajouter un tirage vers le bas (10 kΩ) sur l'entrée du module MOSFET (GPIO 2 est pris par la LED) |
 | GPIO 34 | Tachymètre de la soufflante (entrée seule) | Tirage externe 10 kΩ vers 3,3 V |
 | GPIO 35 | Bouton « arrêt logiciel » (entrée seule) | Tirage externe 10 kΩ, appui = 0 |
@@ -443,89 +443,57 @@ par l'ESP32** : c'est voulu (6 MAX31855 pour T1 à T6 ; T7 se lit sur l'afficheu
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (19/12/2026). Il n'existe pas de code à reprendre pour ce
-projet. L'architecture ci-dessous sera suivie au moment de l'écrire (étape 0 du plan).
+Le programme est **écrit** (25/12/2026) dans [`firmware/batterie_sable/`](firmware/batterie_sable/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai montage 400 761 octets (30 %), simulation 396 165 octets (30 %) ; tests de la logique réussis. Il n'a **jamais tourné sur une vraie carte**.
 
-### Organisation
+| Fichier | Contenu |
+|---|---|
+| `config.h` | Réglages, dont **`CONSIGNE_MAX`** (150 °C), étalonnages, numéros des sondes |
+| `sable.h` | États, sécurités, régulations, énergies, décodage des capteurs (logique pure, testée) |
+| `simulation.h` | Sable simulé, avec les estimations de `docs/calculs.md` |
+| `batterie_sable.ino` | Capteurs, relais, soufflante, carte microSD, clavier |
 
-- **Un seul programme** sur l'ESP32 : `firmware/batterie_sable/` (dossier à créer), plus un
-  `diagram.json` Wokwi pour la simulation.
-- **Pas de `delay()`** : boucle principale cadencée par `millis()` (comme dans E-02) :
-  - toutes les **250 ms** : lecture d'un thermocouple à tour de rôle (le MAX31855 convertit en
-    ≈ 100 ms), bouton d'arrêt, contacteur ;
-  - toutes les **1 s** : sécurités, machine d'états, régulation ;
-  - toutes les **2 s** : DS18B20 (conversion de 750 ms lancée sans attendre) et PZEM-017 ;
-  - toutes les **10 s** : une ligne CSV sur la carte microSD et sur le moniteur série.
-- **Chien de garde** (watchdog) matériel : si la boucle se bloque plus de 5 s, l'ESP32 redémarre et
-  démarre **chauffe coupée**.
+### États
 
-### Machine d'états
+`ATTENTE` → `CHARGE` → `MAINTIEN` → `REFROIDISSEMENT` (mesure de τ) ou `RESTITUTION` → `ATTENTE`. Au démarrage : toujours `ATTENTE`, chauffe coupée. `DEFAUT` reste
+bloqué jusqu'à `reset`, accepté seulement si la cause a disparu.
 
-| État | Chauffe | Soufflante | Passe à |
-|---|---|---|---|
-| `ATTENTE` | coupée | arrêtée | `CHARGE`, `RESTITUTION`, `REFROIDISSEMENT` sur commande |
-| `CHARGE` | marche jusqu'à la consigne du cœur (T1), limitée par T5 | arrêtée | `MAINTIEN` quand la consigne est atteinte |
-| `MAINTIEN` | régulée pour garder la consigne (mesure directe des pertes : puissance moyenne = pertes) | arrêtée | `REFROIDISSEMENT` ou `RESTITUTION` sur commande |
-| `REFROIDISSEMENT` | coupée | arrêtée, tube bouché | enregistrement seul (mesure de `τ`) |
-| `RESTITUTION` | coupée | régulée (PI) pour garder l'air de sortie à sa consigne, ou débit fixe | `ATTENTE` quand T6 < consigne avec soufflante à 100 % |
-| `DEFAUT` | **coupée** | marche si T5 trop chaude, sinon arrêtée | reste bloqué jusqu'à la commande `reset` et la disparition du défaut |
-
-### Sécurités logicielles (en plus de la coupure matérielle du REX-C100)
+### Sécurités du programme (en plus du thermostat REX-C100 et de l'arrêt d'urgence)
 
 | Condition | Réaction |
 |---|---|
-| T5 (fil) > 700 °C | `DEFAUT` |
-| Un thermocouple du sable > consigne + 50 °C, ou > 450 °C | `DEFAUT` |
-| Défaut signalé par un MAX31855 (thermocouple ouvert, court-circuit à la masse ou au +) ou lecture absente depuis 5 s | `DEFAUT` |
-| Paroi extérieure (DS18B20) > 70 °C | `DEFAUT` |
-| T1 monte de moins de 1 °C en 30 min alors que la chauffe est à 100 % | `DEFAUT` (thermocouple déplacé ou fil coupé) |
-| PZEM-017 muet depuis 10 s | alarme (LED), chauffe autorisée si les températures sont lues |
-| Bouton d'arrêt ou commande `x` | `ATTENTE`, chauffe coupée |
-| Redémarrage de l'ESP32 | démarre en `ATTENTE`, jamais en `CHARGE` |
+| Fil (T5) > 700 °C, sable > consigne + 50 °C ou > 450 °C, paroi > 70 °C | `DEFAUT` |
+| Thermocouple muet 5 s pendant la chauffe ou la restitution (T1 ou T5 : chauffe coupée **tout de suite**) | `DEFAUT` |
+| 30 min de chauffe à fond sans gagner 1 °C nulle part dans le sable | `DEFAUT` |
+| **Du courant pendant 20 s alors que la chauffe est coupée : relais statique collé** (ajouté) | `DEFAUT` et message « OUVRIR LE SECTIONNEUR » |
+| Pas de courant pendant 1 min alors que la chauffe est à fond (ajouté), wattmètre muet 10 s | Alarme, la chauffe continue |
+| Consigne au-dessus de `CONSIGNE_MAX` | Refusée. Monter 150 → 250 → 300 → 400 après chaque essai réussi, **avec l'encadrant** |
 
-### Fonctions à écrire
+- La chauffe baisse quand le fil approche **600 °C** : sinon le REX-C100, réglé à 650 °C, couperait à chaque charge.
+- `commanderChauffe()` est la seule fonction qui touche aux relais (cycle lent de 10 s).
+- **⚠️ Résistances à ajouter :** 10 kΩ vers la masse sur GPIO 21 et 22 (relais) et GPIO 15 (soufflante).
 
-| Fonction | Rôle |
-|---|---|
-| `lireThermocouple(i)` | Lit le MAX31855 n° i, vérifie les bits de défaut, applique la correction d'étalonnage (E0) |
-| `lireDS18B20()` | Lance et lit les 3 sondes sans bloquer |
-| `lirePZEM()` | Lit tension, courant, puissance et énergie du PZEM-017 en Modbus (registres d'entrée) |
-| `temperatureMoyenneSable()` | Moyenne pondérée par le volume : `0,06·T1 + 0,45·T2 + 0,49·T3`, corrigée par T4 (voir `calculs.md`) |
-| `energieStockee()` | `C · (T_moy − T_air)` en Wh |
-| `verifierSecurites()` | Applique le tableau ci-dessus, met l'état `DEFAUT` |
-| `commanderChauffe(circuit, rapport)` | Seule fonction qui touche aux relais statiques ; cycle lent (période 10 s) ; refuse tout si `DEFAUT` |
-| `commanderSoufflante(pourcent)` | PWM 25 kHz sur la soufflante ; lit la vitesse au tachymètre |
-| `regulerCharge()` | Tout ou rien avec hystérésis (± 2 °C) sur T1 ; plafond imposé par T5 |
-| `regulerRestitution()` | PI sur T6 (consigne d'air) ou débit fixe |
-| `puissanceAir()` | `ṁ · 1 005 · (T6 − T_entrée)`, `ṁ` à partir de l'étalonnage débit / PWM (essai E9) |
-| `ecrireJournal()` | Ligne CSV horodatée : temps, état, T1-T6, DS18B20, U, I, P, énergie, PWM, débit, défauts |
-| `traiterCommande()` | Commandes du moniteur série (ci-dessous) |
-| `afficherInfos()` | État, températures, énergie fournie, stockée, restituée |
+### Mise en route
 
-**Commandes prévues** (moniteur série, 115 200 bauds) : `c 250` charge jusqu'à 250 °C ; `m` maintien ;
-`f` refroidissement ; `r 180` restitution avec air à 180 °C ; `v 40` soufflante à 40 % (débit fixe) ;
-`x` arrêt ; `i` infos ; `z` remise à zéro des compteurs d'énergie ; `reset` sortie du défaut ;
-`a A`, `a B`, `a AB` choix des circuits.
+1. **S0, sans matériel :** `MODE_SIMULATION true` (valeur publiée). `c 150`, `i`, `t 149` (saute à 149 °C), `f`, `r 90`, `x`.
+2. **E0 :** `MODE_SIMULATION false`. `i` montre ce qui répond ; `o` affiche les numéros des sondes DS18B20 à recopier dans `config.h` ; `p` règle le PZEM-017 pour le
+   shunt de 50 A (une seule fois). Reporter les corrections des thermocouples dans `GAIN` et `DECALAGE`.
+3. **E4, petite maquette :** dans `UTILE`, garder seulement T1 et T5. **E9 :** reporter le débit mesuré dans `DEBIT_LS`.
+4. Clavier : `c 150` charge, `m` maintien, `f` refroidissement, `r 120` air à 120 °C, `v 40` soufflante fixe, `x` arrêt, `a A` / `a B` / `a AB` circuits, `z` énergies à zéro, `j` journal à l'écran.
 
-**Configuration** : seuils, coefficients d'étalonnage et capacité thermique `C` dans `config.h`. Si une
-page Wi-Fi est ajoutée plus tard, le nom du réseau et le mot de passe vont dans un `secrets.h` **non
-publié** (ajouté au `.gitignore`).
+Le journal `sable.csv` reçoit une ligne toutes les 10 s, dans tous les états. La colonne `demarrage` change de numéro après une coupure de courant. Une mesure absente reste
+**vide**, jamais 0. Carte « ESP32 Dev Module » ; bibliothèques : OneWire, DallasTemperature. Pas de Wi-Fi, pas de mot de passe.
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+### Limites connues
 
-- Carte **ESP32** d'Espressif pour l'IDE Arduino (version 3.x : l'API LEDC a changé, utiliser
-  `ledcAttach()` / `ledcWrite()` sur la broche).
-- **Adafruit MAX31855 library** (et Adafruit BusIO).
-- **OneWire** et **DallasTemperature** (DS18B20).
-- **ModbusMaster** (lecture du PZEM-017), ou une bibliothèque PZEM-017 dédiée.
-- **SD** et **SPI** (incluses dans la carte ESP32).
+- L'ESP32 **ne peut pas** ouvrir le contacteur : si un relais statique reste collé, il ne peut que prévenir. Le REX-C100 et une personne font le reste.
+- Il n'y a pas d'horloge : noter l'heure de départ sur la fiche d'essai.
+- L'énergie rendue n'est calculée qu'après l'étalonnage du débit (E9).
+- T5 doit toucher un fil **sous tension** : changer de circuit demande de vérifier sa place.
 
-### Compiler, téléverser, simuler
+### Tests
 
-- IDE Arduino 2.x, carte « ESP32 Dev Module », port USB ; moniteur série à 115 200 bauds.
-- **Wokwi** : le MAX31855 et le PZEM-017 ne font pas partie des composants de base (à vérifier au moment
-  de la simulation) ; un mode `SIMULATION` dans `config.h` remplacera les températures par des
-  potentiomètres pour tester la machine d'états et **toutes les sécurités** (essai S0).
+`tests/test_sable.cpp`, exécuté **par le compilateur** (`static_assert`) : cycle complet simulé (300 °C en ≈ 6,3 h, ≈ 127 °C après 12 h, comme `docs/calculs.md`), chaque défaut, chaque
+alarme, commandes refusées, wattmètre. Le modèle vient des mêmes estimations : il vérifie le **programme**, pas la batterie. **Le relancer après toute modification.**
 
 ## 11. Plan de réalisation
 
@@ -699,6 +667,7 @@ de suivi ; four de cuisson isolé alimenté par l'air chaud.
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « ambitieuse ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : budget recalculé d'après `docs/materiel.md` (≈ 687 / 867 USD au lieu de ≈ 540 / 720 : le tableau du README était périmé) ; capacité thermique `C` = 18,35 kJ/K partout (énergies stockées 0,59 / 1,10 / 1,35 / 1,86 kWh) ; τ ≈ 11,3 h, 127 °C après 12 h, durées de charge 2,3 / 4,8 / 6,3 / 10,0 h alignées sur `calculs.md` ; 2 circuits ≈ 560 W (2 × 280) au lieu de ≈ 600 W ; NTU ≈ 3 partout ; **charge solaire directe corrigée** (résistance fixe sur panneau : ≈ 1,2-1,3 kWh/jour et ≈ 180-200 °C avec un panneau, pas 250-300 °C) ; masse remplie ≈ 45-50 kg ; incohérences de thermocouples (6 lus par l'ESP32 + T7 sur le REX-C100), débit par méthode du sac, alimentation 12 V / 3 A, renvois `calculs.md` §3.4 ; fichiers manquants créés (`CLAUDE.md`, `docs/essais.md`, `docs/photos/.gitkeep`) |
+| 25/12/2026 | Programme écrit, avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai montage 400 761 octets (30 %), simulation 396 165 octets (30 %) ; tests de la logique réussis. Sécurités ajoutées : relais collé, pas de courant, consigne maximale par palier. Aucun essai. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

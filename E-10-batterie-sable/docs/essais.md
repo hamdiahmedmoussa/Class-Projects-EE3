@@ -32,16 +32,13 @@ Règles communes :
 
 ---
 
-## S0 : simulation Wokwi
+## S0 : simulation
 
-- **Statut :** à faire. **Dépend de :** programme écrit (`firmware/batterie_sable/`, pas encore créé).
+- **Statut :** à faire. **Dépend de :** une carte ESP32 seule (programme écrit le 25/12/2026).
 - **But :** vérifier la machine d'états et **chaque** sécurité logicielle sans rien chauffer.
-- **Montage :** ESP32 simulé ; températures T1 à T6 remplacées par des potentiomètres (mode `SIMULATION`
-  de `config.h`) ; LED pour la chauffe et l'alarme. Le MAX31855 et le PZEM-017 ne sont pas des composants de
-  base de Wokwi (à vérifier).
-- **Méthode :** provoquer un par un : T5 > 700 °C ; un thermocouple sable > consigne + 50 °C ou > 450 °C ;
-  lecture absente 5 s (défaut MAX31855) ; paroi > 70 °C ; T1 qui ne monte pas en 30 min à 100 % ; PZEM muet
-  10 s ; bouton / commande `x` ; redémarrage de l'ESP32 (doit repartir en `ATTENTE`).
+- **Montage :** carte ESP32 seule, `MODE_SIMULATION true` : le sable, le fil et le wattmètre sont simulés ; la LED suit la chauffe.
+- **Méthode :** `c 150`, `t 149`, `f`, `r 90`, `x`, puis débrancher et rebrancher l'USB (doit repartir en `ATTENTE`). `t 460` : `DEFAUT`
+  « sable trop chaud ». Les autres sécurités sont provoquées une par une dans `tests/test_sable.cpp`, puis en vrai à l'essai E0.
 - **Critère de réussite :** chaque sécurité coupe la chauffe (sauf PZEM muet : alarme seulement) ; `DEFAUT`
   reste bloqué jusqu'à `reset` et disparition du défaut ; une ligne CSV correcte toutes les 10 s.
 - **Mesures :** sécurités testées : ___ / 8 ; défauts : ___

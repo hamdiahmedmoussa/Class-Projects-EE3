@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la batterie de sable (E-10)
+
+- Écrit : `E-10-batterie-sable/firmware/batterie_sable/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai montage 400 761 octets (30 %), simulation 396 165 octets (30 %) ; tests de la logique réussis.
+- Sécurités ajoutées : relais statique collé, pas de courant, consigne maximale par palier (150 °C dans le dépôt ; au-dessus, encadrant).
+- Câblage à compléter : 10 kΩ vers la masse sur GPIO 15, 21 et 22.
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme de l'énergie des vagues (E-09)
 
 - Écrit : `E-09-energie-vagues/firmware/houle_mesure/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis.

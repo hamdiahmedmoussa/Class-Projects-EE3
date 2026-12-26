@@ -13,8 +13,8 @@ Priorité : stocker l'énergie sans dépendre de batteries qui souffrent de la c
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README 18 rubriques + `docs/`). **Rien de commandé, rien de fabriqué, aucun
-essai, aucun programme écrit** (pas de `firmware/`). Tous les chiffres sont des estimations.
+Dossier de conception complet (README 18 rubriques + `docs/`). **Programme écrit le 25/12/2026. Rien de
+commandé, rien de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -33,9 +33,10 @@ essai, aucun programme écrit** (pas de `firmware/`). Tous les chiffres sont des
   thermostat **REX-C100** indépendant (thermocouple T7, 650 °C à valider) avec auto-maintien ; sectionneur
   continu = arrêt d'urgence ; fusibles gPV 15 A ; terre sur marmite et enveloppe, circuit flottant.
   **Tout essai > 150 °C avec un encadrant.** Jamais de chauffe sans surveillance.
-- **Programme (prévu, non écrit)** : `firmware/batterie_sable/`, boucle `millis()`, machine d'états
-  ATTENTE / CHARGE / MAINTIEN / REFROIDISSEMENT / RESTITUTION / DEFAUT, démarrage toujours en ATTENTE,
-  mode `SIMULATION` pour Wokwi (essai S0).
+- **Programme** (écrit le 25/12/2026, jamais essayé ; détail : README, rubrique 10) : `firmware/batterie_sable/`, logique pure dans `sable.h`.
+  Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai montage 400 761 octets (30 %), simulation 396 165 octets (30 %) ; tests de la logique réussis. `commanderChauffe()` est la seule fonction qui touche aux relais. **`MODE_SIMULATION true` et `CONSIGNE_MAX 150` doivent rester
+  les valeurs publiées** (au-dessus : encadrant). Chauffe réduite dès 560 °C au fil, à zéro à 600 °C (sous les 650 °C du REX-C100). Tests :
+  `tests/test_sable.cpp`, exécuté par le compilateur ; **le relancer après toute modification**.
 
 ## Chiffres clés (estimations)
 
@@ -57,6 +58,6 @@ essais > 150 °C, étiquette du panneau (U_mp, I_mp), dates de présentation.
 
 ## Prochaines étapes
 
-1. Commander l'électronique ; écrire le programme et le simuler (S0) ; étalonner (E0).
+1. Commander l'électronique ; essai S0 du programme sur une carte seule ; étalonner (E0).
 2. Préparer et caractériser le sable (E1, E2) ; fabriquer le fil (E3) ; petite maquette (E4).
 3. Réservoir complet (E5), paliers 150 / 250 / 300 °C (E6, E7), conservation (E8), restitution (E9), solaire (E10).

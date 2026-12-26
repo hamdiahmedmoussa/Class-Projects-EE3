@@ -18,8 +18,8 @@ simple). Vigilance : **carter de protection et vitesse maximale limitée**.
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README + docs). **Rien de commandé, rien de fabriqué, aucun essai, aucun
-programme écrit** (architecture décrite en rubrique 10). Tous les chiffres sont des estimations.
+Dossier de conception complet (README + docs). **Programme écrit le 25/12/2026. Rien de commandé, rien
+de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -56,11 +56,17 @@ perdue en ≈ 100 s, arrêt ≈ 6 min (perte par heure = 100 %). Maintien : ≈ 
 ≈ 90 s, ≈ 2,2 A, ≈ 1,9 kJ au réseau. Rendement aller-retour ≈ 20 % (15-25 %). Vitesse d'éclatement idéale
 ≈ 18 200 tr/min (6 × la vitesse de service) ; énergie à absorber par le carter si le disque se libère ≤ 1,2 kJ. Budget ≈ 500 USD (≈ 575 avec imprévus, ≈ 102 200 FDJ).
 
+## Programme (écrit le 25/12/2026, jamais essayé)
+
+`firmware/volant_banc/` : logique pure dans `banc.h` ; détail : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai banc 348 255 octets (26 %), simulation 333 191 octets (25 %) ; tests de la logique réussis.
+`appliquer()` est la seule fonction qui commande le moteur et le frein. `MODE_SIMULATION true` et `PHASE 1` (1 000 tr/min, sans disque) **doivent
+rester les valeurs publiées** ; monter la phase seulement après l'essai réussi et avec l'encadrant. 1 kΩ vers la masse sur GPIO 25 et 26 :
+sinon ESP32 débranché = moteur à fond. Tests : `tests/test_volant.cpp`, exécuté par le compilateur ; **le relancer après toute modification**.
+
 ## Prochaines étapes
 
 1. Faire valider calculs et sécurité par les encadrants ; trouver le lieu d'essai et l'atelier d'usinage.
-2. Écrire `firmware/volant_banc/` (états ARRET/CHARGE/MAINTIEN/COUPURE/ROUE_LIBRE/FREINAGE, fonctions
-   listées en rubrique 10) et le simuler sur Wokwi (S0).
+2. Essai S0 sur une carte seule (`MODE_SIMULATION true`).
 3. Commander le matériel ; E1 (moteur seul, K_e, frein), puis E0/E2 (disque), E3 → E8.
 
 ## À compléter (informations de l'équipe)

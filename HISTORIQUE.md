@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme du volant d'inertie (E-07)
+
+- Écrit : `E-07-volant-inertie/firmware/volant_banc/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai banc 348 255 octets (26 %), simulation 333 191 octets (25 %) ; tests de la logique réussis.
+- Vitesse maximale par phase ; le dépôt garde `PHASE 1` (1 000 tr/min, sans disque).
+- Câblage à compléter : 1 kΩ vers la masse sur GPIO 25 et 26, sinon ESP32 débranché = moteur à fond (à vérifier en E1).
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programmes de la route qui recharge (E-05)
 
 - Écrit : `E-05-route-recharge/firmware/` (piste et véhicule) et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : piste 1 020 511 octets (77 %), véhicule 1 056 393 octets (80 %), simulations 418 657 et 1 047 197 octets ; tests de la logique réussis.

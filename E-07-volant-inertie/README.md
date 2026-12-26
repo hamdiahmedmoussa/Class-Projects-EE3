@@ -329,8 +329,8 @@ Budget réel : **à compléter** (factures). Matériel refusé : voir [`docs/mat
 | GPIO 34 | Tension de l'alimentation, **avant D1** (pont 100 kΩ / 12 kΩ) | Détection de la coupure ; 24 V → ≈ 2,6 V ; ADC1 |
 | GPIO 35 | Tension du bus (pont 100 kΩ / 12 kΩ) | Mesure rapide, en plus de l'INA226 |
 | GPIO 27 | Sortie numérique du TCRT5000 | Interruption sur front : 1 impulsion par tour |
-| GPIO 25 | Consigne PWM vers le ZS-X11H, via un adaptateur de niveau 3,3 → 5 V | Niveau et fréquence acceptés par le module à vérifier à réception |
-| GPIO 26 | Autorisation (EN) du ZS-X11H, via l'adaptateur de niveau et le **contact A** de l'arrêt d'urgence | Logique (active haute ou basse) à vérifier à réception |
+| GPIO 25 | Consigne PWM vers le ZS-X11H, via un adaptateur de niveau 3,3 → 5 V | Niveau et fréquence acceptés par le module à vérifier à réception ; **1 kΩ vers la masse obligatoire** (rubrique 10) |
+| GPIO 26 | Autorisation (EN) du ZS-X11H, via l'adaptateur de niveau et le **contact A** de l'arrêt d'urgence | Logique (active haute ou basse) à vérifier à réception ; **1 kΩ vers la masse obligatoire** (si active haute) |
 | GPIO 32 | Transistor MOSFET logique IRLZ44N → bobine de K1 (diode de roue libre 1N4007) | Haut = frein desserré ; **résistance de 10 kΩ grille-masse obligatoire** (sinon grille flottante si l'ESP32 est débranché : le frein doit se serrer seul) |
 | GPIO 33 | Image de l'état du bouton d'arrêt (pont diviseur sur la ligne de bobine) | Pour afficher la raison de l'arrêt |
 | GPIO 4 | Bus 1-Wire des 3 DS18B20 (résistance de rappel 4,7 kΩ vers 3,3 V) | Roulement bas, roulement haut, moteur |
@@ -371,80 +371,56 @@ moteur et accouplement (alignement) → capteurs → câblage → essais. Photos
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit.** Il n'existe donc ni dossier `firmware/` ni test : rien n'a été
-compilé, téléversé ni simulé (compilation ESP32 non vérifiée ici). Le code ne vient d'aucun dépôt existant
-(pas de reprise du dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`) ; seule
-l'**architecture** est reprise des projets voisins (E-02). Voici l'architecture prévue ; le code sera écrit à l'étape 1
-du plan (rubrique 11), d'abord testé sur **Wokwi** (le moteur y est remplacé par une DEL dont la luminosité
-suit la consigne, la vitesse par un générateur d'impulsions ou un potentiomètre, les tensions par des
-potentiomètres, le relais K1 par une DEL).
+Le programme du banc est **écrit** (25/12/2026) dans [`firmware/volant_banc/`](firmware/volant_banc/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai banc 348 255 octets (26 %), simulation 333 191 octets (25 %) ; tests de la logique réussis. Il n'a **jamais tourné sur une vraie carte**.
 
-### Un seul programme
-
-| Programme | Carte | Rôle |
-|---|---|---|
-| `firmware/volant_banc/` (à écrire) | ESP32 du banc | Charge du volant (rampe), détection de la coupure, sécurités, frein, mesures, journal CSV |
-| `logiciel/` (option) | PC | Script Python qui lit le CSV et trace les courbes (vitesse, énergie, tension 12 V) |
-
-### Boucle principale (sans `delay()`, comme dans E-02)
-
-- **interruption** à chaque passage de la marque : mesure de la période du tour (µs) ;
-- toutes les **2 ms** : lire la tension de l'alimentation (GPIO 34) ; si elle tombe sous 20 V →
-  **mode coupure** : consigne moteur à 0 en moins de 10 ms, horodatage de l'événement ;
-- toutes les **10 ms** : vérifier les sécurités (survitesse, vibrations, bouton, températures, capteur de
-  vitesse muet) ;
-- toutes les **20 ms** : faire avancer la consigne vers la cible (rampe douce, courant limité) ;
-- toutes les **100 ms** : lire INA226, INA219, MPU-6050 ; intégrer les énergies (Wh) ;
-- toutes les **1 000 ms** : lire les températures ; écrire une ligne CSV (10 lignes par seconde en mode coupure).
-
-### États du banc
-
-`ARRET` (frein serré) → `CHARGE` (rampe vers la consigne) → `MAINTIEN` (vitesse stable) →
-`COUPURE` (alimentation absente : moteur libre, le volant alimente le bus) → `ROUE_LIBRE` (essai de
-ralentissement) → `FREINAGE` → `ARRET`. Tout défaut mène à `FREINAGE`, puis à `ARRET` avec réarmement
-bloqué jusqu'à la commande `a`.
-
-### Fonctions à écrire
-
-| Fonction | Rôle |
+| Fichier | Contenu |
 |---|---|
-| `isrTour()` | Interruption : enregistre la durée entre deux passages de la marque (filtre anti-rebond 2 ms) |
-| `lireVitesse()` | Calcule les tr/min (moyenne sur 4 tours) ; 0 si aucun passage depuis 2 s |
-| `energieCinetique(trMin)` | `E = ½ J ω²` avec `J` mesuré en E0 (constante `J_VOLANT`) |
-| `ecrireConsigne(pourcent)` | **Seule** fonction qui parle au ZS-X11H ; borne la consigne à la limite de la phase en cours |
-| `rampe()` | Fait avancer la consigne de quelques % par seconde au plus ; réduit si le courant dépasse 5 A |
-| `autoriserMoteur(bool)` | Ligne EN du ZS-X11H |
-| `commanderFrein(serrer)` | Bobine de K1 ; `serrer = true` coupe la bobine (sécurité positive) |
-| `detecterCoupure()` | Surveille la tension avant D1 ; passe en `COUPURE` et horodate ; revient en `MAINTIEN` ou `ARRET` au retour du « réseau » selon le réglage |
-| `lirePuissances()` | INA226 (bus : V, I, W, Wh pris au réseau) et INA219 (sortie 12 V : V, I, W, Wh rendus) |
-| `lireVibrations()` | MPU-6050 : valeur efficace de l'accélération sur 100 ms |
-| `lireTemperatures()` | DS18B20 : roulement bas, roulement haut, moteur |
-| `verifierSecurite()` | Freine si : vitesse > 3 150 tr/min (ou > limite de la phase), vibrations > seuil fixé en E3, bouton d'arrêt, température > seuil, vitesse nulle alors que la consigne est > 20 % pendant 2 s, bus > 28 V |
-| `arretUrgence(raison)` | Consigne 0, EN coupé, frein serré, raison affichée et écrite dans le CSV, réarmement bloqué |
-| `essaiRalentissement()` | Coupe le moteur (S2 ouvert par l'opérateur), enregistre la vitesse chaque seconde jusqu'à l'arrêt |
-| `traiterClavier()` | Commandes série : `a` armer, `d` démarrer la charge, `+`/`-` consigne (pas de 250 tr/min), `l` roue libre, `f` freiner, `t` tare des vibrations, `i` infos, `x` arrêt immédiat |
-| `journalCSV()` | `temps_ms;etat;tr_min;E_J;V_alim;V_bus;I_bus;P_bus;Wh_bus;V_12;I_12;P_12;Wh_12;vib_g;T_roul_bas;T_roul_haut;T_moteur;raison` |
+| `config.h` | Réglages, dont la **phase d'essai** (vitesse maximale), J, seuil de vibration, numéros des sondes |
+| `banc.h` | Tachymètre, états, sécurités, rampe, énergie et pertes (logique pure, testée) |
+| `simulation.h` | Volant simulé, avec les estimations de `docs/calculs.md` |
+| `volant_banc.ino` | Capteurs, sorties, clavier, journal CSV |
 
-### Constantes de phase (limites de vitesse)
+### Les états
 
-| Phase | Limite logicielle | Quand la lever |
+`ARRET` (frein serré) → `CHARGE` (rampe) → `MAINTIEN` → `COUPURE` (24 V absent : le volant alimente le bus) → `FREINAGE` → `ARRET`. `ROUE_LIBRE` sert à
+l'essai E5. Tout défaut coupe le moteur, serre le frein et **bloque** : il faut l'arrêt complet, puis `a`.
+
+| Phase (`config.h`) | Vitesse maximale | Quand |
 |---|---|---|
-| A (E1, sans disque) | 1 000 tr/min | E1 réussi |
-| B (E3) | 1 500 tr/min | E3 réussi, accord de l'encadrant |
-| C (E4 et suivants) | 3 000 tr/min (arrêt à 3 150) | E4 réussi |
+| 1 | 1 000 tr/min | E1, moteur seul, **sans disque** (valeur publiée) |
+| 2 | 1 500 tr/min | E3, avec l'accord de l'encadrant |
+| 3 | 3 000 tr/min | E4 et suivants, après E3 réussi |
 
-La limite est une constante du programme, **modifiée seulement après un essai réussi** et notée dans le journal.
+### Sécurités
 
-### Bibliothèques prévues (versions à noter au moment de l'écriture)
+- Bouton, vitesse > limite + 5 %, vibrations (0,3 s au-dessus du seuil), roulement > 60 °C, moteur > 70 °C, bus > 28 V, courant > 8 A, consigne sans rotation
+  (4 s), INA226 ou MPU-6050 muet (0,5 s), sonde de température muette (10 s).
+- **Tachymètre perdu en marche :** un disque de 5 kg ne s'arrête pas d'un coup. 4 tours manqués = capteur en panne = frein (≈ 0,1 s à 3 000 tr/min).
+- `appliquer()` est la seule fonction qui commande le moteur **et** le frein : elle coupe toujours le moteur avant de serrer.
+- Armement refusé tant que tous les capteurs ne répondent pas.
+- **⚠️ Résistances à ajouter :** 1 kΩ entre GPIO 25 et la masse, 1 kΩ entre GPIO 26 et la masse (côté 3,3 V). Un adaptateur de niveau courant (BSS138) tire
+  ses lignes vers le **haut** : sans ces résistances, ESP32 débranché = consigne à 100 %. Vérification ajoutée à l'essai E1.
 
-- Carte **esp32** (Espressif) pour l'IDE Arduino, PWM par **LEDC** intégré ;
-- **INA226** (Rob Tillaart), **Adafruit INA219**, **Adafruit MPU6050**, **OneWire** + **DallasTemperature**.
+### Mise en route
 
-Pas de mot de passe dans ce projet (pas de Wi-Fi). Si un envoi Wi-Fi est ajouté plus tard, les
-identifiants iront dans un `config.h` **non publié** (ajouté au `.gitignore`).
+1. **S0, sans matériel :** `MODE_SIMULATION true` (valeur publiée), `PHASE 3`. Taper `a`, `+` jusqu'à 3 000, `d`, attendre `MAINTIEN`, puis `c` (coupure). Remettre `PHASE 1` ensuite.
+2. **E1 :** `MODE_SIMULATION false`, `PHASE 1`. Taper `o`, recopier les numéros des 3 sondes dans `config.h`, recompiler. `i` affiche tout.
+3. **E5 :** `l` en marche, puis ouvrir S2 : les pertes s'affichent tous les 250 tr/min. **E7 :** ouvrir S1 : durée et énergies s'affichent à la fin.
 
-**Compiler et téléverser :** IDE Arduino 2, carte « ESP32 Dev Module », port USB, moniteur série à
-115 200 bauds. **Simuler :** Wokwi (fichier `diagram.json` à créer dans `firmware/volant_banc/`).
+Clavier : `a` armer, `d` démarrer, `+` `-` vitesse, `l` roue libre, `f` freiner, `x` arrêt, `i` infos, `j` journal CSV (10 lignes par seconde pendant une coupure).
+Bibliothèques : OneWire, DallasTemperature. Pas de Wi-Fi, pas de mot de passe.
+
+### Limites connues
+
+- Après une coupure, quand le réseau revient, le programme **freine** (`RECHARGE_AU_RETOUR true` pour relancer).
+- L'arrêt d'une charge pendant une coupure suit la tension de sortie (11,4 V). Le creux des premières millisecondes se mesure à l'oscilloscope (E7).
+- En dessous de ≈ 1 520 tr/min, le 12 V disparaît, donc K1 retombe : le frein se serre tout seul. C'est voulu.
+- Le signal Hall de secours (GPIO 14) n'est pas utilisé : son nombre d'impulsions par tour n'est pas connu avant E1.
+
+### Tests
+
+`tests/test_volant.cpp`, exécuté **par le compilateur** (`static_assert`) : cycle complet simulé (charge, maintien, coupure de ≈ 57 s, freinage de ≈ 62 s comme dans
+`docs/calculs.md`), chaque défaut, chaque refus d'armement, tachymètre. Le modèle vient des mêmes estimations : il vérifie le **programme**, pas le volant.
 
 ## 11. Plan de réalisation
 
@@ -656,6 +632,7 @@ comme troisième point de comparaison.
 | 2026 | Proposition du projet dans le dossier de présentation (catégorie II, faisabilité « bonne ») |
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits en Python (m, J, E, contraintes, simulation de décharge et de freinage) ; vitesse de fin de décharge 1 450 → **1 520 tr/min** (chute de 2,0 V cohérente), énergie restante 23 → 26 % ; bilan à 5 W corrigé (frottements ≈ 315 J, pas 440 J) ; durée à 5 W ≈ 57 s partout ; énergie de charge 1,5 → **1,9 kJ** (rendement moteur 80 % oublié) et rendement aller-retour 25-35 → ≈ 20 % ; énergie en cas de rupture du carter : 3,6 kJ (double comptage) → ≤ 1,2 kJ ; ajout de la contrainte `ρω²R²`, de la vitesse d'éclatement (≈ 18 200 tr/min) et d'une rubrique 13 détaillée (confinement, zones, règles) ; résistance 10 kΩ grille-masse de K1 ; 9 → 9,4 W de maintien ; tableau E6 recalculé ; origine du code précisée (aucun code) |
+| 25/12/2026 | Programme du banc écrit, avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai banc 348 255 octets (26 %), simulation 333 191 octets (25 %) ; tests de la logique réussis. Ajout : 1 kΩ vers la masse sur GPIO 25 et 26. Aucun essai, aucun matériel. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

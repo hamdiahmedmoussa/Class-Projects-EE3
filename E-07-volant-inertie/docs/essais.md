@@ -23,10 +23,9 @@ Règles pour tous les essais :
 ## S0 : simulation Wokwi du programme
 
 - **But :** vérifier la logique du programme avant d'avoir le matériel.
-- **Montage :** ESP32 simulé ; consigne moteur → DEL (luminosité) ; frein K1 → DEL ; tension de
-  l'alimentation et du bus → 2 potentiomètres ; vitesse → générateur d'impulsions (ou bouton) ; bouton
-  d'arrêt → bouton.
-- **Méthode :** dérouler les scénarios du tableau.
+- **Montage :** une carte ESP32 seule, `MODE_SIMULATION true` : le volant, les tensions et le tachymètre sont simulés.
+- **Méthode :** Moniteur série : `a`, `+`, `d`, `c`, `x`, `j`. Les défauts qu'on ne peut pas provoquer au clavier (survitesse, capteur
+  de vitesse, bouton) sont vérifiés par `tests/test_volant.cpp`, puis en vrai à l'essai E1.
 - **Critère de réussite :** toutes les réactions conformes.
 
 | Scénario | Réaction attendue | Réaction obtenue | OK ? |
@@ -78,7 +77,8 @@ Règles pour tous les essais :
   3. `K_e` : moteur à 1 000 tr/min, couper la commande (roue libre) et mesurer à l'oscilloscope la
      tension crête entre deux phases au même instant que la vitesse ; `K_e ≈ U_crête / ω`.
   4. Arrêt d'urgence : chronométrer (oscilloscope) le temps entre l'appui et la coupure de EN.
-  5. Frein : vérifier que K1 se ferme quand on débranche l'USB de l'ESP32.
+  5. Frein : vérifier que K1 se ferme quand on débranche l'USB de l'ESP32. **Vérifier aussi que le moteur reste arrêté** (à faire en
+     premier, moteur posé et rien sur l'axe) : c'est le rôle des 1 kΩ sur GPIO 25 et 26.
   6. Coupure : ouvrir S1, vérifier que le programme passe en `COUPURE`.
 - **Critère de réussite :** 12 V ± 2 % dans les trois cas ; écart des vitesses < 2 % ; `K_e` ≈ 0,050 V·s/rad
   ± 15 % ; EN coupé en < 100 ms ; frein serré sans ESP32 ; coupure détectée.
@@ -90,6 +90,7 @@ Règles pour tous les essais :
 | `K_e` | ≈ 0,050 V·s/rad | |
 | Temps de coupure de EN | < 100 ms | |
 | Frein sans ESP32 | Serré | |
+| Moteur sans ESP32 (USB débranché, 24 V présent) | Arrêté | |
 | Détection de la coupure | < 10 ms | |
 
 - **Conclusion :**

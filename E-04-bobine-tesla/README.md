@@ -359,54 +359,57 @@ Photos de chaque étape dans `docs/photos/` : **À compléter**.
 
 ## 10. Programme
 
-**Aucun programme n'est encore écrit** (décembre 2026). Seul l'interrupteur musical est programmable ;
-la carte côté bobine est en logique câblée (plus sûre, pas de plantage possible). L'architecture
-ci-dessous est celle qui sera écrite dans `firmware/interrupteur_musical/`.
+Le programme de l'interrupteur est **écrit** (25/12/2026) dans [`firmware/interrupteur_musical/`](firmware/interrupteur_musical/). Compilation ESP32-S3 (carte 4.0.0) réussie le 26/12/2026 : vraie utilisation 353 681 octets (26 %), essai sur table 341 529 (26 %), MIDI USB 430 301 (32 %) ; tests de la logique réussis.
+Il n'a **jamais tourné sur une vraie carte**. La carte côté bobine reste en logique câblée : aucun programme, donc aucun plantage possible.
 
-### Architecture
-
-| Partie | Rôle |
+| Fichier | Contenu |
 |---|---|
-| `interrupteur_musical.ino` | Boucle principale sans `delay()` : lit les entrées, choisit la source (audio / mélodie / MIDI / test), applique les limites, vérifie la sécurité |
-| `limites.h` | Constantes de sécurité **en un seul endroit** : `TON_MAX_US = 150`, `RAPPORT_CYCLIQUE_MAX = 0.10`, `NOTE_MIN = 36`, `NOTE_MAX = 84`, `DELAI_SANS_MIDI_MS = 2000`, `VOIX_MAX = 2` |
-| `impulsions.cpp/.h` | Génération des rafales par timer matériel (ou périphérique RMT) : seule partie qui touche la sortie GPIO 4 |
-| `melodies.h` | 2-3 morceaux simples enregistrés (tableaux note / durée) |
+| `limites.h` | Limites de sécurité et armement (logique pure, testée). **Ne pas les augmenter sans l'accord d'un encadrant** |
+| `musique.h` | Notes, deux voix, morceaux du domaine public (logique pure, testée) |
+| `interrupteur_musical.ino` | Sortie fibre, modes, boutons, clavier |
+| `logiciel/resonance.py` | f₀, largeur à −3 dB et Q : circuit simulé (S0) ou mesures de l'essai E2 |
 
-Principe : **une seule fonction** commande la sortie (`emettreRafale()`), et elle applique toujours les
-limites, quelle que soit la source. La sortie est mise à 0 dès le démarrage et dans tout cas imprévu.
+### Quatre barrières sur chaque rafale
 
-### Fonctions à écrire
+1. `limiterTon()` : T_on ≤ 150 µs, et ≤ 10 % pour l'ensemble des voix.
+2. `permettre()` : un « réservoir de temps » garantit ≤ 10 % en moyenne et au moins 2 × T_on de silence, **quelle que soit la source**, même en cas
+   d'erreur de calcul. `emettreRafale()`, seule fonction qui allume la fibre, y passe toujours.
+3. La durée est faite par le périphérique RMT : si le programme se bloque pendant une rafale, la lumière s'éteint à l'heure.
+4. Côté bobine, le limiteur matériel 74HC123 (200 µs), indépendant de l'ESP32.
 
-| Fonction | Rôle |
+### Armement
+
+- Il faut tourner la clé de « arrêt » à « marche ». **Allumer la carte avec la clé déjà tournée n'arme pas.**
+- Bouton d'arrêt ou fil coupé : arrêt en ≈ 2 ms, et relâcher le bouton ne suffit pas pour repartir.
+- Arrêt automatique après **3 minutes**, pour laisser refroidir (essai E9).
+
+### Utilisation
+
+| Mode | Comment |
 |---|---|
-| `initialiserSortie()` | Configure GPIO 4 à 0 avant tout le reste ; configure le timer / RMT |
-| `emettreRafale(dureeUs)` | Envoie une rafale ; refuse si non armé ; borne la durée à `TON_MAX_US` |
-| `limiterTon(tonUs, frequenceHz)` | Renvoie `min(tonUs, TON_MAX_US, RAPPORT_CYCLIQUE_MAX / frequence)` |
-| `noteVersFrequence(note)` | `440 × 2^((note − 69)/12)` ; ignore les notes hors 36-84 |
-| `gererNoteOn(note, velocite)` / `gererNoteOff(note)` | Gère au plus 2 voix ; la vélocité module T_on |
-| `planifierVoix()` | Calcule les instants des rafales de chaque voix, garde au moins 2 × T_on entre deux rafales, vérifie le rapport cyclique total |
-| `modeAudio()` | Une rafale à chaque front du comparateur, avec un temps mort minimal (fréquence max 1 047 Hz) |
-| `modeMelodie()` | Joue un morceau de `melodies.h` (bouton « morceau suivant ») |
-| `modeMidiUsb()` | Reçoit les messages MIDI par l'USB natif (option, PC sur batterie) |
-| `modeTest(frequenceHz, tonUs)` | Rafales fixes pour les mesures (E6 à E9) : 100, 300, 600 Hz |
-| `lireReglages()` | Lit les 2 potentiomètres (moyenne glissante, zone morte) |
-| `verifierSecurite()` | Clé armée ? bouton d'arrêt fermé ? dernier message MIDI < 2 s ? Sinon `arretUrgence()` |
-| `arretUrgence(raison)` | Sortie à 0, désarmement ; réarmement seulement en tournant la clé (off puis on) |
-| `afficherEtat()` | OLED (ou moniteur série) : mode, T_on, fréquence, rapport cyclique, raison du dernier arrêt |
+| Mélodie | Bouton mode, appui court : morceau suivant (gamme Do4-Do5 pour E10, Frère Jacques, Hymne à la joie) |
+| Audio | Une rafale par front du comparateur LM393, au plus 1 050 par seconde. Marche bien avec **une seule note à la fois** (voix, flûte) |
+| Test | Moniteur série : `f 100`, `f 300`, `f 600` |
+| MIDI (option) | `MIDI_USB true`, menu Outils > USB Mode > « USB-OTG (TinyUSB) ». Silence après 2 s sans message |
 
-### Bibliothèques prévues
+Bouton mode tenu 1 s : mode suivant. Moniteur série : `m 1` à `m 3` morceau, `i` infos (rapport cyclique mesuré), `s` silence.
 
-Cœur **Arduino-ESP32 3.x** (Espressif) pour l'ESP32-S3 (timers, RMT, USB MIDI), **Adafruit SSD1306** et
-**Adafruit GFX** pour l'écran (option). Versions exactes à noter au moment de l'écriture : **À compléter**.
+**Essai S0, sans rien d'autre que la carte :** laisser `ESSAI_SUR_TABLE true`. La sortie va sur la LED (GPIO 15), **la fibre reste éteinte**. Taper `k`
+(clé), `m 2`, `t 500` (la limite de 150 µs doit tenir), `f 1047`, `x` (bouton d'arrêt). Pour la vraie utilisation : `ESSAI_SUR_TABLE false`.
 
-### Configuration, compilation, simulation
+Carte « ESP32S3 Dev Module », aucune bibliothèque à installer. **Téléverser bobine éteinte et débranchée.**
 
-- Aucun Wi-Fi ni mot de passe nécessaire (si un jour il en faut, ils iront dans un `config.h`
-  **non publié**).
-- Compilation avec l'Arduino IDE ou `arduino-cli` (carte « ESP32S3 Dev Module ») ; téléversement par USB
-  **bobine éteinte**.
-- Simulation **Wokwi** (essai S0) : ESP32-S3, 2 potentiomètres, bouton, interrupteur, LED à la place de
-  la fibre, analyseur logique ; fichier `diagram.json` à joindre au dossier du programme.
+### Limites connues
+
+- Un message MIDI tenu plus de 2 s sans autre message s'arrête : c'est voulu (câble débranché = silence).
+- L'écran OLED (option) n'est pas programmé : les infos sont au Moniteur série.
+- Avec deux voix, les rafales qui se chevauchent sont décalées de quelques centaines de µs : l'accord sonne un peu moins pur.
+
+### Tests
+
+`tests/test_interrupteur.cpp`, exécutés **par le compilateur** (`static_assert`) : une demande de 500 µs toutes les 50 µs pendant 2 s ne dépasse jamais
+les limites ; les 13 notes de Do4 à Do5 sont justes à moins de 1 % (exigence : 2 %) ; deux voix ensemble restent sous 10 %. `tests/test_resonance.py`
+retrouve f₀ ≈ 309 kHz et Q ≈ 184 pour le circuit de `docs/calculs.md`. **Les relancer après toute modification.**
 
 ## 11. Plan de réalisation
 
@@ -552,6 +555,7 @@ interrupteur polyphonique plus riche ; enregistrement automatique de la puissanc
 |---|---|
 | 19/12/2026 | Dossier de conception créé : rapport (18 rubriques), calculs, nomenclature, fabrication, fiches d'essais. Aucun achat, aucune fabrication, aucun essai, aucun programme. |
 | 19/12/2026 | Relecture du dossier : calculs refaits (aucune erreur sur f₀, Q, primaire, bus, TCG, énergie) ; corrigés : longueur de fil par bobine de 250 g (≈ 560 m), puissances estimées de E9 (bobine seule, hors pertes à vide), encadrant présent dès E6 (SSTC 24-48 V : plusieurs kV au sommet). Toujours aucun achat, aucun essai, aucun programme. |
+| 25/12/2026 | Programme de l'interrupteur musical et outil de résonance écrits, avec leurs tests. Compilation ESP32-S3 (carte 4.0.0) réussie le 26/12/2026 : vraie utilisation 353 681 octets (26 %), essai sur table 341 529 (26 %), MIDI USB 430 301 (32 %) ; tests de la logique réussis. Aucun essai, aucun matériel. |
 | À compléter | |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le

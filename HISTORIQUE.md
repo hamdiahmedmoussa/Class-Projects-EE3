@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 25 décembre 2026 (suite) · Programme de la bobine Tesla musicale (E-04)
+
+- Écrit : `E-04-bobine-tesla/firmware/interrupteur_musical/`, `logiciel/resonance.py` et `tests/`. Compilation ESP32-S3 (carte 4.0.0) réussie le 26/12/2026 : vraie utilisation 353 681 octets (26 %), essai sur table 341 529 (26 %), MIDI USB 430 301 (32 %) ; tests de la logique réussis.
+- Quatre barrières sur chaque rafale (150 µs, 10 %), arrêt automatique après 3 min. Par défaut, essai sur table : la fibre reste éteinte.
+- Aucun essai de la bobine sans encadrant (E6 à E11).
+- Jamais essayé sur une vraie carte.
+
 ## 25 décembre 2026 (suite) · Programme de la batterie de sable (E-10)
 
 - Écrit : `E-10-batterie-sable/firmware/batterie_sable/` et `tests/`. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026 : vrai montage 400 761 octets (30 %), simulation 396 165 octets (30 %) ; tests de la logique réussis.

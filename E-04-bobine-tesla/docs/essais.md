@@ -27,9 +27,8 @@ Règles pour tous les essais :
 ## S0 : simulation (circuit LC et programme de l'interrupteur)
 
 - **But :** vérifier les calculs de résonance et la logique de l'interrupteur avant d'avoir le matériel.
-- **Montage :** (a) circuit LC série L = 19 mH, C = 14 pF, R = 200 Ω dans un simulateur (LTspice ou
-  Falstad) ; (b) ESP32-S3 sur Wokwi : 2 potentiomètres, bouton d'arrêt, interrupteur d'armement, LED à la
-  place de l'émetteur fibre, analyseur logique.
+- **Montage :** (a) `python logiciel/resonance.py` (circuit L = 19 mH, C = 14 pF, R = 200 Ω), ou LTspice / Falstad ; (b) une carte ESP32-S3 seule,
+  `ESSAI_SUR_TABLE true`, analyseur logique ou oscilloscope sur GPIO 15.
 - **Méthode :** (a) balayage en fréquence, relever f₀ et la largeur à −3 dB ; (b) dérouler les scénarios.
 - **Critère de réussite :** f₀ simulée = 310 kHz ± 5 % et Q simulé ≈ 190 ; tous les scénarios conformes.
 
@@ -77,7 +76,8 @@ Règles pour tous les essais :
 - **Méthode :** balayer de 100 kHz à 800 kHz, repérer le maximum de signal capté, puis les deux
   fréquences où l'amplitude vaut 0,707 × le maximum. Refaire (a) sans topload, (b) avec topload, (c) avec
   topload et la pointe de sortie d'arc, (d) secondaire posé sur le socle final.
-- **Calcul :** `Q = f₀ / (f_haut − f_bas)`.
+- **Calcul :** `Q = f₀ / (f_haut − f_bas)`, ou `python logiciel/resonance.py mesures.csv`. À Q ≈ 190 la largeur n'est que de ≈ 1,6 kHz :
+  mesurer tous les 0,2 kHz autour du pic.
 - **Critère de réussite :** un pic net et unique ; f₀ entre 250 et 350 kHz avec topload ; Q > 80.
 
 | Configuration | f₀ estimée | f₀ mesurée | f_bas | f_haut | Q | Écart |

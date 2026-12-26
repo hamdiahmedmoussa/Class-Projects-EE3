@@ -17,8 +17,8 @@ enseignant et zone de sécurité obligatoires**.
 
 ## Statut (19/12/2026)
 
-Dossier de conception complet (README 18 rubriques + docs). **Rien de commandé, rien de fabriqué, aucun
-essai, aucun programme écrit.** Tous les chiffres sont des estimations.
+Dossier de conception complet (README 18 rubriques + docs). **Programme de l'interrupteur écrit le 25/12/2026.
+Rien de commandé, rien de fabriqué, aucun essai.** Tous les chiffres sont des estimations.
 
 ## Décisions prises
 
@@ -49,12 +49,12 @@ essai, aucun programme écrit.** Tous les chiffres sont des estimations.
   (une à l'arrêt d'urgence), bus mesuré < 30 V avant de toucher, perche de décharge, porteurs
   d'implants interdits, jamais de masse d'oscilloscope sur le bus.
 
-## Programme
+## Programme (écrit le 25/12/2026, jamais essayé)
 
-Pas encore écrit. Architecture dans le README (rubrique 10) : dossier prévu
-`firmware/interrupteur_musical/` (`limites.h`, `impulsions.cpp/.h`, `melodies.h`) ; une seule fonction
-`emettreRafale()` touche la sortie ; `limiterTon()`, `verifierSecurite()`, `arretUrgence()`, modes audio /
-mélodie / MIDI / test ; pas de `delay()` ; simulation Wokwi (S0) d'abord.
+`firmware/interrupteur_musical/` : limites et armement dans `limites.h`, notes dans `musique.h` (logique pure) ; détail : README, rubrique 10. Compilation ESP32-S3 (carte 4.0.0) réussie le 26/12/2026 : vraie utilisation 353 681 octets (26 %), essai sur table 341 529 (26 %), MIDI USB 430 301 (32 %) ; tests de la logique réussis.
+`emettreRafale()` est la seule fonction qui allume la fibre ; elle passe toujours par `permettre()`. Durée faite par le RMT.
+`ESSAI_SUR_TABLE true` par défaut : la fibre reste éteinte. Tests : `tests/`, ceux en C++ exécutés par le compilateur ; **les relancer
+après toute modification**. `logiciel/resonance.py` : f0 et Q (S0, E2).
 
 ## Budget
 
@@ -71,6 +71,6 @@ présentation.
 
 ## Prochaines étapes
 
-1. Simulation LC et écriture du programme de l'interrupteur + Wokwi (S0).
+1. Essai S0 sur une carte ESP32-S3 seule (`ESSAI_SUR_TABLE true`).
 2. À réception du matériel : bobiner le secondaire, E1 et E2 ; slayer exciter (E3).
 3. Interrupteur (E4), carte de commande (E5), puis SSTC 24-48 V (E6).

@@ -6,7 +6,7 @@ Djibouti (2026-2027), porté par toute la promotion sur trois ans.
 > *Un robot peut-il vivre de l'énergie du soleil et du vent, et savoir de lui-même quand rentrer faire le plein ?*
 
 **État au 11/12/2026 :** conception sur papier (ce dossier). Aucun matériel commandé, aucun essai
-réalisé, aucun programme écrit. Tous les chiffres sont des **estimations** jusqu'aux essais.
+réalisé, programmes de la station et des roues écrits, jamais essayés. Tous les chiffres sont des **estimations** jusqu'aux essais.
 
 ## Sommaire
 
@@ -328,14 +328,15 @@ Nomenclature complète (référence, quantité, caractéristiques, rôle, prix e
 
 | Fonction | Broche |
 |---|---|
-| I²C (BNO085, VL53L1X ×4) SDA / SCL | GPIO 21 / 22 |
+| I²C (VL53L1X ×4 : avant gauche, avant centre, avant droit, arrière) SDA / SCL | GPIO 21 / 22 |
+| BNO085 en mode « RVC » (sa sortie SDA/TX ; P0 au 3,3 V, P1 à la masse) | GPIO 13 |
 | XSHUT des VL53L1X (changement d'adresse au démarrage) | GPIO 4, 16, 17, 23 |
 | Moteur gauche RPWM / LPWM | GPIO 25 / 26 |
 | Moteur droit RPWM / LPWM | GPIO 27 / 14 |
-| R_EN + L_EN des deux variateurs | GPIO 32 / 33 |
+| R_EN + L_EN des deux variateurs (**10 kΩ vers la masse sur chacun** : moteurs coupés sans programme) | GPIO 32 (gauche) / 33 (droit) |
 | Codeur gauche A / B | GPIO 34 / 35 (entrées seules, résistances de tirage externes) |
 | Codeur droit A / B | GPIO 36 / 39 (entrées seules, résistances de tirage externes) |
-| Pare-chocs (4 en parallèle) | GPIO 18 |
+| Pare-chocs (4 contacts **NF en série** vers la masse : un fil coupé arrête le robot) | GPIO 18 |
 | Retour de l'arrêt d'urgence (lecture) | GPIO 19 |
 | Liaison Raspberry Pi | USB (série) |
 
@@ -378,7 +379,9 @@ d'accostage et râtelier de cartouches. Photos : `docs/photos/`. **Statut : rien
 ## 10. Programme
 
 > **Écrit (25/12/2026) : le programme de la station**, [`firmware/station_energie/`](firmware/station_energie/) (rubrique 10.0). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
-> Il n'a jamais tourné sur une vraie carte. **Les programmes du robot ne sont pas écrits** : ils dépendent du matériel choisi en année 2.
+> Il n'a jamais tourné sur une vraie carte. 
+> **Écrit (27/12/2026) : le programme des roues**, [`firmware/robot_traction/`](firmware/robot_traction/) (rubrique 10.0 bis). Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis.
+> Jamais essayé sur une carte. Restent à écrire : énergie à bord, bras (copie d'E-02), Raspberry Pi.
 >
 > Le programme des bras (`firmware/robot_bras/`) sera **copié depuis le projet E-02** (`E-02-bras-main/firmware/`) ; au moment de la copie,
 > noter ici la version d'origine, les modifications faites et le résultat d'une **nouvelle compilation**.
@@ -429,6 +432,38 @@ n'est pas écrit (année 3) ; la pompe du bain n'est pas commandée.
 **Tests :** `tests/test_station.cpp`, exécutés **par le compilateur** (`static_assert`) : chaque anomalie, dans chaque état, coupe tout en une seconde et
 reste verrouillée. Ne jamais modifier `hydrogene.h` sans les relancer.
 
+### 10.0 bis Les roues (`robot_traction`)
+
+Le Raspberry Pi (ou le clavier) **demande** une vitesse ; l'ESP32 décide si elle est **permise**, 100 fois par seconde.
+
+| Situation | Réaction |
+|---|---|
+| Arrêt d'urgence, pare-chocs, inclinaison > 15°, roue bloquée ou codeur débranché, codeur inversé, vitesse > 0,75 m/s | **Arrêt verrouillé** : supprimer la cause, puis réarmer (`a`). Rien ne repart seul |
+| Plus de consigne depuis 0,2 s, obstacle à 30 cm, laser muet | Arrêt ; le mouvement reprend quand la raison disparaît |
+| BNO085 muet | 0,2 m/s au maximum |
+| Accostage | 5 cm/s, jusqu'à 3 cm |
+
+Freinage rapide : 1,5 m/s² (de 0,5 m/s à 0 en 0,33 s et 8 cm). Avec ce freinage, le coefficient de stabilité du calcul 7.2 passe de 2,5 à ≈ 2,0 :
+juste au critère, à vérifier par l'essai R2. Après un réarmement, le robot attend une consigne nulle avant de repartir.
+
+**Mise en route (roues en l'air, avec un encadrant) :**
+
+1. `MODE_SIMULATION true`, carte seule : `a` (armer), `t 0.2 0 5` (0,2 m/s pendant 5 s), `z 1` à `z 5` (pannes simulées), `i` (état).
+2. Vrai robot, moteurs encore interdits (`ETALONNAGE_FAIT false`) : `c`, tourner une roue de 10 tours vers l'avant, `c`. Diviser par 10 → `IMPULSIONS_PAR_TOUR`.
+   Si le nombre est négatif, inverser ce codeur dans `config.h`.
+3. `ETALONNAGE_FAIT true`, roues en l'air : vérifier le sens de chaque moteur, puis l'arrêt d'urgence (essai AU).
+4. Au sol, à 0,2 m/s. Passer `VITESSE_MAX` à 0,5 seulement après l'essai AU réussi. Tourner le robot à gauche : le cap doit augmenter, sinon `SIGNE_LACET -1`.
+
+**Messages avec le Raspberry Pi** (USB, 115200 bauds, `HH` = OU exclusif des caractères entre `$` et `*`) : le Pi envoie `$V,vitesse,rotation,accostage*HH`
+au moins 10 fois par seconde ; l'ESP32 répond 20 fois par seconde `$O,x,y,cap,vitesse,rotation,avant,arrière,cause,limite*HH`.
+Le Pi ne doit envoyer `a` (réarmer) **qu'à la demande d'une personne**.
+
+**Limites :** les lasers voient un cône de ≈ 27° (un pied de table fin peut passer entre deux : le LiDAR et les pare-chocs complètent) ; en plein soleil, un
+laser peut devenir muet et arrêter le robot ; le hacheur de freinage (bus > 14,8 V) dépend du programme « énergie », pas encore écrit : d'ici là, ne pas
+rouler en descente avec la batterie pleine.
+
+**Tests :** `tests/test_traction.cpp`, exécutés par le compilateur. Onze erreurs glissées exprès dans la logique ont toutes été détectées.
+
 ### 10.1 Qui fait quoi
 
 | Carte | Programme prévu | Rôle |
@@ -461,7 +496,7 @@ courts et une somme de contrôle (ou micro-ROS, à décider en année 2). Statio
 - `journaliserSD()` : une ligne par minute (CSV horodaté par la RTC).
 - `envoyerEtat()` : état de la station au robot et au PC de suivi.
 
-**Robot, traction (`robot_traction`)**
+**Robot, traction (`robot_traction`) : écrit, voir 10.0 bis**
 - `lireCodeurs()`, `calculerOdometrie()` ; `asservirVitesse()` (PID par roue, toutes les 10 ms).
 - `lireObstaclesProches()` (VL53L1X) et `pareChocs()` → arrêt immédiat, indépendant du Raspberry Pi.
 - `chienDeGarde()` : plus de consigne depuis 200 ms → arrêt.
@@ -485,8 +520,8 @@ courts et une somme de contrôle (ou micro-ROS, à décider en année 2). Statio
 
 ### 10.4 Bibliothèques, configuration, compilation
 
-- ESP32 : cœur Arduino ESP32 ; bibliothèques **INA226** (Rob Tillaart), **Adafruit PWM Servo Driver**,
-  **ESP32Encoder**, **Adafruit BNO08x**, **VL53L1X** (Pololu), **OneWire** + **DallasTemperature**.
+- ESP32 : cœur Arduino ESP32 ; bibliothèques **Adafruit PWM Servo Driver**, **VL53L1X** (Pololu) 1.3.1,
+  **OneWire** + **DallasTemperature**. Codeurs, BNO085 et INA226 sont lus directement, sans bibliothèque.
   Les **versions exactes** seront notées ici au premier programme compilé (à compléter).
 - Raspberry Pi : Raspberry Pi OS ou Ubuntu compatible avec la version de ROS 2 choisie (à compléter).
 - Mots de passe Wi-Fi dans un fichier `config.h` **non publié** (ajouté au `.gitignore`), avec un
@@ -689,6 +724,7 @@ en représentent environ les deux tiers. Coût réel : **à compléter**.
 | 11/12/2026 | Dossier de conception rédigé : cahier des charges, choix, calculs, nomenclature estimée, plan de réalisation, fiches d'essais. Aucun matériel commandé, aucun essai |
 | 19/12/2026 | Relecture du dossier : calculs refaits (Faraday, Van 't Hoff, pile, supercondensateurs, stabilité, budget) ; précisions ajoutées (puissance système de l'électrolyseur, traction moyenne, énergie par mètre ≈ 28 Wh/km, section du câble batterie du robot portée à 6 mm²) ; aucun code repris à vérifier. Toujours aucun matériel commandé, aucun essai |
 | 25/12/2026 | Programme de la station écrit (`firmware/station_energie/`) avec ses tests, hydrogène interdit par défaut. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis. Aucun essai, aucun matériel, aucun hydrogène |
+| 27/12/2026 | Programme des roues écrit (`firmware/robot_traction/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis. Câblage modifié : 10 kΩ sur GPIO 32 et 33, pare-chocs NF en série, BNO085 sur GPIO 13. Aucun essai |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).
 

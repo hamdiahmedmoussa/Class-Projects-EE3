@@ -93,9 +93,9 @@ projets se coordonnent.
 | R16 | **Raspberry Pi 5** 8 Go + alimentation 5 V 5 A (abaisseur) + carte micro-SD + refroidisseur actif | 1 | | Ordinateur embarqué (navigation, vision) | ≈ 130 | À commander |
 | R17 | Caméra Raspberry Pi Camera Module 3 | 1 | | Vision, marqueurs d'accostage | ≈ 30 | À commander |
 | R18 | LiDAR 2D 360° (RPLIDAR C1 ou LDROBOT LD19) | 1 | Portée ≥ 8 m | Carte et obstacles | ≈ 80 | À commander |
-| R19 | Centrale inertielle BNO085 (I²C) | 1 | | Cap et inclinaison (alerte basculement) | ≈ 25 | À commander |
+| R19 | Centrale inertielle BNO085 (mode série « RVC » : broches P0 et P1 accessibles) | 1 | | Cap et inclinaison (alerte basculement) | ≈ 25 | À commander |
 | R20 | Capteurs de distance laser VL53L1X | 4 | Portée ≈ 4 m, I²C (adresses à changer au démarrage) | Obstacles proches, accostage | ≈ 40 | À commander |
-| R21 | Pare-chocs à microrupteurs | 4 | | Dernier filet de sécurité | ≈ 5 | À commander |
+| R21 | Pare-chocs à microrupteurs | 4 | Contact NF, montés en série | Dernier filet de sécurité | ≈ 5 | À commander |
 | R22 | ESP32 (même modèle que E-02) | 4 | | Traction, énergie, bras gauche, bras droit | ≈ 40 | À commander |
 
 ### 4.4 Bras, mains et accostage

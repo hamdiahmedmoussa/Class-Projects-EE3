@@ -16,7 +16,7 @@ Année 3 : navigation, gestion d'énergie, retour et raccordement automatiques.
 
 ## État (11/12/2026)
 Dossier de conception écrit (README 18 rubriques + docs/). **Rien de commandé, aucun essai.**
-Programme de la station écrit le 25/12/2026 (robot : aucun programme).
+Programme de la station écrit le 25/12/2026 ; programme des roues écrit le 27/12/2026.
 Tous les chiffres sont des estimations.
 Relecture du 19/12/2026 : calculs refaits et justes ; précisions sur l'électrolyseur (100 W dans la pile
 ≈ 120 W système), la traction moyenne et l'énergie par mètre (≈ 28 Wh/km en mission) ; câble batterie du
@@ -49,6 +49,12 @@ kWh ≈ 0,28 $ ≈ 50 FDJ (Africa Energy Portal, 2022).
 `firmware/station_energie/` : logique pure dans `hydrogene.h` (sécurité, seuils) et `energie.h` ; détail : README, rubrique 10.0. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
 Tests : `tests/test_station.cpp`, exécutés par le compilateur ; **les relancer après toute modification**. `HYDROGENE_AUTORISE` reste à `false`
 tant que S0 n'est pas réussi : ne jamais le changer dans le dépôt. Pas de Wi-Fi, `config.h` publié.
+
+## Programme des roues (écrit le 27/12/2026, jamais essayé)
+`firmware/robot_traction/` : logique pure dans `traction.h` ; détail : README, rubrique 10.0 bis. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis.
+`appliquerMoteurs()` est la seule fonction qui commande les moteurs. Valeurs publiées à garder : `MODE_SIMULATION true`, `ETALONNAGE_FAIT false`,
+`VITESSE_MAX 0.2f`. Tests : `tests/test_traction.cpp`, exécutés par le compilateur ; **les relancer après toute modification**.
+Câblage : 10 kΩ vers la masse sur GPIO 32 et 33, pare-chocs NF en série, BNO085 en mode RVC sur GPIO 13 (pas sur l'I²C).
 
 ## Sécurité
 Aucun hydrogène sans encadrant ni procédure écrite signée (essai S0). Lieu des essais H₂ : réponse de

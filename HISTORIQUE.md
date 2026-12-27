@@ -3,6 +3,14 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 27 décembre 2026 · Programme des roues du robot (P-00)
+
+- Écrit : `P-00-robot-hydrogene/firmware/robot_traction/` et `tests/test_traction.cpp`. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis.
+- Matériel retenu : 2 motoréducteurs 12 V à codeur, 2 BTS7960. Le modèle exact du moteur reste à choisir (réglages dans `config.h`).
+- Câblage modifié : 10 kΩ vers la masse sur GPIO 32 et 33 ; pare-chocs NF en série ; BNO085 sur GPIO 13.
+- Reste à écrire pour le robot : énergie à bord, bras, Raspberry Pi.
+- Jamais essayé sur une vraie carte.
+
 ## 27 décembre 2026 · Capteur laser de l'énergie des vagues (E-09)
 
 - Partie VL53L1X compilée le 27/12/2026 (bibliothèque Pololu 1.3.1) : vrai montage 427 853 octets (32 %), simulation 422 137 octets (32 %).

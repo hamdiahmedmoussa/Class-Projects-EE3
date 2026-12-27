@@ -1,5 +1,9 @@
 # U-08 · La sentinelle des routes isolées
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py u08`.*
+
 Rapport de projet. Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie I (projets utiles pour Djibouti), projet U-08 du dossier de présentation.
 

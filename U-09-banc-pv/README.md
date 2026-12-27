@@ -1,5 +1,9 @@
 # U-09 · Le solaire à l'épreuve du climat
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py u09`.*
+
 **Que perd réellement un panneau solaire sous la chaleur et la poussière de Djibouti ?**
 
 Rapport de projet. Promotion Electric Engineering 3, Université de Djibouti (2026-2027).

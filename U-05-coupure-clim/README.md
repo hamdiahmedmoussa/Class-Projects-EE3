@@ -1,5 +1,9 @@
 # U-05 · La climatisation qui s'éteint quand la salle se vide
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py u05`.*
+
 Rapport de projet. Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie I (projets utiles pour Djibouti), projet U-05 du dossier de présentation.
 

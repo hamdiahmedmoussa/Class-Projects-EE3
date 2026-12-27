@@ -1,5 +1,9 @@
 # P-00 · Le robot autonome à hydrogène vert
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py p00`.*
+
 Rapport de conception du projet principal de la promotion Electric Engineering 3, Université de
 Djibouti (2026-2027), porté par toute la promotion sur trois ans.
 

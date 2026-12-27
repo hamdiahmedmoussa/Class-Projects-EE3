@@ -1,5 +1,9 @@
 # E-03 · La main bionique
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py e03`.*
+
 Rapport de projet. Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie II (projets d'exploration scientifique).
 

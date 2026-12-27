@@ -1,5 +1,9 @@
 # E-02 · Bras et main robotiques — phase 1 : la main
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py e02`.*
+
 Rapport de projet. Promotion Electric Engineering 3, Université de Djibouti (2026-2027).
 Projet E-02 du dossier de classe : bras et main robotiques.
 

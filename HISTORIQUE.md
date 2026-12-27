@@ -3,6 +3,16 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 27 décembre 2026 · Programme complet du compteur (U-10) et planches de simulation
+
+- U-10 : facture prévue, reconnaissance des appareils, puissance réelle, mémoire, horloge, alertes. Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis.
+- 21 planches pour le jury (`docs/images/planche-simulation.png`), produites par `outils/planches/planche.py`. Les courbes viennent de la logique des
+  programmes, ou des calculs du dossier quand le programme n'est pas écrit (U-03 en partie, U-09) ; c'est écrit au bas de chaque planche.
+- La planche de U-10 a révélé un défaut (deux appareils qui changent ensemble) : corrigé.
+- E-05 : la simulation confirme que la piste d'essai ne compense pas la consommation du véhicule.
+- À demander : une facture EdD (tarif réel), nom et numéro de client cachés.
+- Restent à écrire : U-05 (salle de classe), U-09 (banc complet), U-03 (rétablissement), E-06 (liaison Tello), P-00 (énergie à bord, Raspberry Pi).
+
 ## 27 décembre 2026 · Programme des roues du robot (P-00)
 
 - Écrit : `P-00-robot-hydrogene/firmware/robot_traction/` et `tests/test_traction.cpp`. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis.

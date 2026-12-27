@@ -35,10 +35,10 @@ reconnaissance. Vigilance : sécurité de l'installation au tableau.
 - Fait : mesure d'**un** appareil (courant, S = 220 × I, kWh, coût), tableau de bord, mode simulation.
 - Vérifié le 19/12/2026 : tests g++ 13.3.0 réussis (`test_mesure`, `test_securite` : « Tous les tests passent. »,
   T0). **Compilation ESP32 réussie le 26/12/2026** (T1) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; rien essayé sur le matériel.
-- À écrire (liste complète en README rubrique 10) : voie tension et P/FP, mémoire des kWh
-  (`Preferences`), horloge DS3231, historique LittleFS, `detecterSaut`, `apprendreAppareil`,
-  `reconnaitre`, `prevoirFacture`, `appliquerGrilleTarifaire`, `verifierAlertes`, pages « facture » et
-  « appareils ». Règle : calculs dans des `.h` testés dans `tests/` avant de les brancher dans le `.ino`.
+- **Complété le 27/12/2026** (jamais essayé sur une carte) : `signatures.h` (sauts, appareils), `facture.h` (dates, tarif, prévision, alertes), `horloge.h`
+  (DS3231 sans bibliothèque), page web refaite. Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis.
+  Détail : README rubrique 10. Tests : `tests/test_facture.cpp`, exécuté par le compilateur ; **le relancer après toute modification**.
+  Changer `VERSION` dans le `.ino` si la structure `Memoire` change. Valeurs publiées : `MODE_SIMULATION true`, `AVEC_TENSION false`.
 
 - **Sécurité 230 V** : détail en README rubrique 13 (consignation, VAT, EPI, rallonge, pince à résistance de charge, conduite en cas d'accident). Tension réelle du réseau (220 ou 230 V) à mesurer.
 
@@ -49,4 +49,4 @@ triphasé, calibre du disjoncteur, type de clim), électricien disponible, dates
 ## Prochaines étapes
 1. Commander le matériel (`docs/materiel.md`).
 2. T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
-3. Écrire la mémoire des kWh + horloge (T10), puis la voie tension (T6, T7).
+3. T10 (mémoire, horloge), puis T6 et T7 (tension) ; recopier la grille EdD d'une vraie facture.

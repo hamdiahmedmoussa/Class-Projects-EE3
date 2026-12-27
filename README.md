@@ -21,7 +21,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | U-07 | Réfrigérateur à vaccins sans batterie | [`U-07-frigo-vaccins/`](U-07-frigo-vaccins/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | U-08 | Sentinelle des routes isolées | [`U-08-sentinelle-routes/`](U-08-sentinelle-routes/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | U-09 | Panneaux solaires sous le climat de Djibouti (banc PV) | [`U-09-banc-pv/`](U-09-banc-pv/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
-| U-10 | Compteur qui prédit la facture | [`U-10-compteur-facture/`](U-10-compteur-facture/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| U-10 | Compteur qui prédit la facture | [`U-10-compteur-facture/`](U-10-compteur-facture/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | **II. Exploration scientifique** | | | |
 | E-01 | Hoverboard magnétique | [`E-01-hoverboard-magnetique/`](E-01-hoverboard-magnetique/) | dossier rédigé, programmes écrits (logique testée), rien d'acheté ni d'essayé sur carte |
 | **E-02** | **Bras et main robotiques** | [`E-02-bras-main/`](E-02-bras-main/) | **Phase 1 (main) : code testé sur Wokwi, matériel en commande ; gant conçu (code compilé, pas essayé)** |
@@ -35,6 +35,9 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | E-10 | Batterie de sable | [`E-10-batterie-sable/`](E-10-batterie-sable/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 
 Objectif : au moins 11 projets réalisés d'ici la fin du cursus.
+
+**Planches pour le jury :** une image par projet, dans `docs/images/planche-simulation.png` de chaque dossier (3840 × 2160). Elles montrent des
+**simulations**, pas des mesures. Pour les refaire : [`outils/planches/`](outils/planches/).
 
 ## Organisation d'un dossier de projet
 

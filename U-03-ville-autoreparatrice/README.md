@@ -1,5 +1,9 @@
 # U-03 · La ville qui se répare seule
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py u03`.*
+
 Rapport de projet. Promotion Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie I (projets utiles pour Djibouti), fiche U-03 du dossier de présentation.
 

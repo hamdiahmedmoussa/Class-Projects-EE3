@@ -34,7 +34,7 @@ conducteurs ; si la valeur est très faible, vérifier le jack (pointe / manchon
 3. **Avant de brancher sur l'ESP32**, adaptateur branché : mesurer au multimètre (calibre AC) la tension
    alternative entre GPIO35 et le point milieu : elle doit être ≈ 0,4 à 0,55 V efficace. Si elle dépasse
    0,6 V, augmenter 220 kΩ (ex. 270 kΩ).
-4. Code de la version 2 à écrire (README, rubrique 10), puis essais **T6**, **T7**.
+4. `AVEC_TENSION true` dans `config.h` (README, rubrique 10), puis essais **T6**, **T7**.
 
 ## Étape 4 : version soudée
 

@@ -50,7 +50,7 @@ faite par l'électricien (README, rubrique 13).
 - **Méthode :** téléverser ; lire l'adresse dans le Moniteur série (115200 bauds) ; l'ouvrir sur un
   téléphone du même Wi-Fi ; puis couper le Wi-Fi de la box et vérifier le réseau `Compteur-Energie`.
 - **Mesures :** mot de passe demandé : oui / non ; mauvais mot de passe refusé : oui / non ;
-  courbe qui alterne ≈ 1 200 W / ≈ 90 W : oui / non ; coût affiché après saisie de 50 FDJ/kWh : oui / non ;
+  courbe qui monte et descend : oui / non ; facture prévue en FDJ après ≈ 1 min : oui / non ; appareils allumés et éteints : oui / non ;
   réseau du boîtier : oui / non
 - **Critère de réussite :** tous « oui ».
 - **Statut : à faire.**

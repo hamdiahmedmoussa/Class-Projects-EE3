@@ -1,5 +1,9 @@
 # U-10 · Le compteur qui prédit la facture
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py u10`.*
+
 Rapport de projet. Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie I (projets utiles pour Djibouti), projet U-10 du dossier de présentation.
 
@@ -58,9 +62,9 @@ maison entière, la reconnaissance des appareils, la prévision de la facture et
 |---|---|---|
 | 0 | Programme de base : mesure d'un appareil, kWh, coût, tableau de bord, mode simulation | **Fait** (repris du dépôt d'origine) ; tests de calcul sur ordinateur réussis le 19/12/2026 (T0) ; compilation ESP32 réussie le 26/12/2026 (T1) |
 | 1 | Prototype sur plaque d'essai, un appareil sur rallonge, calibration | À faire (matériel à commander) |
-| 2 | Mémoire des kWh, horloge, mesure de la tension (puissance réelle et facteur de puissance) | À faire (code à écrire) |
+| 2 | Mémoire des kWh, horloge, mesure de la tension (puissance réelle et facteur de puissance) | Code écrit le 27/12/2026, à essayer (T6, T7, T10) |
 | 3 | Pince sur l'arrivée du logement (**posée par un électricien**), maison entière | À faire |
-| 4 | Reconnaissance des appareils, prévision de la facture, alertes | À faire (code à écrire) |
+| 4 | Reconnaissance des appareils, prévision de la facture, alertes | Code écrit le 27/12/2026, à essayer (T9, T11, T12) |
 | 5 | Un cycle de facturation complet dans un logement pilote : comparaison avec la vraie facture | À faire |
 
 ## 2. Problème et contexte
@@ -371,66 +375,43 @@ Modifications faites en le recopiant ici :
 - dans `config.exemple.h`, l'identifiant d'exemple du tableau de bord a été remplacé par
   `"utilisateur"` (pas de prénom dans un dépôt public) ;
 - `tests/test_mesure.cpp` est repris tel quel ; `commun/test_securite.cpp` est recopié dans
-  `tests/test_securite.cpp` avec le chemin d'inclusion adapté. Rien d'autre n'a été modifié.
+  `tests/test_securite.cpp` avec le chemin d'inclusion adapté. Rien d'autre n'avait été modifié à la copie ; le programme a ensuite été complété le 27/12/2026.
 
 Les commentaires de `securite.h` parlent de `commun/securite.h` et d'un script
 `outils/verifier-securite.sh` : ils existent dans le dépôt d'origine, pas dans celui-ci.
 
 ### Fichiers
 
-| Fichier | Rôle |
+| Fichier (`firmware/compteur-energie/`) | Rôle |
 |---|---|
-| `firmware/compteur-energie/compteur-energie.ino` | Programme principal : mesure chaque seconde, Wi-Fi, serveur web |
-| `firmware/compteur-energie/mesure.h` | Les calculs : valeur efficace (RMS), courant, énergie (sans rien qui dépende de l'ESP32, donc testables sur ordinateur) |
-| `firmware/compteur-energie/page.h` | Le tableau de bord (page web dans la mémoire de l'ESP32) |
-| `firmware/compteur-energie/securite.h` | Mots de passe obligatoires, authentification Digest |
-| `firmware/compteur-energie/config.exemple.h` | Modèle des réglages, à copier en `config.h` (**jamais publié**, voir `.gitignore`) |
-| `tests/test_mesure.cpp` | Tests des calculs, sur ordinateur |
-| `tests/test_securite.cpp` | Tests des vérifications de mots de passe, sur ordinateur |
+| `compteur-energie.ino` | Mesure chaque seconde, mémoire, fichiers, serveur web |
+| `mesure.h` | Courant et tension efficaces, puissance réelle, facteur de puissance, énergie |
+| `signatures.h` | Détecter les sauts de puissance, apprendre et reconnaître les appareils |
+| `facture.h` | Dates, tarif par tranches, compteurs, prévision, alertes, maison imaginaire |
+| `horloge.h` | Horloge DS3231, lue directement (aucune bibliothèque) |
+| `page.h`, `securite.h` | Page web ; mots de passe obligatoires |
+| `config.exemple.h` | Modèle des réglages, à copier en `config.h` (**jamais publié**) |
 
-### Architecture actuelle (ce qui marche déjà)
+Tests : `tests/test_facture.cpp` (exécuté **par le compilateur** : un test raté empêche la compilation), `tests/test_mesure.cpp`, `tests/test_securite.cpp`.
 
-- **`loop()`** : le serveur web répond en permanence ; **chaque seconde**, `mesurerCourant()` lit la
-  pince pendant 200 ms (2 000 échantillons à 100 µs, `analogReadMilliVolts()` donc tension corrigée par
-  l'ESP32), calcule le courant efficace (`valeurEfficace()`, `courantEfficace()`), la puissance
-  (`courant × TENSION_SECTEUR`) et ajoute l'énergie (`energieKWh()`).
-- **Page web** : `/` (tableau de bord), `/mesures` (JSON lu chaque seconde : courant, puissance,
-  énergie, tension, durée, simulation). Toutes les pages demandent le mot de passe (Digest).
-- **Tableau de bord** : puissance en direct, kWh et coût depuis la mise en marche, estimation par jour
-  et par mois (moyenne depuis la mise en marche), courbe des 2 dernières minutes. Le nom de l'appareil
-  et le prix du kWh sont saisis sur la page et gardés dans le téléphone (`localStorage`).
-- **Mode simulation** (`MODE_SIMULATION true`) : sans pince, une clim simulée (5,5 A pendant 35 s
-  sur 60, 0,4 A le reste du temps).
-- **Wi-Fi** : se connecte au réseau indiqué ; sinon crée son propre réseau (`Compteur-Energie`,
-  adresse `http://192.168.4.1`). Adresse `http://compteur.local` aussi (mDNS).
+### Ce que fait le programme
 
-**Limites du code actuel** (pour ne pas les découvrir en essai) : l'énergie repart de 0 à chaque
-redémarrage ou coupure de courant ; pas de date (pas de mois de facturation) ; tension supposée
-220 V et puissance apparente ; un seul appareil ; la mesure occupe 200 ms par seconde, pendant
-lesquelles la page attend (sans gêne visible).
+- **Mesure :** 1 000 couples courant / tension en 200 ms (10 périodes). Avec l'adaptateur 9 V alternatif (`AVEC_TENSION true`) : tension, puissance
+  réelle et facteur de puissance. Sans lui : tension supposée de 220 V, et la consommation d'une clim est surestimée.
+- **Appareils :** quand la puissance se pose 3 s sur un nouveau palier, le saut (ΔP, ΔQ) est comparé aux appareils appris (± 15 %). Un appareil déjà
+  allumé ne peut pas être allumé une seconde fois. Deux appareils qui changent ensemble sont reconnus par leur somme (à 6 % près). Une extinction
+  manquée est corrigée après 10 s. Le reste va dans « Tout le reste ».
+- **Apprendre un appareil :** sur la page, écrire son nom, puis l'allumer et l'éteindre 3 fois (10 s à chaque fois), sans toucher aux autres. 10 appareils au plus.
+- **Facture :** kWh depuis le dernier relevé + moyenne des 7 derniers jours complets × jours restants. Tarif : jusqu'à 4 tranches, abonnement et taxes,
+  saisis sur la page. **La vraie grille d'EdD est à recopier d'une facture** ; par défaut, 50 FDJ/kWh (estimation).
+- **Alertes :** puissance trop forte pendant 1 min, appareil allumé trop longtemps, journée 1,5 fois plus forte que d'habitude, heure inconnue.
+- **Mémoire :** sauvegarde toutes les 10 min et à chaque changement de jour : une coupure fait perdre 10 min de mesure au plus.
+- **Fichiers pour Excel :** `jours.csv`, `cycles.csv` (avec la facture prévue aux 10e, 20e et 25e jours, pour T11), `evenements.csv` (pour T9).
+- **Heure :** bouton « Prendre l'heure de ce téléphone », ou internet s'il y en a.
+- **Simulation** (`MODE_SIMULATION true`) : maison imaginaire, 1 minute par seconde ; rien n'est enregistré.
 
-### Fonctions à écrire (pas encore codées)
-
-Ce que le dossier de présentation promet et que le code de base ne fait pas encore. Règle de travail :
-chaque calcul va dans un fichier `.h` sans dépendance à l'ESP32, **avec ses tests dans `tests/`, avant
-d'être branché dans le `.ino`** (comme `mesure.h`).
-
-| Fonction prévue | Rôle | Où |
-|---|---|---|
-| `mesurerTensionCourant()` | Échantillonner tension et courant en alternance ; rendre U_eff, I_eff, P, S, FP, Q | `.ino` + `mesure.h` |
-| `puissanceActive(u, i, n)`, `facteurPuissance(P, S)` | Calculs testables ; correction du petit décalage de temps entre les deux lectures (comme `PHASECAL` d'EmonLib) | `mesure.h` + `tests/` |
-| `sauvegarderCompteurs()` | Écrire les kWh (total, du jour, du cycle, par appareil) en mémoire (`Preferences`) toutes les 10 min et à chaque changement de jour | `.ino` |
-| `lireHorloge()` | Date et heure du DS3231 (bibliothèque **RTClib** d'Adafruit), mise à l'heure par NTP si internet | `.ino` |
-| `historiqueJournalier()` | Un enregistrement par jour (kWh total et par appareil) dans un fichier `LittleFS`, export CSV par `/historique.csv` | `.ino` |
-| `detecterSaut(P, etat)` | Détecter un changement de palier : écart ≥ `SEUIL_SAUT_W` (ex. 60 W), nouveau palier stable ≥ 3 s ; rendre ΔP, ΔQ, pic de démarrage | `signatures.h` + `tests/` |
-| `apprendreAppareil(nom)` | Mode apprentissage : moyenne de 3 à 5 allumages de l'appareil seul ; jusqu'à 10 appareils en mémoire | `.ino`, `page.h` |
-| `reconnaitre(saut, appareils)` | Appareil connu le plus proche en (ΔP, ΔQ), tolérance ± 15 % ; sinon « inconnu » | `signatures.h` + `tests/` |
-| `associerMarcheArret()` | Relier une extinction (−ΔP) à l'allumage correspondant ; durée et kWh par appareil | `signatures.h` + `tests/` |
-| `prevoirFacture(Ecycle, Pmoy7j, heuresRestantes, grille)` | Énergie prévue au prochain relevé et montant en FDJ | `facture.h` + `tests/` |
-| `appliquerGrilleTarifaire(E, grille)` | Tranches, abonnement, taxes d'EdD (**à compléter** avec une vraie facture) ; par défaut un prix unique | `facture.h` + `tests/` |
-| `verifierAlertes()` | Puissance > seuil, appareil allumé trop longtemps (ex. chauffe-eau > 3 h), jour > 1,5 × moyenne des 7 jours, réfrigérateur qui ne s'arrête plus | `alertes.h` + `tests/` |
-| Page « facture » | Facture prévue, part de chaque appareil, saisie du jour de relevé et de la grille ; page « appareils » (apprentissage) | `page.h` |
-| `logiciel/analyse.py` *(option)* | Lire l'export CSV sur un PC, tracer les courbes, régler les seuils de reconnaissance | `logiciel/` (à créer) |
+**Limites :** une clim *inverter* ne fait pas de saut net et sera mal reconnue ; après une coupure, le programme ne sait pas quels appareils sont déjà
+allumés ; si le boîtier est posé au milieu d'un mois, saisir les kWh déjà consommés (Réglages) ; un appareil de moins de 60 W n'est pas suivi.
 
 ### Bibliothèques (versions utilisées pour la compilation du 26/12/2026)
 
@@ -438,7 +419,7 @@ d'être branché dans le `.ino`** (comme `mesure.h`).
 |---|---|
 | Carte **esp32 by Espressif** | 4.0.0 |
 | `WiFi`, `WebServer`, `ESPmDNS` | Fournies avec la carte esp32 (aucune installation) |
-| **RTClib** (Adafruit) | Pas encore utilisée (version 2, à installer : `arduino-cli lib install RTClib`) |
+| `LittleFS`, `Preferences`, `Wire` | Fournies avec la carte esp32 |
 
 ### Configuration (`config.h`, non publié)
 
@@ -450,6 +431,7 @@ d'être branché dans le `.ino`** (comme `mesure.h`).
 4. `AMPERE_PAR_VOLT` : **30** pour la SCT-013-030 ; **111,1** pour la SCT-013-000 avec 18 Ω.
 5. `CALIBRATION` : courant de la pince multimètre ÷ courant affiché (essai T4).
 6. `TENSION_SECTEUR` : 220 V par défaut ; mettre la valeur mesurée au multimètre sur une prise.
+7. Avec l'adaptateur 9 V alternatif : `AVEC_TENSION true`, `VOLT_PAR_VOLT` (essai T6), `RETARD_US` (essai T7).
 
 ### Compiler, téléverser, tester
 
@@ -471,7 +453,7 @@ par le Moniteur série (115200 bauds) sur un téléphone connecté au même Wi-F
 **Wokwi :** pas de `diagram.json` (Wokwi ne simule pas une pince ampèremétrique) ; le **mode
 simulation** intégré remplace cette étape.
 
-**Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 réussie le 26/12/2026** (carte 4.0.0) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; rien n'a été essayé sur une carte ESP32. Voir essais T0 et T1 (rubrique 12).
+**Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 réussie le 26/12/2026** (carte 4.0.0) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) . **Programme complété le 27/12/2026 :** Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis. Rien n'a été essayé sur une carte ESP32.
 
 ## 11. Plan de réalisation
 
@@ -635,8 +617,8 @@ n'est envoyée à aucun service extérieur.
   téléphone quand internet est disponible.
 
 **À ce jour (26/12/2026) :** les calculs du programme de base (repris du dépôt d'origine) passent leurs
-tests sur ordinateur (T0). Le programme compile pour l'ESP32 (T1) ; aucun essai
-matériel n'a encore été fait.
+tests sur ordinateur (T0). Le programme compile pour l'ESP32 (T1). Le 27/12/2026, il a été complété (facture,
+appareils, mémoire, alertes) ; aucun essai matériel n'a encore été fait.
 
 ## 17. Journal d'avancement
 
@@ -645,6 +627,7 @@ matériel n'a encore été fait.
 | 11/12/2026 | Dossier créé selon `MODELE_PROJET.md` ; code de `compteur-energie/` repris du dépôt d'origine ; fonctions à écrire listées |
 | 19 décembre 2026 | Relu et corrigé : tests g++ exécutés (T0 réussi, 2 programmes) ; mention « compilation vérifiée » retirée (T1 sans résultat enregistré, non vérifié ici) ; fiche T1 aux champs vides corrigée ; consommation du boîtier recalculée (18 à 29 FDJ/mois au lieu de 20 à 30) ; facteur de calibration de la tension corrigé (≈ 420 pour 12 V, `calculs.md` § 5) ; tension du réseau (220 ou 230 V) à mesurer ; rubrique 13 Sécurité détaillée (consignation, vérification d'absence de tension, EPI, rallonge, pince, conduite en cas d'accident) |
 | 26 décembre 2026 | Essai T1 réussi : compilation ESP32 (carte 4.0.0), vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) ; mots de passe d'exemple refusés. Pas encore essayé sur une carte. |
+| 27 décembre 2026 | Programme complété : puissance réelle, mémoire, horloge, reconnaissance des appareils, prévision de la facture, alertes, fichiers. Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis. Pas encore essayé sur une carte. |
 | À compléter | Réception du matériel, premiers essais |
 
 ## 18. Références et licences
@@ -657,7 +640,7 @@ matériel n'a encore été fait.
 - **Pince :** YHDC, fiche technique de la série SCT-013 (SCT-013-000, -030, -060).
 - **ESP32 :** Espressif, *ESP32 Technical Reference Manual* et documentation ESP-IDF sur l'ADC
   (plages d'atténuation recommandées, calibration, `analogReadMilliVolts`).
-- **Horloge :** Analog Devices (Maxim), fiche technique DS3231 ; bibliothèque Adafruit RTClib (licence MIT).
+- **Horloge :** Analog Devices (Maxim), fiche technique DS3231 ; lue directement, sans bibliothèque.
 - **OpenEnergyMonitor :** documentation « CT sensors » et bibliothèque EmonLib (méthode de mesure
   tension + courant, correction de phase) ; licence : voir le dépôt du projet.
 - **Reconnaissance des appareils :** G. W. Hart, « Nonintrusive appliance load monitoring »,

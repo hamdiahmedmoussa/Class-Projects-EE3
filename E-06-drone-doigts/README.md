@@ -1,5 +1,9 @@
 # E-06 · Le drone piloté par les doigts
 
+![Planche de simulation](docs/images/planche-simulation.png)
+
+*Simulation : résultats de calcul, pas des mesures. Image refaite par `python outils/planches/planche.py e06`.*
+
 Rapport de projet · Electric Engineering 3, Université de Djibouti (2026-2027).
 Catégorie II (exploration scientifique) du dossier de présentation.
 

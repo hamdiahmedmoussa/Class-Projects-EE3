@@ -327,6 +327,7 @@ void setup() {
     attachInterrupt(digitalPinToInterrupt(BROCHE_HALL), surHall, FALLING);
     attachInterrupt(digitalPinToInterrupt(BROCHE_ECHO), surEcho, CHANGE);
 #if AVEC_VL53L1X
+    laser.setTimeout(500);                                 // sans cela, un capteur bloqué figerait le démarrage
     if (laser.init()) {
       laser.setDistanceMode(VL53L1X::Short);
       laser.setMeasurementTimingBudget(20000);
@@ -366,9 +367,13 @@ void loop() {
   }
   if (!MODE_SIMULATION && mode == BANC) lireForce();
 #if AVEC_VL53L1X
-  if (!MODE_SIMULATION && laser.dataReady()) {
-    const uint16_t d = laser.read(false);
-    positionMm = laser.ranging_data.range_status == VL53L1X::RangeValid ? d : ABSENT;
+  if (!MODE_SIMULATION) {
+    static uint32_t laserMs = 0;
+    if (laser.dataReady() && laser.last_status == 0) {
+      const uint16_t d = laser.read(false);
+      positionMm = laser.last_status == 0 && laser.ranging_data.range_status == VL53L1X::RangeValid ? d : ABSENT;
+      laserMs = millis();
+    } else if (millis() - laserMs > 500) positionMm = ABSENT;  // laser débranché : ne pas garder l'ancienne position
   }
 #endif
 

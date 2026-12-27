@@ -361,7 +361,7 @@ Procédure complète, plans et réglages : [`docs/fabrication.md`](docs/fabricat
 
 ## 10. Programme
 
-Le programme de mesure est **écrit** (25/12/2026) dans [`firmware/houle_mesure/`](firmware/houle_mesure/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis. Il n'a **jamais tourné sur une vraie carte**.
+Le programme de mesure est **écrit** (25/12/2026) dans [`firmware/houle_mesure/`](firmware/houle_mesure/). Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis. Partie VL53L1X compilée le 27/12/2026 (bibliothèque Pololu 1.3.1) : vrai montage 427 853 octets (32 %), simulation 422 137 octets (32 %). Il n'a **jamais tourné sur une vraie carte**.
 
 | Fichier | Contenu |
 |---|---|
@@ -400,7 +400,7 @@ Carte « ESP32 Dev Module ». Bibliothèques : OneWire, DallasTemperature. Pas d
 
 ### Limites connues
 
-- **VL53L1X (position du flotteur) :** partie écrite mais **ni compilée ni testée** ; elle demande la bibliothèque « VL53L1X » de Pololu, puis `AVEC_VL53L1X true`.
+- **VL53L1X (position du flotteur) :** partie **compilée** (27/12/2026) mais **jamais essayée avec le capteur** ; elle demande la bibliothèque « VL53L1X » de Pololu (1.3.1), puis `AVEC_VL53L1X true`. Après 0,5 s sans mesure (capteur débranché), la position est notée absente.
 - Les vagues de moins de ≈ 1 cm en bassin (6 cm en mer) sont ignorées : c'est le bruit du capteur. Le JSN-SR04T ne voit rien à moins de 22 cm : le placer assez haut.
 - Pas de page web ni de MPU-6050 (options du dossier) : en mer, il faut un portable à terre pour voir les mesures, ou lire la carte après.
 
@@ -641,6 +641,7 @@ Pièces d'usure : bagues de glissement, cordes, butées en caoutchouc, gaine du 
 | 19/12/2026 | Dossier de conception rédigé (README + `docs/`) : principe, calculs, nomenclature, plan, sécurité, fiches d'essais. Rien de commandé, rien de fabriqué, aucun programme écrit |
 | 19 décembre 2026 | Relu et corrigé : (1) puissance de mer recalculée avec la formule irrégulière `0,49 · Hs² · Te` (mer calme Hs 0,3 m = 0,13 kW/m, plus 0,26) et hauteurs réalistes du golfe ajoutées ; production en mer ramenée de 0,5-1,5 W à ≈ 0,2-0,6 W (vague régulière → mer irrégulière) ; (2) erreur de l'eau « presque profonde » du bassin corrigée (la formule profonde sous-estime P de ≈ 2 / 10 / 17 % à 0,8 / 1,0 / 1,2 s, et non < 3 / < 5 %) ; (3) exemple d'extrapolation refait avec 0,3 kW/m au lieu de 2 kW/m ; (4) câble H07RN-F 2 × 1 mm² (n'existe pas) remplacé par 2 × 1,5 mm², résistance 0,035 Ω/m corrigée ; (5) TVS : dissipation continue signalée ; (6) sécurité en mer détaillée (noyade, marée, chaleur) ; corrosion en eau chaude ajoutée (calculs section 9) ; (7) critères du tableau d'essais alignés sur `docs/essais.md`. Vérifié : formules, sommes du budget (756 USD) et liens ; aucun code dans ce projet, donc aucun test à lancer |
 | 25/12/2026 | Programme de mesure écrit, avec ses tests. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis. Partie VL53L1X non compilée. Aucun essai, aucun matériel. |
+| 27/12/2026 | Partie VL53L1X compilée le 27/12/2026 (bibliothèque Pololu 1.3.1) : vrai montage 427 853 octets (32 %), simulation 422 137 octets (32 %). Deux défauts corrigés : position périmée gardée si le laser se débranche, démarrage figé si le laser est bloqué. Aucun essai avec le capteur. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt.
 

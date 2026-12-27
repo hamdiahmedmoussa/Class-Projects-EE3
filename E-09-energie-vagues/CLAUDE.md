@@ -62,7 +62,7 @@ Budget ≈ 756 USD (≈ 870 avec imprévus ≈ 154 600 FDJ), hors port/douane.
 
 `firmware/houle_mesure/` : logique pure dans `vagues.h` ; détail : README, rubrique 10. Compilation ESP32 (carte 4.0.0) réussie le 26/12/2026, sans la partie VL53L1X : vrai montage 424 905 octets (32 %), simulation 422 085 octets (32 %) ; tests de la logique réussis.
 Modes BANC / BASSIN / MER (moteur interdit en mer) ; `appliquerMoteur()` est la seule fonction qui commande le moteur. `MODE_SIMULATION true`
-par défaut. Partie VL53L1X écrite mais non compilée (bibliothèque Pololu absente du PC). Pas de page web. Tests : `tests/test_houle.cpp`,
+par défaut. Partie VL53L1X compilée le 27/12/2026 (bibliothèque Pololu 1.3.1) : vrai montage 427 853 octets (32 %), simulation 422 137 octets (32 %) ; capteur jamais essayé. Pas de page web. Tests : `tests/test_houle.cpp`,
 exécuté par le compilateur ; **le relancer après toute modification**.
 
 ## Prochaines étapes

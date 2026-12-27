@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 27 décembre 2026 · Capteur laser de l'énergie des vagues (E-09)
+
+- Partie VL53L1X compilée le 27/12/2026 (bibliothèque Pololu 1.3.1) : vrai montage 427 853 octets (32 %), simulation 422 137 octets (32 %).
+- Deux défauts corrigés : position périmée gardée si le laser se débranche ; démarrage figé si le laser est bloqué.
+- Le dépôt garde `AVEC_VL53L1X false` et `MODE_SIMULATION true`.
+- Jamais essayé avec le vrai capteur.
+
 ## 26 décembre 2026 · Compilation des programmes repris (U-03, U-05, U-10)
 
 - Compilés pour ESP32 (carte 4.0.0) : U-03 973 556 octets (74 %) ; U-05 vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %) ; U-10 vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %).

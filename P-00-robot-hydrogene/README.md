@@ -544,6 +544,66 @@ repartir, avec `reprendre`.
 - le nœud du LiDAR et sa position sur le robot, selon le modèle acheté ; les réglages de Nav2 (essai N1). Le fichier de lancement n'a pas été essayé ;
 - l'énergie par mètre (`retour.py`), après l'essai R1.
 
+### 10.0 sexies « Viens » : le robot rejoint la personne qui porte le gant (écrit le 28/12/2026)
+
+**Idée de Hamdi**, en plus de ce que promet le dossier. Jamais essayé avec de vrais modules.
+
+```mermaid
+stateDiagram-v2
+  state "Cherche : un tour sur place" as C
+  state "Avance : contourne les obstacles" as A
+  state "Arrivé, à 1 m" as R
+  state "Arrêt" as X
+  [*] --> C : pouce et auriculaire tendus, 1 s
+  C --> A : position du gant connue
+  A --> C : la distance augmente, il s'est trompé
+  A --> R : environ 1 m
+  C --> X : main grande ouverte, ou signal perdu
+  A --> X : main grande ouverte, signal perdu, pas de chemin, 2 min
+```
+
+| Geste | Effet |
+|---|---|
+| Pouce et auriculaire tendus, les trois autres pliés, **pendant 1 s** | « Viens » |
+| Main grande ouverte, 0,2 s | Arrêt (seulement pendant qu'il vient) |
+
+**Comment il sait où est le gant.** Pas de GPS : il se trompe de plusieurs mètres et marche mal à l'intérieur. Deux modules radio **UWB** sur le robot mesurent
+leur distance au gant. À 40 cm l'un de l'autre, ils ne donnent presque pas la direction. Le robot fait donc **un tour sur place** : ses balises se déplacent, et les
+distances se recoupent (`gant.py`, un filtre à particules). Il continue d'affiner en avançant.
+
+**Comment il évite les obstacles.** Comme pour ses missions : LiDAR et navigation pour contourner, lasers et pare-chocs pour s'arrêter. Aucune intelligence
+artificielle ne décide de sa sécurité.
+
+**Sécurités :** 0,3 m/s au plus vers une personne ; arrêt à 1 m environ, et immédiat à 0,8 m ; signal du gant perdu 1 s, distance perdue 2 s ou batterie basse : il ne vient
+pas, ou s'arrête ; un geste ne lève **jamais** une urgence. Une mission interrompue reprend avec l'ordre `continuer`.
+
+| Fichier | Rôle |
+|---|---|
+| `firmware/gant_robot/` | Le gant : programme de [E-02](../E-02-bras-main/docs/gant.md) + module UWB |
+| `firmware/robot_balises/` | ESP32 du robot : gestes et deux balises. Ne commande aucun moteur |
+| `logiciel/robot_ros2/robot_p00/gant.py`, `venir.py` | Position du gant ; décision d'avancer ou de s'arrêter |
+
+**Câblage :** modules REYAX **RYUW122**, en **3,3 V** (jamais 5 V). Gant : RX 16, TX 17. Robot : balise gauche RX 16, TX 17 ; balise droite RX 25, TX 26 ; antennes
+dégagées, à 20 cm à gauche et à droite du centre. Carte reliée au Raspberry Pi par USB (`/dev/robot_balises`).
+
+**Mise en route :** copier `config.exemple.h` en `config.h` dans les **deux** dossiers, avec la même clé secrète de 32 caractères. `config.h` n'est jamais publié. Sans
+matériel : `MODE_SIMULATION true`, puis `v` (viens), `s` (stop), `d 2.5` (distance) au Moniteur série de `robot_balises`.
+
+**Vérifié en simulation**, sur les serveurs de GitHub, avec 10 cm d'erreur, une mesure sur dix perdue et une sur dix fausse :
+
+| Essai | Résultat |
+|---|---|
+| 100 appels, personne à 2 à 10 m, dans toutes les directions | 100 arrivées, entre 1,07 et 1,35 m, 24 s en moyenne |
+| Personne qui marche lentement | Rejointe 20 fois sur 20 |
+| Main ouverte, signal perdu, chemin bloqué, arrêt d'urgence | Arrêt correct à chaque fois |
+
+Compilation réussie (carte 4.0.0) : balises 948 813 octets (72 %), gant 965 993 octets (73 %).
+
+**Limites :** l'erreur, la portée et la cadence des vrais modules sont **inconnues** (le guide des commandes ne les donne pas) : essai V1 d'abord. Le corps humain gêne la radio UWB : garder
+le gant vers le robot. La navigation est simplifiée dans la simulation : le contournement d'obstacles se vérifie en N1, puis V3. Une seule personne à la fois.
+
+**Et le drone E-06 ?** Le Tello n'a ni capteur de distance devant lui, ni place pour un module. L'idée y est gardée pour un autre drone, plus tard.
+
 ### 10.1 Qui fait quoi
 
 | Carte | Programme prévu | Rôle |
@@ -552,6 +612,7 @@ repartir, avec `reprendre`.
 | ESP32 traction | `firmware/robot_traction/` | Asservissement de vitesse des roues, odométrie, IMU, distances, pare-chocs ; **arrêt si plus de commande pendant 200 ms** |
 | ESP32 énergie | `firmware/robot_energie/` | INA226, comptage de l'énergie et de l'hydrogène, électrovanne, hacheur, températures, détection H₂ |
 | ESP32 bras ×2 | `firmware/robot_bras/` (repris et complété depuis E-02) | Servos par PCA9685, gestes, calibration, saisie des cartouches |
+| ESP32 balises (option « viens ») | `firmware/robot_balises/` | Gestes du gant et distances UWB, sans aucune commande |
 | Raspberry Pi 5 | `logiciel/robot_ros2/` | Carte, navigation, vision (ArUco), gestionnaire de mission et d'énergie |
 
 Communication : chaque ESP32 du robot est relié au Raspberry Pi par **USB (série)** avec des messages
@@ -808,6 +869,7 @@ en représentent environ les deux tiers. Coût réel : **à compléter**.
 | 25/12/2026 | Programme de la station écrit (`firmware/station_energie/`) avec ses tests, hydrogène interdit par défaut. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis. Aucun essai, aucun matériel, aucun hydrogène |
 | 27/12/2026 | Programme des roues écrit (`firmware/robot_traction/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis. Câblage modifié : 10 kΩ sur GPIO 32 et 33, pare-chocs NF en série, BNO085 sur GPIO 13. Aucun essai |
 | 28/12/2026 | Programmes de l'énergie à bord, des bras et du Raspberry Pi écrits. Compilations réussies, tests réussis, 3 cycles complets en simulation. Rien d'essayé sur le vrai matériel |
+| 28/12/2026 | Option « viens » : le robot rejoint la personne qui porte le gant (UWB). Programmes du gant, des balises et du Raspberry Pi écrits, 100 arrivées sur 100 en simulation. Modules pas encore achetés |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).
 

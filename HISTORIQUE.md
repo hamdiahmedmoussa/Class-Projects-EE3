@@ -3,6 +3,15 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 (suite) · Le robot P-00 vient quand on l'appelle
+
+- Idée de Hamdi : avec un geste précis du gant, le robot localise la personne et la rejoint en évitant les obstacles. Placée sur P-00 plutôt que sur le drone, qui n'a ni
+  capteurs de distance ni place pour l'ajouter.
+- Choix : radio **UWB** (modules RYUW122), pas de GPS. « Viens » : pouce et auriculaire tendus 1 s. « Stop » : main grande ouverte.
+- En simulation : 100 arrivées sur 100, à 1,07-1,35 m. Un défaut trouvé pendant les essais : le robot pouvait partir du mauvais côté ; il fait maintenant un tour complet
+  d'abord, et recommence si la distance augmente.
+- Option, hors budget : prix des modules à demander. Essais V1 à V4 ajoutés.
+
 ## 28 décembre 2026 (suite) · Documents pour tous les publics : U-05 sert de modèle
 
 - Demande de Hamdi : des dossiers professionnels et détaillés, à transmettre à des étudiants comme à des professionnels.

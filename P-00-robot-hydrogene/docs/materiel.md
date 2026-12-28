@@ -109,6 +109,16 @@ projets se coordonnent.
 
 **Sous-total robot ≈ 5 830 USD ≈ 1 036 000 FDJ (estimation).**
 
+### Option « viens » (le robot rejoint le gant)
+
+| Pièce | Quantité | Remarque | Prix |
+|---|---|---|---|
+| Module UWB REYAX **RYUW122** (3,3 V, commandes par port série) | 3 | 2 sur le robot, 1 sur le gant ; en prévoir 1 de rechange | **À compléter** (devis) |
+| ESP32 | 2 | Un sur le robot, un sur le gant | ≈ 20 |
+| Gant à 5 capteurs de flexion | 1 | Celui de [E-02](../../E-02-bras-main/docs/gant.md) | Voir E-02 |
+
+Cette option n'est **pas** comptée dans le budget ci-dessous.
+
 ## 5. Budget total estimé
 
 | Partie | USD (estimation) | FDJ (estimation) |

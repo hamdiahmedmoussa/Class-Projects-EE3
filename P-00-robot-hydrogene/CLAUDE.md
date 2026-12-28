@@ -62,7 +62,13 @@ Câblage : 10 kΩ vers la masse sur GPIO 32 et 33, pare-chocs NF en série, BNO0
 - `firmware/robot_bras/` : repris de E-02 + `mouvement.h`. Vrai bras 319 993 octets (24 %), simulation 318 137 octets (24 %).
 - `logiciel/robot_ros2/` : paquet ROS 2 Jazzy `robot_p00`. Décisions **sans ROS** (`mission.py`, `retour.py`, `accostage.py`, `echange.py`) ; nœuds `pont`, `chef`, `camera`.
   Ubuntu 24.04 fournit OpenCV 4.6 : garder les deux façons d'appeler ArUco. `positions.json` est vide exprès : échange refusé jusqu'à l'essai R7.
-- Tests lancés par GitHub à chaque envoi : `tests/test_bord.cpp`, `tests/test_bras.cpp`, `logiciel/robot_ros2/tests/` (dont `essai_ros.py`, vrais nœuds).
+- Tests lancés par GitHub à chaque envoi : `tests/test_bord.cpp`, `tests/test_bras.cpp`, `tests/test_balises.cpp`, `logiciel/robot_ros2/tests/` (dont `essai_ros.py`, vrais nœuds).
+
+## Option « viens » (écrite le 28/12/2026, idée de Hamdi, jamais essayée)
+- `firmware/gant_robot/` (copie de E-02 + UWB), `firmware/robot_balises/` (`balises.h` pur), `robot_p00/gant.py` (filtre à particules), `robot_p00/venir.py`.
+- UWB **RYUW122** (guide des commandes REYAX) et pas GPS. `config.h` avec `CLE_UWB` : **jamais publié** (seuls dossiers de P-00 dans ce cas).
+- Garder : 0,3 m/s vers une personne, arrêt à 0,8 m, un geste ne lève jamais une urgence, tour complet avant de partir, demi-tour si la distance augmente.
+- `PaquetGant` est commun à E-02 et P-00 : changer les trois copies ensemble. Le drone Tello (E-06) ne peut pas porter cette option.
 
 ## Sécurité
 Aucun hydrogène sans encadrant ni procédure écrite signée (essai S0). Lieu des essais H₂ : réponse de

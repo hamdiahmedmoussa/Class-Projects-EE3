@@ -43,6 +43,10 @@ procédure écrite validée (essai S0 réussi).**
 | N3 | Accostage automatique | ± 2 cm, ± 3°, 9 sur 10 | 3 | À faire |
 | N4 | Plein automatique | 9 sur 10, aucune fuite | 3 | À faire |
 | N5 | Démonstration complète | 3 cycles mission → retour → plein enchaînés | 3 | À faire |
+| V1 | Modules UWB seuls : gant et balises, à 1, 2, 5 et 10 m | Erreur, portée et cadence notées ; reporter l'erreur dans `gant.py` | 3 | À faire |
+| V2 | Gestes : 50 « viens », 50 « stop », puis 1 h de gestes ordinaires | ≥ 95 % reconnus ; aucun appel involontaire | 3 | À faire |
+| V3 | « Viens » en vrai, salle dégagée, puis avec obstacles, **encadrant près de l'arrêt d'urgence** | 9 sur 10, arrêt à 1 m ± 0,3 m, aucun contact | 3 | À faire |
+| V4 | Gant éteint en route, main ouverte, personne qui s'approche | Arrêt en < 1,5 s à chaque fois | 3 | À faire |
 
 ---
 

@@ -38,6 +38,9 @@ connaître l'adresse MAC du gant. Pour que deux binômes ne se mélangent pas da
 chaque paquet porte un **numéro de groupe** (`GROUPE` en haut des deux programmes) : la main ignore
 les paquets d'un autre groupe.
 
+> **Ce gant sert aussi au robot [P-00](../../P-00-robot-hydrogene/README.md) :** avec un module radio UWB en plus, un geste fait venir le robot (`firmware/gant_robot/` de P-00).
+> Si l'on change `PaquetGant` ici, le changer aussi là-bas.
+
 ## 2. Matériel
 
 | Pièce | Qté | Remarque |

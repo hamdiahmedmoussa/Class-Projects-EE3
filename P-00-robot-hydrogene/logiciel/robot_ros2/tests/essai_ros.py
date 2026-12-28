@@ -66,8 +66,9 @@ class FausseCarte:
 class Banc(Node):
     def __init__(self):
         super().__init__("banc")
-        self.cartes = {n: FausseCarte() for n in ("roues", "energie", "bras_g", "bras_d")}
+        self.cartes = {n: FausseCarte() for n in ("roues", "energie", "bras_g", "bras_d", "balises")}
         self.cause, self.x, self.etat, self.odom, self.buts = 0, 0.0, {}, 0, 0
+        self.geste, self.cap = (0, 0), 0.0
         self.create_subscription(String, "robot/etat", lambda m: setattr(self, "etat", json.loads(m.data)), 10)
         self.create_subscription(Odometry, "odom", lambda m: setattr(self, "odom", self.odom + 1), 10)
         self.ordre = self.create_publisher(String, "robot/ordre", 10)
@@ -84,7 +85,7 @@ class Banc(Node):
         self.buts += 1
         for _ in range(20):
             m = Twist()
-            m.linear.x = 0.3
+            m.linear.x = 0.45
             self.vitesse.publish(m)
             time.sleep(0.05)
         but.succeed()
@@ -93,7 +94,12 @@ class Banc(Node):
     def vivre(self):
         for c in self.cartes.values():
             c.lire()
-        self.cartes["roues"].envoyer(f"O,{self.x:.3f},0.000,0.0000,0.000,0.000,3.00,3.00,{self.cause},0")
+        # Une personne à 3 m devant, un peu à gauche ; le robot tourne quand on le lui demande.
+        v = [c for c in self.cartes["roues"].recus if c[0] == "V"]
+        self.cap += float(v[-1][2]) * 0.05 if v else 0
+        d = [math.hypot(3 + s * 0.2 * math.sin(self.cap), 0.5 - s * 0.2 * math.cos(self.cap)) for s in (1, -1)]
+        self.cartes["balises"].envoyer(f"G,{self.geste[0]},{self.geste[1]},0.02,{d[0]:.2f},{d[1]:.2f}")
+        self.cartes["roues"].envoyer(f"O,{self.x:.3f},0.000,{self.cap:.4f},0.000,0.000,3.00,3.00,{self.cause},0")
         self.cartes["energie"].envoyer("E,3,0,0,1,60.00,80.0,1,177.4,13.20,0.40,28.0,6.0,2.5,2.5,48.0")
 
 
@@ -121,11 +127,19 @@ def main():
     try:
         attendre(lambda: banc.etat.get("etat") == "attente" and banc.odom > 5, "les nœuds démarrent, la position est publiée")
         attendre(lambda: len(vitesses()) > 5 and not any(vitesses()), "au repos, vitesse nulle demandée")
+        banc.geste = (1, 1)
+        attendre(lambda: banc.etat.get("etat") == "venir", "le geste « viens » est compris")
+        attendre(lambda: banc.buts >= 1, "le robot a trouvé le gant et part vers lui", 40)
+        attendre(lambda: 0.3 in vitesses(), "vers une personne, il ne dépasse pas 0,3 m/s")
+        assert 0.45 not in vitesses()
+        banc.geste = (2, 2)
+        attendre(lambda: banc.etat.get("etat") == "attente", "main grande ouverte : il s'arrête")
+        banc.buts = 0
         time.sleep(1)
         banc.ordre.publish(String(data="mission 2,0,0; n'importe quoi"))
         banc.ordre.publish(String(data="mission 2,0,0; 3,0,0"))
         attendre(lambda: banc.etat.get("etat") == "mission" and banc.buts >= 1, "la mission part")
-        attendre(lambda: 0.3 in vitesses(), "la vitesse de la navigation arrive aux roues")
+        attendre(lambda: 0.45 in vitesses(), "la vitesse de la navigation arrive aux roues")
         attendre(lambda: any(c == ["P", "1"] for c in banc.cartes["energie"].recus), "la pile est demandée")
         attendre(lambda: banc.etat.get("etat") == "accostage", "points visités, retour, accostage")
         attendre(lambda: any(c[0] == "V" and abs(float(c[2])) > 0.3 for c in banc.cartes["roues"].recus), "le robot cherche le marqueur")

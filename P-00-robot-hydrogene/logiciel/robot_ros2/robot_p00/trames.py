@@ -67,7 +67,16 @@ class Bras:
     angles: tuple[int, ...]
 
 
-def lire(ligne: str) -> Roues | Energie | Bras | None:
+@dataclass
+class Gant:
+    geste: int          # 0 rien, 1 « viens », 2 « stop »
+    numero: int         # augmente à chaque nouveau geste
+    age: float          # s depuis le dernier message du gant
+    gauche: float       # distances en m, NaN si inconnues
+    droite: float
+
+
+def lire(ligne: str) -> Roues | Energie | Bras | Gant | None:
     c = ouvrir(ligne)
     try:
         if c and c[0] == "O" and len(c) == 10:
@@ -76,6 +85,8 @@ def lire(ligne: str) -> Roues | Energie | Bras | None:
             return Energie(int(c[1]), int(c[2]), int(c[3]), c[4] == "1", float(c[5]), float(c[6]), c[7] == "1", *map(float, c[8:]))
         if c and c[0] == "B" and len(c) == 13:
             return Bras(c[1], c[2] == "1", c[3] == "1", tuple(map(int, c[4:])))
+        if c and c[0] == "G" and len(c) == 6:
+            return Gant(int(c[1]), int(c[2]), *map(float, c[3:]))
     except ValueError:
         pass
     return None

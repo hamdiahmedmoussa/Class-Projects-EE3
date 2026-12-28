@@ -2,7 +2,8 @@
 
 Ordres d'une personne, sur le sujet robot/ordre :
   ros2 topic pub --once robot/ordre std_msgs/String "data: 'mission 2,0,0; 2,3,1.57'"        (x, y, cap ; séparés par des ;)
-  ros2 topic pub --once robot/ordre std_msgs/String "data: 'retour'"          ou 'reprendre' après une urgence, ou 'stop'
+  ros2 topic pub --once robot/ordre std_msgs/String "data: 'retour'"          ou 'reprendre' après une urgence, 'continuer', 'stop'
+Avec le gant : pouce et auriculaire tendus pendant 1 s = « viens » ; main grande ouverte = « stop ».
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from tf2_ros import Buffer, TransformException, TransformListener
 
 from .accostage import Vue
 from .echange import Echange, charger_positions
+from .gant import Localisateur
 from .mission import Mission, Situation
 
 PERIODE = 0.1
@@ -53,6 +55,7 @@ class Chef(Node):
         self.create_subscription(String, "robot/ordre", self.sur_ordre, 10)
         self.donnees, self.donnees_a = {}, 0.0
         self.vue: Vue | None = None
+        self.localisateur = Localisateur()
         self.navigation, self.but, self.numero = "libre", None, 0
         self.chemin, self.chemin_a = None, 0.0
         self.dernier = ("", "")
@@ -75,6 +78,8 @@ class Chef(Node):
                 self.mission.rentrer()
             elif ordre == "reprendre":
                 self.mission.reprendre()
+            elif ordre == "continuer":
+                self.mission.continuer()
             elif ordre == "stop":
                 self.mission.urgence("Arrêt demandé.")
             elif ordre != "mission":
@@ -144,23 +149,32 @@ class Chef(Node):
         bras = d.pop("bras", {}).get("D", {})
         s = Situation(PERIODE, vue=self.vue, navigation=self.navigation, bras_arrive=bras.get("arrive", False), bras_w=bras.get("w", 0.0),
                       chemin=self.chemin if ici - self.chemin_a < 15 else None, **d)
+        s.distances = tuple(s.distances)
+        s.age_gant += retard
         s.age_roues, s.age_energie = d.get("age_roues", math.inf) + retard, d.get("age_energie", math.inf) + retard
         self.vue = None
         try:
-            t = self.tf.lookup_transform("map", "base_link", Time()).transform.translation
-            s.x, s.y = t.x, t.y
+            t = self.tf.lookup_transform("map", "base_link", Time()).transform
+            s.x, s.y = t.translation.x, t.translation.y
+            if self.mission.etat == "venir":
+                self.localisateur.mesurer(s.x, s.y, 2 * math.atan2(t.rotation.z, t.rotation.w), s.distances, PERIODE)
+                s.gant = self.localisateur.position()
+            else:
+                self.localisateur.oublier()
         except TransformException:
-            if self.mission.etat in ("mission", "retour"):
+            if self.mission.etat in ("mission", "retour", "venir"):
                 self.mission.urgence("Position inconnue : la carte n'est pas prête.")
         a = self.mission.avancer(s)
         if a.arreter:
             self.annuler()
+        if a.oublier_gant:
+            self.localisateur.oublier()
         if a.aller:
             self.partir(a.aller)
         mode = "direct" if a.vitesse else "stop" if a.arreter or self.mission.etat in ("attente", "plein", "urgence", "accostage") else "navigation"
         nouvel_etat = (self.mission.etat, self.mission.message)
         self.action.publish(String(data=json.dumps({"mode": mode, "vitesse": a.vitesse, "pile": a.pile, "angles": a.bras.angles, "litres": a.bras.litres,
-                                                    "figer": a.figer_bras and nouvel_etat != self.dernier})))
+                                                    "figer": a.figer_bras and nouvel_etat != self.dernier, "vitesse_max": a.vitesse_max})))
         self.etat.publish(String(data=json.dumps({"etat": nouvel_etat[0], "message": nouvel_etat[1], "reste_wh": s.reste_wh, "litres": s.litres})))
         if nouvel_etat != self.dernier:
             self.dernier = nouvel_etat

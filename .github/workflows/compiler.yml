@@ -13,6 +13,7 @@ on:
       - 'U-05-coupure-clim/**'
       - 'U-09-banc-pv/**'
       - 'E-06-drone-doigts/**'
+      - 'P-00-robot-hydrogene/**'
   workflow_dispatch:
 
 permissions:
@@ -51,6 +52,26 @@ jobs:
             dossier: U-09-banc-pv/firmware/suivi-banc
             carte: esp32:esp32:esp32:PartitionScheme=min_spiffs
             simulation: 'true'
+          - nom: P-00 energie reel
+            dossier: P-00-robot-hydrogene/firmware/robot_energie
+            carte: esp32:esp32:esp32
+            simulation: 'false'
+            publie: true
+          - nom: P-00 energie simulation
+            dossier: P-00-robot-hydrogene/firmware/robot_energie
+            carte: esp32:esp32:esp32
+            simulation: 'true'
+            publie: true
+          - nom: P-00 bras reel
+            dossier: P-00-robot-hydrogene/firmware/robot_bras
+            carte: esp32:esp32:esp32
+            simulation: 'false'
+            publie: true
+          - nom: P-00 bras simulation
+            dossier: P-00-robot-hydrogene/firmware/robot_bras
+            carte: esp32:esp32:esp32
+            simulation: 'true'
+            publie: true
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
@@ -61,8 +82,9 @@ jobs:
           URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$URL"
-          arduino-cli lib install "IRremoteESP8266@2.9.0" "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.1.15" "OneWire@2.3.8" "DallasTemperature@4.0.6"
+          arduino-cli lib install "IRremoteESP8266@2.9.0" "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.1.15" "OneWire@2.3.8" "DallasTemperature@4.0.6" "Adafruit PWM Servo Driver Library@3.0.3" "Adafruit BusIO@1.17.4"
       - name: Verifier que les mots de passe d'exemple sont refuses
+        if: ${{ !matrix.publie }}
         env:
           DOSSIER: ${{ matrix.dossier }}
           CARTE: ${{ matrix.carte }}
@@ -79,9 +101,11 @@ jobs:
           SIMULATION: ${{ matrix.simulation }}
         run: |
           # Mots de passe factices, seulement pour la compilation.
+          # Projets sans Wi-Fi : config.h est publie, il n'y a pas d'exemple.
+          MODELE="$DOSSIER/config.exemple.h"; [ -f "$MODELE" ] || MODELE="$DOSSIER/config.h"
           sed -e 's/change-moi/essai-github/' \
-              -e "s/^#define MODE_SIMULATION .*/#define MODE_SIMULATION $SIMULATION/" \
-              "$DOSSIER/config.exemple.h" > "$DOSSIER/config.h"
+              -e "s/^#define MODE_SIMULATION .*/#define MODE_SIMULATION $SIMULATION/" "$MODELE" > /tmp/config.h
+          cp /tmp/config.h "$DOSSIER/config.h"
           grep -q "^#define MODE_SIMULATION $SIMULATION" "$DOSSIER/config.h"
           arduino-cli compile --fqbn "$CARTE" --warnings default "$DOSSIER"
 
@@ -131,5 +155,12 @@ jobs:
         run: |
           for essai in test_solaire test_securite test_banc; do
             g++ -std=c++17 -Wall -Wextra -o "/tmp/$essai" "tests/$essai.cpp"
+            "/tmp/$essai"
+          done
+      - name: P-00 robot
+        working-directory: P-00-robot-hydrogene
+        run: |
+          for essai in test_bord test_bras; do
+            g++ -std=c++17 -Wall -Wextra -O2 -o "/tmp/$essai" "tests/$essai.cpp"
             "/tmp/$essai"
           done

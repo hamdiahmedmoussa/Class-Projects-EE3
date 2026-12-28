@@ -11,6 +11,7 @@ on:
       - '.github/workflows/compiler.yml'
       - 'U-03-ville-autoreparatrice/**'
       - 'U-05-coupure-clim/**'
+      - 'U-09-banc-pv/**'
   workflow_dispatch:
 
 permissions:
@@ -41,6 +42,14 @@ jobs:
             dossier: U-03-ville-autoreparatrice/firmware/automate-poste
             carte: esp32:esp32:esp32
             simulation: 'true'
+          - nom: U-09 banc reel
+            dossier: U-09-banc-pv/firmware/suivi-banc
+            carte: esp32:esp32:esp32:PartitionScheme=min_spiffs
+            simulation: 'false'
+          - nom: U-09 banc simulation
+            dossier: U-09-banc-pv/firmware/suivi-banc
+            carte: esp32:esp32:esp32:PartitionScheme=min_spiffs
+            simulation: 'true'
     steps:
       - uses: actions/checkout@v4
       - uses: arduino/setup-arduino-cli@v2
@@ -51,7 +60,7 @@ jobs:
           URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
           arduino-cli core update-index --additional-urls "$URL"
           arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$URL"
-          arduino-cli lib install "IRremoteESP8266@2.9.0" "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.1.15"
+          arduino-cli lib install "IRremoteESP8266@2.9.0" "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.1.15" "OneWire@2.3.8" "DallasTemperature@4.0.6"
       - name: Verifier que les mots de passe d'exemple sont refuses
         env:
           DOSSIER: ${{ matrix.dossier }}
@@ -90,3 +99,17 @@ jobs:
       - name: U-05 page centrale des salles
         working-directory: U-05-coupure-clim/logiciel/central
         run: python -m unittest discover -s tests -t . -v
+
+  calculs:
+    name: Essais des calculs en C++
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: U-09 banc solaire
+        working-directory: U-09-banc-pv
+        run: |
+          for essai in test_solaire test_securite test_banc; do
+            g++ -std=c++17 -Wall -Wextra -o "/tmp/$essai" "tests/$essai.cpp"
+            "/tmp/$essai"
+          done

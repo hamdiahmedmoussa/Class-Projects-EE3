@@ -255,7 +255,7 @@ thermomètre de référence.
 
 Cellule de référence : + → VIN+, VIN− → − (court-circuit permanent à travers le shunt de 0,1 Ω).
 
-### Tableau des broches de l'ESP32 (version complète prévue)
+### Tableau des broches de l'ESP32 (version complète)
 
 | Broche | Branchée sur | Remarque |
 |---|---|---|
@@ -265,7 +265,7 @@ Cellule de référence : + → VIN+, VIN− → − (court-circuit permanent à 
 | GPIO5, 18, 19, 23 | Lecteur microSD : CS, SCK, MISO, MOSI | Bus SPI par défaut |
 | GPIO13, 14, 16, 17 | Grilles des MOSFET Isc de P1, P2, P3, P4 | Pull-down 100 kΩ sur chaque grille |
 | GPIO25 / GPIO26 | DRV8871 IN1 / IN2 | Avant / arrière / frein |
-| GPIO34 / GPIO35 | Fins de course gauche / droite | Entrées seules, rappel 10 kΩ externe obligatoire |
+| GPIO34 / GPIO35 | Fins de course gauche / droite | Entrées seules, rappel 10 kΩ externe obligatoire ; contacts **normalement fermés** |
 | GPIO27 | Bouton « nettoyer maintenant » | INPUT_PULLUP |
 | GPIO2 | LED d'état (sur la carte) | Clignote si alarme |
 
@@ -353,31 +353,73 @@ fichier avec le dépôt d'origine refaite le 19/12/2026 : ce sont les **seules**
      `arduino-cli upload -p COMx --fqbn esp32:esp32:esp32 firmware/suivi-solaire`
      (ou l'Arduino IDE).
   3. Moniteur série à 115200 bauds : il affiche l'adresse à ouvrir sur le téléphone.
-- Tests des calculs : `g++ -std=c++17 -o test tests/test_solaire.cpp && ./test` (pas encore lancé : aucun g++
-  sur le poste utilisé, voir E1 ; à faire avec MSYS2 ou sous Linux).
+- Tests des calculs : `g++ -std=c++17 -o test tests/test_solaire.cpp && ./test` (lancés par GitHub à chaque envoi :
+  onglet « Actions » du dépôt).
 - Simulation Wokwi : non essayée (Wokwi ne propose pas d'INA219 ; le mode simulation du programme
   remplace les capteurs).
 
-### Architecture prévue pour le banc complet (version 2, **pas encore écrite**)
+### Le banc complet (version 2, écrite le 28/12/2026, jamais essayée sur une carte)
 
-Le programme sera écrit étape par étape, chaque module testé seul (essais E6 à E13). On garde les
-principes du programme d'origine : calculs séparés et testables sur ordinateur, pas de `delay()` dans la
-boucle, réglages dans `config.h`.
+Dossier `firmware/suivi-banc/`. La version 1 reste utile pour débuter avec un seul panneau (étapes 0 et 1).
 
-| Module (fichier prévu) | Rôle | Fonctions à écrire |
-|---|---|---|
-| `voies.h` | Les 4 panneaux et la cellule de référence | `initialiserVoies()`, `mesurerVoie(i)`, `mesurerIsc(i)` (MOSFET 200 ms), `lireReference()` |
-| `temperatures.h` | Sondes DS18B20 identifiées par leur adresse | `associerSondes()`, `lireTemperatures()` |
-| `meteo.h` | BME280 et horloge DS3231 | `lireAir()`, `heureActuelle()`, `synchroniserHorloge()` (NTP → DS3231) |
-| `journal.h` | Carte SD, un fichier CSV par jour | `ouvrirJournal()`, `ecrireLigne()`, `ecrireAlarme()`, `listerFichiers()` |
-| `analyse.h` (sans ESP32, testé sur PC) | Calculs du banc | `iscNormalise()`, `rapportProprete()`, `gainNettoyage()`, `medianeMidi()`, `perteDepuisNettoyage()`, `intervalleOptimal()` |
-| `brosse.h` | Machine à états : PARQUÉ → ALLER → RETOUR → PARQUÉ, ou ALARME | `demarrerNettoyage()`, `mettreAJourBrosse()`, `arreterBrosse()` (fin de course, délai de 25 s) |
-| `decision.h` (testé sur PC) | Quand nettoyer | `doitNettoyer()` : perte > `SEUIL_NETTOYAGE_PCT` sur 2 jours clairs, entre 10 h et 14 h, G > 600 W/m², au plus 1 fois par jour |
-| `alimentation.h` | Batterie | `lireBatterie()`, `modeEconomie()` (Wi-Fi coupé si batterie faible) |
-| `page.h` (étendue) | Tableau de bord | 4 courbes, pertes, dernier gain de nettoyage, téléchargement des CSV, bouton « nettoyer maintenant » (protégé par `commandeAutorisee()` de `securite.h`) |
-| `suivi-banc.ino` | Boucle principale | `setup()`, `loop()` : mesures 1 s, Isc 1 min, ligne CSV 1 min, décision 10 min, chien de garde (watchdog) |
+**Ce qu'il fait, dans l'ordre d'une journée :**
 
-Format prévu d'une ligne CSV : `date_heure;U1;I1;P1;Isc1;T1;…;U4;I4;P4;Isc4;T4;Iref;G;Tair;HR;Ubat;brosse`.
+1. **Chaque seconde :** tension, courant et puissance des 4 panneaux, soleil (cellule de référence), batterie.
+2. **Chaque minute :** chaque panneau est mis en court-circuit 200 ms, l'un après l'autre, pour mesurer son Isc. Une ligne part sur la carte SD.
+3. **De 10 h à 14 h, si G > 600 W/m² :** les minutes claires sont gardées. À 14 h, le programme en prend la **médiane** : un nuage ne la fausse pas.
+4. **À 14 h :** perte due à la poussière (P2 par rapport à P1), gain du refroidissement (P3), perte de P1 depuis son dernier nettoyage.
+5. **Si P1 a perdu plus de 3 % deux jours clairs de suite :** la brosse passe dès que le soleil suffit, au plus une fois par jour. Trois mesures
+   avant, trois après : le **gain du nettoyage** est calculé, et refusé si la lumière a changé de plus de 1 %.
+
+| Fichier | Rôle |
+|---|---|
+| `suivi-banc.ino` | Boucle principale, carte SD, page web, passage de brosse |
+| `analyse.h` | Tous les calculs : éclairement, Isc normalisé, médianes, pertes, gain, intervalle de nettoyage |
+| `decision.h` | Quand nettoyer ; économie de batterie |
+| `brosse.h` | Les états de la brosse et ses arrêts de sécurité |
+| `capteurs.h` | INA219, BME280 et horloge DS3231, lus directement |
+| `simulation.h` | Un banc inventé (soleil, nuages, chaleur, poussière), pour tout essayer sans matériel |
+| `page.h`, `securite.h`, `config.exemple.h` | Tableau de bord, mots de passe, réglages |
+| `tests/test_banc.cpp` | 65 vérifications, dont une campagne simulée de 90 jours |
+
+**Sécurités de la brosse** (surveillée 100 fois par seconde par une tâche à part : une page web lente ne retarde pas l'arrêt)
+
+| Situation | Ce que fait le programme |
+|---|---|
+| Chariot bloqué, courroie cassée | Moteur coupé après 25 s, alarme |
+| Chariot qui ne démarre pas (arrêt d'urgence enclenché) | Alarme après 3 s |
+| Fin de course débranché | Moteur coupé, alarme |
+| Courant coupé pendant un passage | Au redémarrage, la brosse **ne bouge pas seule** : une personne la range avec le bouton |
+| Batterie faible (< 12,8 V pendant 10 min) | Pas de brosse, Wi-Fi coupé ; les mesures continuent. Retour au-dessus de 13,1 V |
+
+> **Câblage à respecter :** fins de course à contact **normalement fermé**, entre la broche et la masse, avec le rappel de 10 kΩ vers 3,3 V. Un fil
+> coupé se lit alors comme une butée atteinte, et le moteur s'arrête.
+
+**Fichiers sur la carte SD** (téléchargeables depuis la page ; case vide = capteur muet, jamais un faux zéro)
+
+| Fichier | Contenu |
+|---|---|
+| `2027-01-31.csv` (un par jour) | `date_heure;U1;I1;P1;Isc1;T1;…;U4;I4;P4;Isc4;T4;Iref;G;Tair;HR;Ubat;brosse`, une ligne par minute |
+| `jours.csv` | Le bilan de chaque jour, avec les facteurs k et kP pour l'intercalibration (E6) |
+| `energie.csv` | Wh et Wh/Wc de chaque panneau, par jour (E15) |
+| `nettoyages.csv`, `alarmes.csv` | Chaque passage et son gain ; chaque alarme |
+
+**Mise en route :**
+
+1. Copier `config.exemple.h` en `config.h`, changer les deux mots de passe, laisser `MODE_SIMULATION true`.
+2. Compiler et envoyer (Arduino IDE : *Outils → Partition Scheme → Minimal SPIFFS*) :
+   `arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs firmware/suivi-banc`, puis `upload -p COMx` avec le même `--fqbn`.
+3. Ouvrir la page : une journée passe en 72 secondes, et la brosse simulée travaille au bout de quelques jours.
+4. Avec le matériel : `MODE_SIMULATION false`, recopier les adresses des sondes affichées au démarrage, puis faire E3 à E9.
+5. Après E6 et E8 : recopier les facteurs dans `FACTEURS_ISC`, `FACTEURS_PUISSANCE` et `ISC_REF_STC`.
+6. **Seulement après E11 et E12 réussis :** `NETTOYAGE_AUTOMATIQUE true`.
+
+**Vérifié le 28/12/2026 :** Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrai banc 1 142 778 octets (58 %), simulation 1 143 470 octets (58 %). Tests réussis : sur 90 jours simulés avec des
+nuages, le programme retrouve la perte due à la poussière à 0,03 point près et déclenche 7 nettoyages. **C'est une simulation :** elle prouve les
+calculs, pas les capteurs ni la brosse.
+
+**Limites :** la cellule de référence se salit aussi (l'essuyer chaque semaine) ; le gain de P3 n'a de sens qu'avec un kP mesuré avant la pose du
+dissipateur ; un jour de pluie n'est pas reconnu : après une pluie, appuyer sur « Nettoyé à la main » si les panneaux sont propres.
 
 ## 11. Plan de réalisation
 
@@ -388,11 +430,11 @@ Du plus simple au plus complet ; chaque étape est finie quand son essai passe. 
 |---|---|---|---|---|
 | 0 | Compiler le programme repris, tests sur PC, mode simulation sur une vraie carte | E0, E1, E2 | 1 semaine | Un ESP32 |
 | 1 | Un panneau réel au soleil (montage du programme d'origine) | E3, E4, E5 | 2 semaines | Matériel reçu |
-| 2 | 4 panneaux, adresses I2C, plaque à souder ; programme v2 : `voies.h`, `journal.h` | E6, E9 | 3 semaines | Étape 1 |
-| 3 | Cellule de référence + MOSFET Isc ; `analyse.h` testé sur PC | E7, E8 | 2 semaines | Étape 2 |
+| 2 | 4 panneaux, adresses I2C, plaque à souder ; programme `suivi-banc` (déjà écrit) | E6, E9 | 3 semaines | Étape 1 |
+| 3 | Cellule de référence + MOSFET Isc (calculs déjà testés) | E7, E8 | 2 semaines | Étape 2 |
 | 4 | Alimentation autonome, boîtier IP65 | E10 | 2 semaines | Étape 2 |
-| 5 | Châssis, dissipateur de P3, brosse motorisée ; `brosse.h` | E11, E12 | 4 semaines | Étapes 3 et 4 |
-| 6 | Déclenchement automatique ; `decision.h` | E13 | 1 semaine | Étape 5 |
+| 5 | Châssis, dissipateur de P3, brosse motorisée | E11, E12 | 4 semaines | Étapes 3 et 4 |
+| 6 | Déclenchement automatique | E13 | 1 semaine | Étape 5 |
 | 7 | Validation du protocole par les encadrants, installation sur le toit | Protocole signé ; E17 (1re inspection) | 2 semaines | Autorisation du toit |
 | 8 | Campagne de 12 mois, rapports mensuels, publication des données | E14, E15, E16 | 12 mois | Étape 7 |
 
@@ -406,7 +448,7 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 | N° | Essai | Résultat attendu | Statut |
 |---|---|---|---|
 | E0 | Compilation du programme d'origine | Compile sans erreur | **Réussi** le 19/12/2026 (81 % de la flash, 19 % de la RAM) |
-| E1 | Tests des calculs sur PC | « Tous les tests passent. » | **Partiel** : `test_securite` réussi (vérifié à la compilation) ; `test_solaire` compile, exécution C++ non vérifiée (pas de g++ sur le poste) ; ses 9 vérifications refaites en Python : réussies |
+| E1 | Tests des calculs | « Tous les tests passent. » | **Réussi** le 28/12/2026, exécutés en C++ sur les serveurs de GitHub |
 | E2 | Mode simulation sur carte | Page et courbe simulée | À faire |
 | E3 | Étalonnage INA219 | ≤ 1 % | À faire |
 | E4 | Sondes DS18B20 | ≤ 1 °C | À faire |
@@ -494,6 +536,7 @@ secteur, branché dans une prise protégée par un disjoncteur différentiel).
 | Avant 2026-12 | Programme `suivi-solaire` (un panneau) écrit et publié dans le dépôt `Engineering-Project` |
 | 19/12/2026 | Dossier U-09 créé : reprise du programme et des tests, conception complète du banc (4 panneaux, Isc, brosse, alimentation autonome), nomenclature, calculs, plan de réalisation et fiches d'essais ; essai E0 de compilation |
 | 19/12/2026 (2e relecture) | Code re-comparé au dépôt d'origine (identique hormis 2 adaptations) ; calculs refaits : autonomie avec 10 Ah corrigée (≈ 4,3 jours), budget avec marge arrondi à ≈ 104 000 FDJ ; notes sur les broches GPIO5/GPIO14 ; expériences du README d'origine ajoutées ; nouvelle compilation non terminée (voir E0) |
+| 28/12/2026 | Programme du banc complet écrit (`firmware/suivi-banc/`) : Isc, bilan du jour, brosse, carte SD, page. Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrai banc 1 142 778 octets (58 %), simulation 1 143 470 octets (58 %). Tests réussis. Jamais essayé sur une carte |
 | À compléter | Validation du projet par les encadrants, autorisation du toit, commande du matériel |
 
 ## 18. Références et licences

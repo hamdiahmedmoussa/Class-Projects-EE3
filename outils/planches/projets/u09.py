@@ -28,7 +28,7 @@ def creer():
         code="U-09", titre="Le solaire à l'épreuve du climat", question="Que perd un panneau solaire sous la chaleur et la poussière de Djibouti ?",
         chaine=[("Comparer", "4 panneaux côte à côte, sous le même soleil"), ("Mesurer", "Tension, courant et température, chaque seconde"), ("Séparer", "Ce qui vient de la chaleur, ce qui vient de la poussière"),
                 ("Nettoyer", "Une brosse passe à sec, sans eau"), ("Conclure", "Quand vaut-il la peine de nettoyer ?")],
-        etat="Programme pour un panneau écrit. Le banc complet (4 panneaux, brosse, carte SD) reste à programmer et à construire.",
+        etat="Programme du banc complet écrit, testé sur 90 jours simulés. Le banc reste à construire.",
         graphiques=[
             graphique("La chaleur coûte cher aux heures les plus ensoleillées", "Panneau de 20 W, journée de juillet", x, [("S'il restait à 25 °C", GRIS, froid), ("Panneau chaud", ORANGE, chaud)], 25, 5,
                       [(h, f"{h} h") for h in range(6, 19, 2)], "watts"),

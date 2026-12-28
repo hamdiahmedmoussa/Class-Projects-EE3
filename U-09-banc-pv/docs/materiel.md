@@ -57,7 +57,7 @@ pyranomètre éventuel) est **À compléter** : il peut faire baisser le budget.
 | Courroie GT2 6 mm (≈ 4 m) + poulie motrice 20 dents + poulie de renvoi + tendeur | 1 lot | — | Transmission | ≈ 10 $ | À commander | À compléter |
 | Module pilote de moteur DRV8871 | 1 | 6,5 à 45 V, 3,6 A crête, 2 entrées logiques | Marche avant / arrière, freinage | ≈ 5 $ | À commander | À compléter |
 | Brosse à poils souples (nylon) ≈ 40 cm, ou bande de microfibre | 1 (+1 rechange) | **Nettoyage à sec** | Retire la poussière sans eau | ≈ 5 $ | À commander | À compléter |
-| Micro-rupteur fin de course étanche IP67 | 2 | — | Butées gauche et droite | ≈ 3 $ | À commander | À compléter |
+| Micro-rupteur fin de course étanche IP67, avec contact **normalement fermé** (NF) | 2 | — | Butées gauche et droite | ≈ 3 $ | À commander | À compléter |
 | Résistances 10 kΩ | 2 | — | Rappel des fins de course (GPIO 34 et 35 n'ont pas de rappel interne) | ≈ 0,1 $ | À commander | À compléter |
 | Interrupteur coup-de-poing ou interrupteur à clé | 1 | Coupe le 12 V du moteur | Arrêt d'urgence de la brosse | ≈ 4 $ | À commander | À compléter |
 

@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 (suite) · Programme du banc solaire complet (U-09)
+
+- Écrit : `U-09-banc-pv/firmware/suivi-banc/` (4 panneaux, Isc, bilan du jour, brosse, carte SD, page). Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrai banc 1 142 778 octets (58 %), simulation 1 143 470 octets (58 %).
+- Tests réussis, exécutés par GitHub : 90 jours simulés, perte due à la poussière retrouvée à 0,03 point près, 7 nettoyages. L'essai E1 est enfin complet.
+- Décisions : fins de course **normalement fermés** ; la brosse ne bouge jamais seule au démarrage ; nettoyage automatique désactivé jusqu'aux essais E11 et E12.
+- Jamais essayé sur une vraie carte. Restent à écrire : E-06 (liaison Tello), P-00 (énergie à bord, bras, Raspberry Pi).
+
 ## 28 décembre 2026 · Salle de classe (U-05) et ville qui se répare (U-03)
 
 - U-05 : arrêt à heure fixe avec préavis, prolonger, mode observation, cumul par mois en FDJ, page de toutes les salles. Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrais capteurs 1 239 655 octets (63 %), simulation 1 054 435 octets (53 %).

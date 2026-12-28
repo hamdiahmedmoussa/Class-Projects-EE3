@@ -41,14 +41,18 @@ peut-il rester sur un toit de l'université pendant un an ?
 - Compilation le 19/12/2026 (esp32:esp32 4.0.0) : voir `docs/essais.md`, E0. Tests C++ sur PC : pas de g++ sur le
   poste ; compilés avec le compilateur croisé xtensa (`-fsyntax-only`) : `test_securite` réussi (static_assert),
   `test_solaire` compile mais ses `assert` n'ont pas été exécutés en C++ (refaits en Python : OK, voir E1).
-- Programme v2 (banc complet) **pas encore écrit** : architecture et liste des fonctions dans README § 10.
-  Garder les calculs (`analyse.h`, `decision.h`) testables sur ordinateur, pas de `delay()`.
+- `firmware/suivi-banc/` : **banc complet, écrit le 28/12/2026, jamais essayé sur une carte.** Calculs sans ESP32 (`analyse.h`, `decision.h`,
+  `brosse.h`, `simulation.h`) testés par `tests/test_banc.cpp`. Toujours `PartitionScheme=min_spiffs`. Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrai banc 1 142 778 octets (58 %), simulation 1 143 470 octets (58 %).
+- Brosse : tâche à part (100 Hz), fins de course **normalement fermés**, ne bouge jamais seule au démarrage. Garder `NETTOYAGE_AUTOMATIQUE false`
+  et `MODE_SIMULATION true` dans `config.exemple.h` (E11 et E12 d'abord).
+- Référence de P1 : premier jour clair après un nettoyage ; un jour nuageux ne compte pas et n'efface rien.
+- Compilation et tests : GitHub (`.github/workflows/compiler.yml`), pas sur le PC.
 
 ## Reste à demander à l'équipe / au coordinateur
 Budget réel, matériel du fablab (imprimante 3D, multimètre, pyranomètre ?), autorisation et accès au toit,
 prise secteur sur le toit, délais, licence du dépôt d'origine, licence des données (CC BY 4.0 proposée).
 
 ## Prochaines étapes
-1. Essais E1 (tests sur un poste avec g++) et E2 (mode simulation sur une vraie carte).
+1. Essai E2 (mode simulation des deux programmes sur une vraie carte).
 2. Commander le matériel de l'étape 1 (un panneau, INA219, DS18B20, résistance, dissipateur).
-3. Écrire `voies.h` et `journal.h` (4 voies + carte SD), puis `analyse.h` avec ses tests.
+3. Avec le matériel : E3 à E9, puis la brosse (E11, E12) avant tout nettoyage automatique.

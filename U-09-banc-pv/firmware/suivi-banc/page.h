@@ -66,7 +66,7 @@ const char PAGE_BANC[] PROGMEM = R"rawliteral(<!doctype html>
     <button class="second" data-ordre="/propre" data-question="Tu as nettoyé les panneaux P1, P3 et P4 à la main ? Le banc va reprendre sa référence.">Nettoyé à la main</button>
   </section>
 
-  <section><h2>Puissance des 24 dernières heures (W)</h2><svg id="courbe" viewBox="0 0 700 240" role="img" aria-label="Puissance des quatre panneaux"></svg><div class="legende" id="legende"></div></section>
+  <section><h2>Puissance des 24 dernières heures (W)</h2><svg id="courbe" viewBox="0 0 400 240" role="img" aria-label="Puissance des quatre panneaux"></svg><div class="legende" id="legende"></div></section>
 
   <section><h2>Les données (CSV)</h2><button class="second" id="voir">Voir les fichiers de la carte</button><ul id="fichiers"></ul></section>
 </main>
@@ -107,9 +107,9 @@ const char PAGE_BANC[] PROGMEM = R"rawliteral(<!doctype html>
   function dessiner(points) {
     if (points.length < 2) { $("courbe").innerHTML = `<text x="10" y="120">La courbe se remplit peu à peu…</text>`; return; }
     const maxi = Math.max(5, Math.ceil(Math.max(...points.flatMap((p) => p.slice(1))) / 5) * 5);
-    const x = (n) => 34 + n * 656 / (points.length - 1), y = (v) => 212 - v * 200 / maxi;
+    const x = (n) => 30 + n * 362 / (points.length - 1), y = (v) => 212 - v * 200 / maxi;
     let s = "";
-    for (let v = 0; v <= maxi; v += 5) s += `<line x1="34" x2="690" y1="${y(v)}" y2="${y(v)}" stroke="var(--trait)"/><text x="28" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+    for (let v = 0; v <= maxi; v += 5) s += `<line x1="30" x2="392" y1="${y(v)}" y2="${y(v)}" stroke="var(--trait)"/><text x="24" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
     points.forEach((p, n) => {
       const d = new Date((p[0] + 10800) * 1000);
       if (p[0] && d.getUTCHours() % 4 === 0 && d.getUTCMinutes() < 5) s += `<text x="${x(n)}" y="232" text-anchor="middle">${d.getUTCHours()} h</text>`;

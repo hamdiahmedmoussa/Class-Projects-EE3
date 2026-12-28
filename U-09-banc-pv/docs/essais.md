@@ -69,6 +69,8 @@ Le **protocole de mesure** des essais sur panneaux (E6 à E16) doit être relu e
 - **2e relecture (19/12/2026) :** toujours ni g++ ni clang sur le poste. Les 9 vérifications refaites en
   Python (`python -I`, script jetable) : réussies ; les calculs du dossier (températures NOCT, autonomie de
   la batterie, vent, intervalle de nettoyage, budget, volume de données) recalculés au passage.
+- **Résultat le 28/12/2026 : réussi.** `test_solaire`, `test_securite` et `test_banc` (banc complet, 65 vérifications) compilés et
+  **exécutés** en C++ sur les serveurs de GitHub, qui les relancent à chaque envoi.
 - **Résultat attendu :** « Tous les tests passent. » pour les deux fichiers.
 
 ## E2 : mode simulation sur une vraie carte

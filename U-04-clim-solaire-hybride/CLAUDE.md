@@ -85,3 +85,6 @@ la clim dans la consommation des ménages ; normales climatiques ; essais faits.
 1. Faire relire le dossier par les encadrants.
 2. Choisir la glacière (redémarrage automatique, compresseur, prix) et commander le matériel de mesure.
 3. Essai E0 (simulation sur un ESP32 seul) pendant l'attente du matériel, puis E1, E7, E2, E3 dans cet ordre.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

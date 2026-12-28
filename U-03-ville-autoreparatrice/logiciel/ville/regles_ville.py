@@ -18,11 +18,12 @@ SEUILS = {0: (1000, 1500, "mA"), 1: (300, 2000, "ms")}      # seuil de protectio
 
 
 class GardienVille:
-    """Un gardien par automate. organes : combien d'organes cet automate commande (1 ou 2)."""
+    """Un gardien par automate. organes : combien d'organes cet automate commande (1 ou 2).
+    ouvertures : liste partagée par les gardiens de toute la ville, pour que la limite vaille pour la ville entière."""
 
-    def __init__(self, organes: int, controleur: str = CONTROLEUR, supervision: str = SUPERVISION) -> None:
+    def __init__(self, organes: int, controleur: str = CONTROLEUR, supervision: str = SUPERVISION, ouvertures: deque[float] | None = None) -> None:
         self.organes, self.controleur, self.supervision = organes, controleur, supervision
-        self.passees: dict[str, deque[float]] = {}
+        self.passees: dict[str, deque[float]] = {"ouverture": ouvertures if ouvertures is not None else deque()}
 
     def _trop(self, cle: str, maintenant: float, maximum: int, duree: float) -> bool:
         d = self.passees.setdefault(cle, deque())
@@ -57,7 +58,7 @@ class GardienVille:
                 return Decision(False, "plus de 8 manœuvres en 10 s : ce n'est pas un rétablissement")
             return Decision(True, "manœuvre du contrôleur")
         if req.fonction == ECRIRE_BOBINE and req.adresse != 2 and not req.valeurs[0] and self._trop("ouverture", maintenant, 1, 60):
-            return Decision(False, "deuxième ouverture en une minute")
+            return Decision(False, "deuxième ouverture en une minute dans la ville")
         if self._trop("supervision", maintenant, 6, 60):
             return Decision(False, "trop d'écritures en une minute")
         return Decision(True, "écriture conforme")

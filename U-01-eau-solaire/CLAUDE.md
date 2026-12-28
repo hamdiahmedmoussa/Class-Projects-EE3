@@ -64,3 +64,6 @@ Pas de Wi-Fi, donc pas de mot de passe : `config.h` est publié. Journée de mes
    et prix réels à Djibouti (verre trempé, inox 316L), laboratoire d'analyse de l'eau, dates.
 3. Commander l'instrumentation ; essayer le programme en simulation sur un ESP32 seul (étape 1 du plan).
 4. Station réelle + essai M0, puis distillateur simple (A1, A2).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

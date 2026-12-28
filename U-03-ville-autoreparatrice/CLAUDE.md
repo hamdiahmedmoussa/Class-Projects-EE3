@@ -49,3 +49,6 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 1. Essai T1 (ESP32 + 3 LED) dès réception d'un ESP32.
 2. Essayer `firmware/automate-poste/` en simulation sur trois ESP32, avec `ville.py --automates`.
 3. Commander le matériel (docs/materiel.md), puis tronçon unique (T3, T4).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

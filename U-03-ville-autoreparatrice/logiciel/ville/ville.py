@@ -22,6 +22,7 @@ import sys
 import tempfile
 import threading
 import time
+from collections import deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -46,7 +47,8 @@ class Installation:
         self.ville = None if vrais else Ville()
         self.directs: dict[str, tuple[str, int]] = dict(zip(AUTOMATES, vrais)) if vrais else {}
         self.ports: dict[str, int] = {}
-        self.journal, self.gardiens = journal, {n: GardienVille(len(ks)) for n, ks in AUTOMATES.items()}
+        ouvertures: deque[float] = deque()                    # une seule limite d'ouvertures pour toute la ville
+        self.journal, self.gardiens = journal, {n: GardienVille(len(ks), ouvertures=ouvertures) for n, ks in AUTOMATES.items()}
         self.boucle = asyncio.new_event_loop()
         prets = threading.Event()
         threading.Thread(target=lambda: (self.boucle.run_until_complete(self._demarrer(prets)), self.boucle.run_forever()), daemon=True).start()

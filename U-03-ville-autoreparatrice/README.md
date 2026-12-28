@@ -18,19 +18,30 @@ La partie cybersécurité existe déjà : le **laboratoire Modbus** (`labo-ot`) 
 `Engineering-Project` (voir [§10](#10-programme) et [§18](#18-références-et-licences)). La partie
 « réseau qui se répare » (maquette, protection, logique de rétablissement) reste à construire.
 
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
+
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -231,10 +242,8 @@ réalimenter le reste, **sans jamais refermer sur le défaut**.
 - **Faire ouvrir K2/K4 sous courant de défaut** : ce n'est pas leur rôle dans la réalité ; la logique doit
   respecter cette règle, sinon la démonstration perd son sens.
 
-**Point de conception à régler (venu du code existant) :** le pare-feu limite les écritures à **6 par
-minute** et à **un disjoncteur ouvert par commande**. Une séquence de rétablissement envoie ≈ 4 écritures
-en 2 s. Il faudra donc une règle propre au **contrôleur de rétablissement** (adresse autorisée, séquences
-permises, ordre des manœuvres) au lieu d'un simple compteur ; sinon le pare-feu bloquera… l'auto-réparation.
+**Point de conception réglé le 28/12/2026 :** le pare-feu d'origine limitait tout le monde à 6 écritures par minute ; il aurait bloqué… l'auto-réparation.
+Chaque source a maintenant ses propres droits (`logiciel/ville/regles_ville.py`, rubrique 10).
 
 ## 6. Dimensionnement et calculs
 
@@ -530,7 +539,7 @@ python ville.py --automates 192.168.4.11:502,192.168.4.12:502,192.168.4.13:502  
 | Danger | Première barrière | Deuxième barrière |
 |---|---|---|
 | Réglage de protection dangereux | Pare-feu (1,0 à 1,5 A ; 0,3 à 2 s) | L'automate refuse aussi |
-| Tout ouvrir d'un coup | Pare-feu : une manœuvre par commande, une ouverture par minute pour la supervision | L'automate ne connaît pas l'écriture multiple |
+| Tout ouvrir d'un coup | Pare-feu : une manœuvre par commande, une ouverture par minute dans toute la ville pour la supervision | L'automate ne connaît pas l'écriture multiple |
 | Fermer K3 avec les deux postes sous tension | L'automate refuse (il mesure les deux côtés) | — |
 | Refermer un disjoncteur sur le défaut | L'automate refuse tant que le tronçon n'est pas isolé | La protection rouvre en ≈ 10 ms, puis verrouille |
 | Créer un défaut par le réseau | Aucune commande n'existe (exigence X10) | — |
@@ -549,12 +558,14 @@ prévient. Le retour au réseau normal est demandé par une **personne**, une fo
 
 Automate ESP32 : Compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai montage 997 121 octets (76 %), simulation 996 653 octets (76 %) ; tests de la logique réussis. **Ces chiffres ne prouvent rien sur la maquette :** T3 à T7 restent à faire.
 
-**Limites :** un pirate qui se fait passer pour la supervision peut encore ouvrir **un** organe (rien ne le distingue d'un ordre normal) ; deux défauts à
+**Limites :** un pirate qui se fait passer pour la supervision peut encore ouvrir **un** organe par minute (rien ne le distingue d'un ordre normal) ; deux défauts à
 la fois peuvent laisser un quartier sain sans courant (le programme le dit) ; Modbus n'a pas de mot de passe : le réseau doit rester isolé.
 
 **Tests :** `python -m unittest discover -s tests -t .` dans `logiciel/ville` ; `firmware/tests/test_poste_ville.cpp`, exécuté par le compilateur.
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet. Une étape n'est finie que lorsque son essai passe. Les durées sont des
 **estimations** à ajuster avec l'équipe ; les dates réelles sont **à compléter**.
@@ -563,7 +574,7 @@ Du plus simple au plus complet. Une étape n'est finie que lorsque son essai pas
 |---|---|---|---|---|
 | 0 | Faire tourner le laboratoire Modbus sur PC, comprendre chaque fichier, refaire les 3 expériences | Essai T0 : 13 tests passent ; les 3 expériences donnent le résultat décrit | 1 semaine | — (**tests faits le 11/12/2026**) |
 | 1 | Automate ESP32 du laboratoire avec 3 LED, sur son propre Wi-Fi | Essai T1 : attaque directe = LED éteintes ; via pare-feu = bloquée | 1 semaine | ESP32 reçu |
-| 2 | Simulateur de la boucle + logique de rétablissement en Python, **sans matériel** | Essai T2 : tous les tests de `test_flisr.py` passent (4 positions de défaut, défaut fugitif) | 2-3 semaines | Étape 0 |
+| 2 | Simulateur de la boucle + logique de rétablissement en Python, **sans matériel** (**fait** le 28/12/2026) | Essai T2 : tous les tests de `test_flisr.py` passent (4 positions de défaut, défaut fugitif) | 2-3 semaines | Étape 0 |
 | 3 | Un seul tronçon réel : alimentation, fusible, 1 relais, 1 INA219, 1 quartier, résistance de défaut, protection locale | Essai T3 (mesures vs multimètre) et T4 (coupure < 20 ms, 0 déclenchement intempestif en 30 min) | 2 semaines | Matériel reçu |
 | 4 | Maquette complète câblée sur **un seul ESP32** (5 relais, 5 INA219), logique de rétablissement dans l'ESP32 ou pilotée par le PC | Essai T5 : bon tronçon isolé, 3 quartiers sur 4 réalimentés en ≤ 5 s | 3-4 semaines | Étapes 2 et 3, plateau fabriqué |
 | 5 | Répartir sur 3 automates ESP32 en Modbus TCP + contrôleur Python | Essais T5 (refait) et T6 (défaut fugitif) | 2-3 semaines | Étape 4 |
@@ -584,7 +595,7 @@ Fiches à remplir : [`docs/essais.md`](docs/essais.md). Les protocoles sont écr
 | T0b | Compilation de l'automate ESP32 | `arduino-cli compile` (esp32 4.0.0) | Compile ; refuse le mot de passe d'exemple | **Réussi**, refait le 26/12/2026 : 973 556 octets (74 %) |
 | T0c | Test C++ de `poste.h` | g++ | « Tous les tests passent » | **Fait le 19/12/2026** : compile, « Tous les tests passent. » |
 | T1 | Laboratoire avec l'ESP32 et 3 LED | 3 expériences d'attaque | Directe : LED éteintes ; via pare-feu : bloquée | À faire |
-| T2 | Logique de rétablissement simulée | Tests Python, 4 positions + fugitif | Bonnes manœuvres dans le bon ordre | À faire |
+| T2 | Logique de rétablissement simulée | Tests Python, 4 positions + fugitif | Bonnes manœuvres dans le bon ordre | **Réussi** le 28/12/2026 : 20/20 |
 | T3 | Mesures des INA219 | Comparaison au multimètre à 0,1 / 0,2 / 0,8 / 2,4 A | Écart < 5 % | À faire |
 | T4 | Protection locale | Défaut à l'interrupteur ; analyseur logique ; 30 min à pleine charge | Coupure < 20 ms ; 0 déclenchement intempestif | À faire |
 | T5 | Auto-réparation | 4 positions de défaut × 5 essais | Bon tronçon 20/20 ; 3/4 quartiers ; ≤ 5 s | À faire |

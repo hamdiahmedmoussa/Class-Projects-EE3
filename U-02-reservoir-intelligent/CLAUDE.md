@@ -68,3 +68,6 @@ l'eau à Djibouti (avec source), fournisseurs locaux, dates de présentation et 
 1. Avis des encadrants sur le dossier et sur l'emplacement.
 2. Simulation (E0 : ESP32 seul ou Wokwi, `MODE_SIMULATION true`) pendant la commande du matériel.
 3. E1 (niveau), E2 (débitmètres), puis banc pompe + panneau (E3, E4).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

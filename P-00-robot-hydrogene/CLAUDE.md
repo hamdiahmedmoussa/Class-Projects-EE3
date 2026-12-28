@@ -16,11 +16,11 @@ Année 3 : navigation, gestion d'énergie, retour et raccordement automatiques.
 
 ## État (11/12/2026)
 Dossier de conception écrit (README 18 rubriques + docs/). **Rien de commandé, aucun essai.**
-Programme de la station écrit le 25/12/2026 ; programme des roues écrit le 27/12/2026.
+Programmes écrits : station (25/12/2026), roues (27/12/2026), énergie à bord, bras et Raspberry Pi (28/12/2026).
 Tous les chiffres sont des estimations.
 Relecture du 19/12/2026 : calculs refaits et justes ; précisions sur l'électrolyseur (100 W dans la pile
 ≈ 120 W système), la traction moyenne et l'énergie par mètre (≈ 28 Wh/km en mission) ; câble batterie du
-robot 6 mm². Aucun code repris (le code des bras sera copié d'E-02 puis recompilé).
+robot 6 mm².
 
 ## Décisions prises (ne pas reposer la question sans raison nouvelle)
 - **Plein = échange de cartouches d'hydrures (~20 NL)** par les mains, raccords **auto-obturants**.
@@ -55,6 +55,14 @@ tant que S0 n'est pas réussi : ne jamais le changer dans le dépôt. Pas de Wi-
 `appliquerMoteurs()` est la seule fonction qui commande les moteurs. Valeurs publiées à garder : `MODE_SIMULATION true`, `ETALONNAGE_FAIT false`,
 `VITESSE_MAX 0.2f`. Tests : `tests/test_traction.cpp`, exécutés par le compilateur ; **les relancer après toute modification**.
 Câblage : 10 kΩ vers la masse sur GPIO 32 et 33, pare-chocs NF en série, BNO085 en mode RVC sur GPIO 13 (pas sur l'I²C).
+
+## Énergie à bord, bras, Raspberry Pi (écrits le 28/12/2026, jamais essayés)
+- `firmware/robot_energie/` : logique pure dans `bord.h`. Vrai robot 360 029 octets (27 %), simulation 339 301 octets (25 %).
+  Garder `MODE_SIMULATION true` et `HYDROGENE_AUTORISE false`. Une personne arme (bouton 3 s) ; le Pi ne peut que suspendre et relancer.
+- `firmware/robot_bras/` : repris de E-02 + `mouvement.h`. Vrai bras 319 993 octets (24 %), simulation 318 137 octets (24 %).
+- `logiciel/robot_ros2/` : paquet ROS 2 Jazzy `robot_p00`. Décisions **sans ROS** (`mission.py`, `retour.py`, `accostage.py`, `echange.py`) ; nœuds `pont`, `chef`, `camera`.
+  Ubuntu 24.04 fournit OpenCV 4.6 : garder les deux façons d'appeler ArUco. `positions.json` est vide exprès : échange refusé jusqu'à l'essai R7.
+- Tests lancés par GitHub à chaque envoi : `tests/test_bord.cpp`, `tests/test_bras.cpp`, `logiciel/robot_ros2/tests/` (dont `essai_ros.py`, vrais nœuds).
 
 ## Sécurité
 Aucun hydrogène sans encadrant ni procédure écrite signée (essai S0). Lieu des essais H₂ : réponse de

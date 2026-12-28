@@ -12,7 +12,7 @@ def creer():
         chaine=[("Capter", "Panneaux solaires 200 Wc et petite éolienne"), ("Fabriquer l'hydrogène", "Électrolyseur, en journée, avec un encadrant"),
                 ("Stocker", "Cartouches d'hydrures métalliques, basse pression"), ("Rouler", "Pile à combustible, roues, deux bras"),
                 ("Rentrer seul", "Le robot calcule son énergie et change sa cartouche")],
-        etat="Station et roues : programmes écrits et testés par simulation. Rien d'acheté ; aucun hydrogène sans procédure signée.",
+        etat="Tous les programmes sont écrits et testés en simulation. Rien n'est acheté ; aucun hydrogène avant la procédure de sécurité signée.",
         graphiques=[
             graphique("La station fabrique l'hydrogène avec le soleil", "Une journée simulée, production lancée à 10 h", h,
                       [("Solaire", BLEU, jour[0]), ("Éolien", ORANGE, jour[1]), ("Électrolyseur", AQUA, jour[2])], 200, 50, [(i, f"{i} h") for i in range(0, 25, 4)], "watts"),

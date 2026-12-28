@@ -357,7 +357,11 @@ Nomenclature complète (référence, quantité, caractéristiques, rôle, prix e
 | Sondes DS18B20 (1-Wire) | GPIO 4 |
 | Ventilateur de la zone hydrogène | GPIO 32 |
 | Buzzer d'alarme | GPIO 33 |
-| Retour de l'arrêt d'urgence (lecture) | GPIO 19 |
+| Retour de l'arrêt d'urgence (lecture, contact fermé = tout va bien) | GPIO 19 |
+| Bouton d'armement, à tenir 3 s (vers la masse) | GPIO 18 |
+
+Adresses des INA226 : pile 0x40, DC-DC 0x41, batterie 0x44, traction 0x45, bras gauche 0x42 (A0 sur SDA), bras droit 0x43 (A0 sur SCL).
+**10 kΩ vers la masse sur chaque sortie** : carte éteinte = vanne fermée.
 
 **ESP32 « bras » (×2)** : même câblage que E-02 (PCA9685 en I²C sur GPIO 21/22, adresse 0x40 ; un
 second PCA9685 en 0x41 si un bras dépasse 16 servos).
@@ -385,10 +389,8 @@ d'accostage et râtelier de cartouches. Photos : `docs/photos/`. **Statut : rien
 > **Écrit (25/12/2026) : le programme de la station**, [`firmware/station_energie/`](firmware/station_energie/) (rubrique 10.0). Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis.
 > Il n'a jamais tourné sur une vraie carte. 
 > **Écrit (27/12/2026) : le programme des roues**, [`firmware/robot_traction/`](firmware/robot_traction/) (rubrique 10.0 bis). Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis.
-> Jamais essayé sur une carte. Restent à écrire : énergie à bord, bras (copie d'E-02), Raspberry Pi.
->
-> Le programme des bras (`firmware/robot_bras/`) sera **copié depuis le projet E-02** (`E-02-bras-main/firmware/`) ; au moment de la copie,
-> noter ici la version d'origine, les modifications faites et le résultat d'une **nouvelle compilation**.
+> **Écrits (28/12/2026) : l'énergie à bord, les bras et le Raspberry Pi** (rubriques 10.0 ter, quater et quinquies). Tous les programmes du robot existent ;
+> aucun n'a jamais tourné sur le vrai matériel.
 
 ### 10.0 La station (`station_energie`)
 
@@ -463,10 +465,84 @@ au moins 10 fois par seconde ; l'ESP32 répond 20 fois par seconde `$O,x,y,cap,v
 Le Pi ne doit envoyer `a` (réarmer) **qu'à la demande d'une personne**.
 
 **Limites :** les lasers voient un cône de ≈ 27° (un pied de table fin peut passer entre deux : le LiDAR et les pare-chocs complètent) ; en plein soleil, un
-laser peut devenir muet et arrêter le robot ; le hacheur de freinage (bus > 14,8 V) dépend du programme « énergie », pas encore écrit : d'ici là, ne pas
+laser peut devenir muet et arrêter le robot ; le hacheur de freinage (bus > 14,8 V) dépend du programme « énergie », jamais essayé : avant l'essai R3, ne pas
 rouler en descente avec la batterie pleine.
 
 **Tests :** `tests/test_traction.cpp`, exécutés par le compilateur. Onze erreurs glissées exprès dans la logique ont toutes été détectées.
+
+### 10.0 ter L'énergie à bord (`robot_energie`)
+
+```
+ ARRÊT ─(bouton 3 s)─► VENTILATION 10 s ─► DÉMARRAGE (vanne) ─► PILE (vanne + relais) ─► FERMETURE 30 s ─► ARRÊT
+                       une anomalie, dans n'importe quel état ─► ALARME : tout coupé, une personne doit la lever
+```
+
+- **`HYDROGENE_AUTORISE false`** dans `config.h` : la vanne et la pile restent coupées, les mesures et le hacheur marchent. `true` seulement après S0.
+- **Une personne arme** en tenant le bouton 3 s, sur place, pour 5 h au plus. Ensuite seulement, le Raspberry Pi peut arrêter et relancer la pile, par
+  exemple pour changer une cartouche. S'il se tait 10 s, la pile s'arrête.
+- **Alarme :** arrêt d'urgence, MQ-8, pression, pile > 65 °C, cartouche > 45 °C, ou **capteur de sécurité absent**. La lever ne relance rien.
+- **Hydrogène compté** par la loi de Faraday sur le courant de la pile (10 % de purges ajoutés), gardé en mémoire après une coupure.
+- **Hacheur de freinage :** en marche à 14,8 V, arrêt à 14,4 V, 20 s au plus puis repos, car la résistance chauffe.
+
+> **Les seuils sont provisoires.** Les remplacer par ceux du fabricant de la pile dans `bord.h` avant le premier hydrogène. L'arrêt d'urgence doit
+> couper la vanne **par le câblage** : ce programme n'est que la deuxième barrière.
+
+**Essayer sans rien :** `MODE_SIMULATION true`, Moniteur série : `b` bouton, `i` état, `z 1` fuite, `z 2` arrêt d'urgence, `z 3` pile chaude, `z 4` MQ-8
+débranché, `z 5` plus de gaz. `n 80` note 80 NL dans les cartouches (pile à l'arrêt).
+
+**Vérifié le 28/12/2026 :** compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai robot 360 029 octets (27 %), simulation 339 301 octets (25 %). Tests : `tests/test_bord.cpp`, dont un
+million de secondes tirées au hasard, sans jamais une vanne ouverte à tort.
+
+### 10.0 quater Les bras (`robot_bras`)
+
+**Repris de E-02** (`firmware/bras_gestes/`, version du dépôt au 28/12/2026) : `protocole.h` sans changement, `limites.h` avec les mêmes canaux et butées.
+**Ajouté :** `mouvement.h` (vitesse lente de 20 °/s près d'une cartouche, arrêt sur place, « arrivé » vérifiable), trames à somme de contrôle, réponse
+5 fois par seconde. Au démarrage, aucun servo ne reçoit de signal ; si le Raspberry Pi se tait, la main ne lâche pas ce qu'elle tient.
+
+Un programme pour les deux bras : changer `BRAS` ('G' ou 'D') dans `config.h`. Compilation réussie : vrai bras 319 993 octets (24 %), simulation 318 137 octets (24 %). Tests : `tests/test_bras.cpp`.
+
+### 10.0 quinquies Le Raspberry Pi (`logiciel/robot_ros2`)
+
+Paquet **ROS 2 Jazzy** (Ubuntu 24.04), en Python. Les décisions sont dans des fichiers **sans ROS**, testés seuls ; trois nœuds les relient au robot.
+
+| Fichier | Rôle |
+|---|---|
+| `mission.py` | Machine à états : attente, mission, retour, accostage, plein, urgence |
+| `retour.py` | Quand rentrer (rubrique 6.3) ; énergie inconnue = on rentre |
+| `accostage.py` | Le dernier mètre et demi, avec le marqueur et les roues ; 3 essais au plus |
+| `echange.py` | L'échange d'une cartouche en 11 étapes, chacune vérifiée |
+| `trames.py` | Messages avec les ESP32 |
+| `pont.py`, `chef.py`, `camera.py` | Nœuds ROS 2 : ports USB ; mission et Nav2 ; marqueur ArUco (n° 0, 4×4, 15 cm) |
+
+```bash
+# dans ~/ros2_ws, après avoir copié robot_ros2 dans src/
+rosdep install --from-paths src -y && colcon build && source install/setup.bash
+ros2 launch robot_p00 robot.launch.py etalonnage:=/home/robot/camera.yaml
+ros2 topic pub --once robot/ordre std_msgs/String "data: 'mission 2,0,0; 2,3,1.57'"     # aussi : retour, reprendre, stop
+```
+
+Donner un nom fixe à chaque carte (`/dev/robot_roues`, `robot_energie`, `robot_bras_g`, `robot_bras_d`) avec une règle udev. Le paramètre `station` du
+nœud `chef` est le point d'approche, **1,5 m devant** la station et face à elle.
+
+**Une urgence** (fuite, arrêt d'urgence, choc, liaison perdue, échange raté) arrête le robot, coupe la pile et fige les bras. Seule une personne le fait
+repartir, avec `reprendre`.
+
+**Vérifié en simulation le 28/12/2026**, sur les serveurs de GitHub :
+
+| Essai | Résultat |
+|---|---|
+| 100 accostages, avec bruit de caméra et images manquées | 100 à ± 2 cm et ± 3°, au premier essai |
+| 3 cycles mission → retour → plein | Au moins 20,9 Wh en arrivant, pour 20 Wh de réserve |
+| Pannes pendant l'échange (main vide, bras bloqué, vanne, raccord) | Toutes détectées, robot arrêté |
+| Vrais nœuds ROS 2 avec de fausses cartes USB | Mission, retour, accostage et urgence corrects |
+
+**Ce que la simulation ne prouve pas :** le glissement des roues, la lumière réelle, la force de prise, l'étanchéité des raccords.
+
+**À compléter sur le vrai robot :**
+- `config/positions.json` : les 11 positions du bras (essai R7). Tant qu'il en manque une, **l'échange est refusé** ;
+- l'étalonnage de la caméra, sans lequel le nœud `camera` refuse de démarrer ;
+- le nœud du LiDAR et sa position sur le robot, selon le modèle acheté ; les réglages de Nav2 (essai N1). Le fichier de lancement n'a pas été essayé ;
+- l'énergie par mètre (`retour.py`), après l'essai R1.
 
 ### 10.1 Qui fait quoi
 
@@ -475,7 +551,7 @@ rouler en descente avec la batterie pleine.
 | ESP32 station | `firmware/station_energie/` | Mesure PV, vent, batterie, électrolyseur ; sécurité H₂ ; pilotage de l'électrolyseur et des électrovannes ; journal sur carte SD ; envoi de l'état par Wi-Fi |
 | ESP32 traction | `firmware/robot_traction/` | Asservissement de vitesse des roues, odométrie, IMU, distances, pare-chocs ; **arrêt si plus de commande pendant 200 ms** |
 | ESP32 énergie | `firmware/robot_energie/` | INA226, comptage de l'énergie et de l'hydrogène, électrovanne, hacheur, températures, détection H₂ |
-| ESP32 bras ×2 | `firmware/robot_bras/` (repris de E-02) | Servos par PCA9685, gestes, calibration, saisie des cartouches |
+| ESP32 bras ×2 | `firmware/robot_bras/` (repris et complété depuis E-02) | Servos par PCA9685, gestes, calibration, saisie des cartouches |
 | Raspberry Pi 5 | `logiciel/robot_ros2/` | Carte, navigation, vision (ArUco), gestionnaire de mission et d'énergie |
 
 Communication : chaque ESP32 du robot est relié au Raspberry Pi par **USB (série)** avec des messages
@@ -489,7 +565,9 @@ courts et une somme de contrôle (ou micro-ROS, à décider en année 2). Statio
                 └──────────────── URGENCE ◄───────────────┴─ (fuite H₂, basculement, arrêt d'urgence, perte de liaison)
 ```
 
-### 10.3 Fonctions à écrire
+### 10.3 Fonctions prévues au départ
+
+Toutes écrites, sauf : envoi de l'état de la station par Wi-Fi, détection du basculement par le Raspberry Pi (faite par les roues).
 
 **Station (`station_energie`)**
 - `lireMesures()` : tous les INA226, pressions, températures, MQ-8, anémomètre.
@@ -729,6 +807,7 @@ en représentent environ les deux tiers. Coût réel : **à compléter**.
 | 19/12/2026 | Relecture du dossier : calculs refaits (Faraday, Van 't Hoff, pile, supercondensateurs, stabilité, budget) ; précisions ajoutées (puissance système de l'électrolyseur, traction moyenne, énergie par mètre ≈ 28 Wh/km, section du câble batterie du robot portée à 6 mm²) ; aucun code repris à vérifier. Toujours aucun matériel commandé, aucun essai |
 | 25/12/2026 | Programme de la station écrit (`firmware/station_energie/`) avec ses tests, hydrogène interdit par défaut. Compilation ESP32 (carte 4.0.0) réussie le 25/12/2026 : vrai montage 439 686 octets (33 %), simulation 386 110 octets (29 %) ; tests de la logique réussis. Aucun essai, aucun matériel, aucun hydrogène |
 | 27/12/2026 | Programme des roues écrit (`firmware/robot_traction/`) avec ses tests. Compilation ESP32 (carte 4.0.0) réussie : vrai robot 364 143 octets (27 %), simulation 354 567 octets (27 %) ; tests de la logique réussis. Câblage modifié : 10 kΩ sur GPIO 32 et 33, pare-chocs NF en série, BNO085 sur GPIO 13. Aucun essai |
+| 28/12/2026 | Programmes de l'énergie à bord, des bras et du Raspberry Pi écrits. Compilations réussies, tests réussis, 3 cycles complets en simulation. Rien d'essayé sur le vrai matériel |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine du dépôt (par le coordinateur).
 

@@ -3,6 +3,15 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 (suite) · Le robot complet (P-00) : tous les programmes sont écrits
+
+- Énergie à bord (`firmware/robot_energie/`) : vrai robot 360 029 octets (27 %), simulation 339 301 octets (25 %). Bras (`firmware/robot_bras/`, repris de E-02) : vrai bras 319 993 octets (24 %), simulation 318 137 octets (24 %).
+- Raspberry Pi (`logiciel/robot_ros2/`, ROS 2 Jazzy) : mission, décision de retour, accostage, échange de cartouche.
+- En simulation : 100 accostages sur 100 à ± 2 cm, 3 cycles complets avec la réserve de 20 Wh respectée. Essais lancés par GitHub à chaque envoi.
+- Décisions : une personne doit armer l'hydrogène sur place ; bouton sur GPIO 18 ; l'échange de cartouche est refusé tant que les positions du bras ne
+  sont pas enregistrées ; après une urgence, seule une personne fait repartir le robot.
+- **Plus aucun programme principal à écrire dans les 21 projets** (il reste des options, par exemple l'envoi de l'état de la station par Wi-Fi). Aucun n'a encore tourné sur une vraie carte. Suite : compléter les documents de chaque projet.
+
 ## 28 décembre 2026 (suite) · Liaison avec le drone (E-06)
 
 - Écrit : `E-06-drone-doigts/logiciel/passerelle_tello/` (Python, aucune bibliothèque) et `src/drone/liaison.ts` dans l'application.

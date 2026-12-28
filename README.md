@@ -8,6 +8,8 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 
 ## État des projets
 
+**Par quel projet commencer ?** [Le parcours](PARCOURS.md) donne l'ordre des 21 projets sur 3 ans, les pièces réutilisées et les achats restants.
+
 Chaque dossier contient, dans `docs/`, trois documents pour commencer : `presentation.md` (le projet en 5 minutes), `fonctionnement.md` (en détail, avec schémas) et `planning.md` (temps, rôles, dates à remplir). Le matériel et la fabrication sont dans `materiel.md` et `fabrication.md`.
 
 | Code | Projet | Dossier | État |

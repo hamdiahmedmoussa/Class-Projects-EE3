@@ -10,5 +10,6 @@
 - Contexte Djibouti à prendre en compte dans la conception : chaleur (PETG plutôt que PLA), poussière,
   air salin, coût de l'électricité élevé.
 - Marquer les calculs comme estimations tant qu'un essai ne les a pas confirmés.
+- **Un seul prototype par projet, pièces réutilisées d'un projet à l'autre** (décision de Hamdi, 28/12/2026) : ordre et achats dans `PARCOURS.md`. Les `docs/materiel.md` gardent la liste complète.
 - Lire `HISTORIQUE.md` en début de session (décisions déjà prises) et y ajouter une entrée à chaque séance importante.
 - **Compiler sur GitHub, pas sur le PC de Hamdi** (trop lent) : `.github/workflows/compiler.yml` ; ajouter un bloc par programme, envoyer, lire l'onglet « Actions ».

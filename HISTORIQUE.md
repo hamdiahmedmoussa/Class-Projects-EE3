@@ -304,3 +304,10 @@ Détail complet : `E-02-bras-main/docs/gant.md`.
 1. Le gant (2ᵉ ESP32 + 5 capteurs de flexion, liaison sans fil).
 2. Puis les autres projets déjà commencés : E-06 (drone), U-03 (ville qui se répare seule),
    U-01 (dessalement).
+
+## 28 décembre 2026 (suite) · Le parcours des 21 projets
+
+- Décision de Hamdi : un seul prototype par projet, les pièces passent au projet suivant, on avance du plus simple au plus difficile sur 3 ans.
+- [`PARCOURS.md`](PARCOURS.md) : ordre, achats restants, pièces partagées, démontage et remontage. Début : U-05, U-03, E-02, U-09 (≈ 655 $).
+- Économie estimée : 23 % sur les 20 projets (≈ 9 309 $ au lieu de ≈ 12 014 $). P-00 garde sa version complète.
+- À faire : vérifier et adapter le programme de U-09 pour 2 panneaux ; rythme à tenir ≈ 9 séances de 3 h par semaine.

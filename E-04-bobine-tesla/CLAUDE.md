@@ -74,3 +74,6 @@ présentation.
 1. Essai S0 sur une carte ESP32-S3 seule (`ESSAI_SUR_TABLE true`).
 2. À réception du matériel : bobiner le secondaire, E1 et E2 ; slayer exciter (E3).
 3. Interrupteur (E4), carte de commande (E5), puis SSTC 24-48 V (E6).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

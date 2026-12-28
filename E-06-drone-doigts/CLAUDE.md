@@ -51,3 +51,6 @@ et prix du Tello ; dates (présentation, soutenance) ; mesures déjà faites sur
 2. Essais S1 à S5 (fiabilité, latence, sécurités) et ajustement des réglages.
 3. En parallèle : démarches réglementation + salle (A0), puis achat du drone.
 4. S'entraîner avec le faux drone, puis essais D1-D2 hélices démontées puis montées.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

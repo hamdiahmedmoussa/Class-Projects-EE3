@@ -74,3 +74,6 @@ par l'équipe.
 1. Commander le Litz, les condensateurs film, les IR2184 / MOSFET, l'ESP32.
 2. Enrouler 3 bobines et les caractériser (T0) ; faire l'essai S0 sur une carte seule (`MODE_SIMULATION true`).
 3. Banc à une paire de bobines : T1, T2 à 6 V, puis courbes T3 / T4 à 15 V.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

@@ -73,3 +73,6 @@ sinon ESP32 débranché = moteur à fond. Tests : `tests/test_volant.cpp`, exéc
 
 Budget réel et qui paie, matériel du fablab (imprimante 3D, perceuse à colonne, oscilloscope,
 tachymètre), atelier d'usinage, lieu d'essai validé, fournisseurs et prix réels à Djibouti, dates.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

@@ -17,7 +17,9 @@ int main() {
   b.demarrer();
   b.avancer(1);
   VERIFIER(b.relache && !b.arrive() && b.actuels[0] == REPOS[0]);        // rien ne bouge avant le premier ordre
-  b.viser(lireLigne("A 130 90 90 90 160 20 20 20 20"));
+  b.viser(lireLigne("A 130 90 90 90 160 20 20 20 20"));                  // pouce au-delà de sa butée : tout l'ordre est refusé
+  VERIFIER(b.relache);
+  b.viser(lireLigne("A 130 90 90 90 150 20 20 20 20"));
   VERIFIER(!b.arrive());
   for (int i = 0; i < 100; i++) {
     const float avant = b.actuels[0];

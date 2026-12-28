@@ -16,8 +16,11 @@ NUMERO = 0                  # marqueur n° 0 du dictionnaire 4×4
 
 def vue_du_marqueur(image, matrice, distorsion, recul: float, taille: float = TAILLE) -> tuple[float, float, float] | None:
     """(devant, gauche, angle du robot). recul : distance entre la caméra et l'avant du robot."""
-    detecteur = cv2.aruco.ArucoDetector(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), cv2.aruco.DetectorParameters())
-    coins, numeros, _ = detecteur.detectMarkers(image)
+    dictionnaire = cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50)
+    if hasattr(cv2.aruco, "ArucoDetector"):                    # OpenCV 4.7 et plus
+        coins, numeros, _ = cv2.aruco.ArucoDetector(dictionnaire, cv2.aruco.DetectorParameters()).detectMarkers(image)
+    else:                                                      # OpenCV 4.6, celui d'Ubuntu 24.04
+        coins, numeros, _ = cv2.aruco.detectMarkers(image, dictionnaire, parameters=cv2.aruco.DetectorParameters_create())
     for c, n in zip(coins, numeros if numeros is not None else []):
         if int(np.ravel(n)[0]) != NUMERO:
             continue

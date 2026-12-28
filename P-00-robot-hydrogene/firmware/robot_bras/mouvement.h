@@ -16,6 +16,7 @@ struct Bras {
   void demarrer() { for (int i = 0; i < NB_SERVOS; i++) { cibles[i] = REPOS[i]; actuels[i] = REPOS[i]; } }
 
   void viser(const Commande& c) {
+    if (c.type == TypeCommande::Refusee) return;           // un ordre abîmé ne fait rien bouger
     for (int i = 0; i < NB_SERVOS; i++) cibles[i] = c.type == TypeCommande::Angles ? c.angles[i] : REPOS[i];
     relache = false;
   }

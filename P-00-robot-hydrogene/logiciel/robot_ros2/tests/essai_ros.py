@@ -28,7 +28,7 @@ from robot_p00.trames import ouvrir, trame
 def essai_camera():
     """Une image du marqueur calculée pour une position connue : la fonction doit retrouver cette position."""
     k = np.array([[900.0, 0, 640], [0, 900, 360], [0, 0, 1]])
-    dessin = cv2.copyMakeBorder(cv2.aruco.generateImageMarker(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), NUMERO, 400), 100, 100, 100, 100, cv2.BORDER_CONSTANT, value=255)
+    dessin = cv2.copyMakeBorder((getattr(cv2.aruco, "generateImageMarker", None) or cv2.aruco.drawMarker)(cv2.aruco.getPredefinedDictionary(cv2.aruco.DICT_4X4_50), NUMERO, 400), 100, 100, 100, 100, cv2.BORDER_CONSTANT, value=255)
     for devant, gauche, theta in ((1.2, 0.1, 0.2), (0.6, -0.05, -0.15), (1.5, 0.0, 0.0)):
         m = TAILLE / 2 * 1.5                                                 # le dessin a une marge blanche
         # Dans le repère de la caméra (x à droite, z devant), le mur est tourné de theta vers la droite.

@@ -3,9 +3,12 @@
 """
 import json
 import math
+import multiprocessing
 import os
 import pty
+import signal
 import subprocess
+import threading
 import time
 import tty
 
@@ -44,6 +47,8 @@ def essai_camera():
 
 
 class FausseCarte:
+    """Un faux ESP32 : un port série virtuel."""
+
     def __init__(self):
         self.maitre, esclave = pty.openpty()
         tty.setraw(esclave)
@@ -57,18 +62,41 @@ class FausseCarte:
         except BlockingIOError:
             pass
         *lignes, self.tampon = self.tampon.split(b"\n")
-        self.recus += [c for c in (ouvrir(x.decode()) for x in lignes) if c]
+        return [c for c in (ouvrir(x.decode()) for x in lignes) if c]
 
     def envoyer(self, contenu):
         os.write(self.maitre, trame(contenu))
 
 
+def vivre(cartes, reglages, recus):
+    """Les faux ESP32, dans un PROCESSUS à part, comme de vraies cartes : ROS occupé ne doit pas les faire taire."""
+    cap, rotation, avant = 0.0, 0.0, time.monotonic()
+    while True:
+        ici = time.monotonic()
+        if ici - avant > 0.5:
+            print(f"BANC : les fausses cartes se sont tues {ici - avant:.1f} s", flush=True)
+        cap, avant = cap + rotation * (ici - avant), ici
+        for nom, c in cartes.items():
+            lues = c.lire()
+            if lues:
+                recus.put((nom, lues))
+            for x in lues:
+                if nom == "roues" and x[0] == "V":
+                    rotation = float(x[2])
+        # Une personne à 3 m devant, un peu à gauche ; le robot tourne quand on le lui demande.
+        geste, numero, cause = reglages
+        d = [math.hypot(3 + s * 0.2 * math.sin(cap), 0.5 - s * 0.2 * math.cos(cap)) for s in (1, -1)]
+        cartes["balises"].envoyer(f"G,{geste},{numero},0.02,{d[0]:.2f},{d[1]:.2f}")
+        cartes["roues"].envoyer(f"O,0.000,0.000,{cap:.4f},0.000,0.000,3.00,3.00,{cause},0")
+        cartes["energie"].envoyer("E,3,0,0,1,60.00,80.0,1,177.4,13.20,0.40,28.0,6.0,2.5,2.5,48.0")
+        time.sleep(0.05)
+
+
 class Banc(Node):
-    def __init__(self):
+    def __init__(self, cartes, reglages, recus):
         super().__init__("banc")
-        self.cartes = {n: FausseCarte() for n in ("roues", "energie", "bras_g", "bras_d", "balises")}
-        self.cause, self.x, self.etat, self.odom, self.buts = 0, 0.0, {}, 0, 0
-        self.geste, self.cap = (0, 0), 0.0
+        self.cartes, self.reglages, self.recus = cartes, reglages, recus
+        self.etat, self.odom, self.buts = {}, 0, 0
         self.create_subscription(String, "robot/etat", lambda m: setattr(self, "etat", json.loads(m.data)), 10)
         self.create_subscription(Odometry, "odom", lambda m: setattr(self, "odom", self.odom + 1), 10)
         self.ordre = self.create_publisher(String, "robot/ordre", 10)
@@ -79,7 +107,12 @@ class Banc(Node):
         t.transform.rotation.w = 1.0
         self.tf.sendTransform(t)
         self.navigation = ActionServer(self, NavigateToPose, "navigate_to_pose", self.naviguer)
-        self.create_timer(0.05, self.vivre)
+
+    def ranger(self):
+        """Ce que les cartes ont reçu du robot."""
+        while not self.recus.empty():
+            nom, lues = self.recus.get()
+            self.cartes[nom].recus += lues
 
     def naviguer(self, but):
         self.buts += 1
@@ -91,31 +124,26 @@ class Banc(Node):
         but.succeed()
         return NavigateToPose.Result()
 
-    def vivre(self):
-        for c in self.cartes.values():
-            c.lire()
-        # Une personne à 3 m devant, un peu à gauche ; le robot tourne quand on le lui demande.
-        v = [c for c in self.cartes["roues"].recus if c[0] == "V"]
-        self.cap += float(v[-1][2]) * 0.05 if v else 0
-        d = [math.hypot(3 + s * 0.2 * math.sin(self.cap), 0.5 - s * 0.2 * math.cos(self.cap)) for s in (1, -1)]
-        self.cartes["balises"].envoyer(f"G,{self.geste[0]},{self.geste[1]},0.02,{d[0]:.2f},{d[1]:.2f}")
-        self.cartes["roues"].envoyer(f"O,{self.x:.3f},0.000,{self.cap:.4f},0.000,0.000,3.00,3.00,{self.cause},0")
-        self.cartes["energie"].envoyer("E,3,0,0,1,60.00,80.0,1,177.4,13.20,0.40,28.0,6.0,2.5,2.5,48.0")
-
 
 def main():
     essai_camera()
+    cartes = {n: FausseCarte() for n in ("roues", "energie", "bras_g", "bras_d", "balises")}
+    ctx = multiprocessing.get_context("fork")
+    reglages, recus = ctx.Array("i", [0, 0, 0]), ctx.Queue()        # geste, numéro du geste, cause d'arrêt des roues
+    ctx.Process(target=vivre, args=(cartes, reglages, recus), daemon=True).start()
     rclpy.init()
-    banc = Banc()
+    banc = Banc(cartes, reglages, recus)
     ex = MultiThreadedExecutor(4)
     ex.add_node(banc)
+    threading.Thread(target=ex.spin, daemon=True).start()
     parametres = [a for n, c in banc.cartes.items() for a in ("-p", f"port_{n}:={c.chemin}")]
-    noeuds = [subprocess.Popen(["ros2", "run", "robot_p00", "pont", "--ros-args", *parametres]), subprocess.Popen(["ros2", "run", "robot_p00", "chef"])]
+    noeuds = [subprocess.Popen(["ros2", "run", "robot_p00", "pont", "--ros-args", *parametres], start_new_session=True), subprocess.Popen(["ros2", "run", "robot_p00", "chef"], start_new_session=True)]
 
     def attendre(condition, quoi, duree=20):
         fin = time.time() + duree
         while time.time() < fin:
-            ex.spin_once(timeout_sec=0.05)
+            time.sleep(0.05)
+            banc.ranger()
             if condition():
                 print("OK :", quoi)
                 return
@@ -127,12 +155,12 @@ def main():
     try:
         attendre(lambda: banc.etat.get("etat") == "attente" and banc.odom > 5, "les nœuds démarrent, la position est publiée")
         attendre(lambda: len(vitesses()) > 5 and not any(vitesses()), "au repos, vitesse nulle demandée")
-        banc.geste = (1, 1)
+        reglages[:2] = [1, 1]
         attendre(lambda: banc.etat.get("etat") == "venir", "le geste « viens » est compris")
         attendre(lambda: banc.buts >= 1, "le robot a trouvé le gant et part vers lui", 40)
         attendre(lambda: 0.3 in vitesses(), "vers une personne, il ne dépasse pas 0,3 m/s")
         assert 0.45 not in vitesses()
-        banc.geste = (2, 2)
+        reglages[:2] = [2, 2]
         attendre(lambda: banc.etat.get("etat") == "attente", "main grande ouverte : il s'arrête")
         banc.buts = 0
         time.sleep(1)
@@ -143,8 +171,9 @@ def main():
         attendre(lambda: any(c == ["P", "1"] for c in banc.cartes["energie"].recus), "la pile est demandée")
         attendre(lambda: banc.etat.get("etat") == "accostage", "points visités, retour, accostage")
         attendre(lambda: any(c[0] == "V" and abs(float(c[2])) > 0.3 for c in banc.cartes["roues"].recus), "le robot cherche le marqueur")
-        banc.cause = 2
+        reglages[2] = 2
         attendre(lambda: banc.etat.get("etat") == "urgence", "l'arrêt d'urgence des roues arrête la mission")
+        banc.ranger()
         for c in banc.cartes.values():
             c.recus.clear()
         attendre(lambda: len(vitesses()) > 10, "les roues reçoivent encore des ordres")
@@ -153,7 +182,9 @@ def main():
         print("ROS 2 : tous les essais passent.")
     finally:
         for n in noeuds:
-            n.terminate()
+            os.killpg(n.pid, signal.SIGTERM)                 # « ros2 run » ET le nœud qu'il a lancé
+        for n in noeuds:
+            n.wait(10)
         rclpy.try_shutdown()
 
 

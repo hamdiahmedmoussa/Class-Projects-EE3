@@ -74,6 +74,7 @@ class Pont(Node):
         self.vitesse, self.vitesse_a = (0.0, 0.0), 0.0
         self.action, self.action_a = {"mode": "stop"}, 0.0
         self.pile_a = 0.0
+        self.lu_a = time.monotonic()
         self.attente = {"G": 0.0, "D": 0.0}                     # un bras n'est « arrivé » qu'après avoir reçu l'ordre
         self.create_timer(0.02, self.lire)
         self.create_timer(0.05, self.commander)
@@ -98,6 +99,10 @@ class Pont(Node):
             self.ports["energie"].ecrire(trames.ordre_litres(a["litres"]))
 
     def lire(self) -> None:
+        ici = time.monotonic()
+        if ici - self.lu_a > 0.5:
+            self.get_logger().warning(f"Ordinateur trop lent : {ici - self.lu_a:.1f} s sans lire les cartes.")
+        self.lu_a = ici
         for port in self.ports.values():
             for ligne in port.lignes():
                 m = trames.lire(ligne)

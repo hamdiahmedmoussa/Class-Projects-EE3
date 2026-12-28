@@ -17,6 +17,8 @@ tout redemander. Ajouter une entrée à chaque séance importante, la plus réce
 - Demande de Hamdi : des dossiers professionnels et détaillés, à transmettre à des étudiants comme à des professionnels.
 - Trois documents de plus par projet : `docs/presentation.md` (en clair, 5 minutes), `docs/fonctionnement.md` (en détail), `docs/planning.md` (heures,
   calendrier, rôles, quoi montrer si le temps manque). Le README commence par « Par où commencer ? ». **Faits : les 21 projets** (28/12/2026).
+- **Essai ROS 2 de P-00 (28/12/2026)** : il échouait parfois sur GitHub (« Liaison perdue avec les roues »). La cause était le banc d'essai, pas le robot : ses fausses
+  cartes se taisaient plus d'une seconde. Elles tournent maintenant dans un processus à part : 12 passages réussis sur 12. **Ne pas allonger la limite d'une seconde** pour cacher un tel échec.
 - Relecture de U-05 : passages dépassés corrigés, second transistor ajouté au matériel. Programme : fil du radar débranché = « quelqu'un ».
 - U-03 : la limite d'une ouverture par minute vaut maintenant pour toute la ville (avant, par automate : un pirate pouvait ouvrir K1 et K5).
 - P-00 : Hamdi garde la version complète (≈ 13 700 $).

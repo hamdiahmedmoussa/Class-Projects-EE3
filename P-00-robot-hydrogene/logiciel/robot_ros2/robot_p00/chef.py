@@ -59,6 +59,7 @@ class Chef(Node):
         self.navigation, self.but, self.numero = "libre", None, 0
         self.chemin, self.chemin_a = None, 0.0
         self.dernier = ("", "")
+        self.avance_a = time.monotonic()
         self.create_timer(PERIODE, self.avancer)
         self.create_timer(5.0, self.demander_chemin)
 
@@ -144,6 +145,9 @@ class Chef(Node):
     # ------------------------------------------------------------------ 10 fois par seconde
     def avancer(self) -> None:
         ici = time.monotonic()
+        if ici - self.avance_a > 0.5:                                   # pour comprendre une « liaison perdue » : l'ordinateur était-il en cause ?
+            self.get_logger().warning(f"Ordinateur trop lent : {ici - self.avance_a:.1f} s sans calcul.")
+        self.avance_a = ici
         d = dict(self.donnees)
         retard = ici - self.donnees_a
         bras = d.pop("bras", {}).get("D", {})

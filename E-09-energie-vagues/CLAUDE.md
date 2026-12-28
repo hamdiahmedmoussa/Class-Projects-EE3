@@ -77,3 +77,6 @@ exécuté par le compilateur ; **le relancer après toute modification**.
 Budget réel et qui paie, matériel du fablab (imprimante 3D, oscilloscope, multimètre ≥ 20 MΩ, sonde
 Hall), bassin ou cuve disponible, lieu en mer et autorité qui autorise, gilets empruntables,
 fournisseurs et prix réels à Djibouti, dates de présentation et de soutenance.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

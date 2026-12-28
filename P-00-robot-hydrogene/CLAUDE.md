@@ -85,3 +85,6 @@ cartouches : demander des devis et vérifier les fiches).
 2. Demander des devis électrolyseur / pile / cartouches en vérifiant les critères de `docs/materiel.md` § 7.
 3. Commencer sans hydrogène : carte de mesure INA226 (M1), station solaire (ST1), kit pédagogique (H1).
 4. Essayer `firmware/station_energie/` en simulation sur un ESP32 seul, puis M1, ST1 et ST2 (sans hydrogène).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

@@ -8,6 +8,8 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 
 ## État des projets
 
+Chaque dossier contient, dans `docs/`, trois documents pour commencer : `presentation.md` (le projet en 5 minutes), `fonctionnement.md` (en détail, avec schémas) et `planning.md` (temps, rôles, dates à remplir). Le matériel et la fabrication sont dans `materiel.md` et `fabrication.md`.
+
 | Code | Projet | Dossier | État |
 |---|---|---|---|
 | **P-00** | Robot autonome à hydrogène vert (projet principal, plan sur 3 ans) | [`P-00-robot-hydrogene/`](P-00-robot-hydrogene/) | dossier rédigé, tous les programmes écrits (logique testée, hydrogène interdit par défaut), rien d'acheté ni d'essayé sur carte |

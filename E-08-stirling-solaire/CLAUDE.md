@@ -76,3 +76,6 @@ Djibouti (inox, tube rodé, graphite, miroirs), lieu d'essai au soleil validé, 
 1. Commander les capteurs, étalonner (E0) ; essai S0 du programme sur une carte seule (`MODE_SIMULATION true`).
 2. Récupérer l'antenne (E1), coller les miroirs, mesurer la température et la puissance au foyer (E2, E3).
 3. En parallèle : plans cotés du moteur dans `plans/`, usinage du piston et essai de chute (E6).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

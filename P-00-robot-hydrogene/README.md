@@ -9,22 +9,33 @@ Djibouti (2026-2027), porté par toute la promotion sur trois ans.
 
 > *Un robot peut-il vivre de l'énergie du soleil et du vent, et savoir de lui-même quand rentrer faire le plein ?*
 
-**État au 11/12/2026 :** conception sur papier (ce dossier). Aucun matériel commandé, aucun essai
-réalisé, programmes de la station et des roues écrits, jamais essayés. Tous les chiffres sont des **estimations** jusqu'aux essais.
+**État au 28/12/2026 :** conception sur papier (ce dossier). Aucun matériel commandé, aucun essai
+réalisé, tous les programmes écrits et testés en simulation, jamais essayés sur le robot. Tous les chiffres sont des **estimations** jusqu'aux essais.
+
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
 
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -606,7 +617,7 @@ le gant vers le robot. La navigation est simplifiée dans la simulation : le con
 
 ### 10.1 Qui fait quoi
 
-| Carte | Programme prévu | Rôle |
+| Carte | Programme | Rôle |
 |---|---|---|
 | ESP32 station | `firmware/station_energie/` | Mesure PV, vent, batterie, électrolyseur ; sécurité H₂ ; pilotage de l'électrolyseur et des électrovannes ; journal sur carte SD ; envoi de l'état par Wi-Fi |
 | ESP32 traction | `firmware/robot_traction/` | Asservissement de vitesse des roues, odométrie, IMU, distances, pare-chocs ; **arrêt si plus de commande pendant 200 ms** |
@@ -673,6 +684,8 @@ Toutes écrites, sauf : envoi de l'état de la station par Wi-Fi, détection du 
   remplacés par des potentiomètres), comme pour E-02.
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet ; **chaque étape se termine par un essai qui passe**. Durées : estimations
 en semaines de travail de la sous-équipe concernée ; les étapes sans dépendance peuvent avancer en parallèle.

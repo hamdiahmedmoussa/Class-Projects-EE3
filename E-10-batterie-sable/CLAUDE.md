@@ -61,3 +61,6 @@ essais > 150 °C, étiquette du panneau (U_mp, I_mp), dates de présentation.
 1. Commander l'électronique ; essai S0 du programme sur une carte seule ; étalonner (E0).
 2. Préparer et caractériser le sable (E1, E2) ; fabriquer le fil (E3) ; petite maquette (E4).
 3. Réservoir complet (E5), paliers 150 / 250 / 300 °C (E6, E7), conservation (E8), restitution (E9), solaire (E10).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

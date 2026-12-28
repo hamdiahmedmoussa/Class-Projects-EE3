@@ -17,7 +17,7 @@ def creer():
         code="E-06", titre="Le drone piloté par les doigts", question="Peut-on piloter un appareil volant d'un simple geste de la main ?",
         chaine=[("Filmer la main", "La caméra du PC ; l'image n'en sort jamais"), ("Trouver les doigts", "21 points suivis en direct"), ("Reconnaître", "5 gestes : ouvrir, incliner, index, deux doigts, poing"),
                 ("Voler", "D'abord dans un simulateur 3D"), ("Se poser", "Poing fermé ou main perdue : atterrissage")],
-        etat="Simulateur et reconnaissance des gestes écrits et testés. La liaison avec le vrai drone (Tello) reste à écrire.",
+        etat="Simulateur, gestes et liaison avec le drone écrits, testés avec un faux drone. Le vrai Tello reste à acheter.",
         graphiques=[
             graphique("Un vol complet, sans toucher une manette", "Décoller, aller à droite, monter, revenir, descendre, se poser", x, [("Hauteur", BLEU, vol["altitude"]), ("Position à droite", ORANGE, vol["x"])], 3, 1, reperes, "mètres",
                       y_min=-1, zones=zones + [(11, 14, "poing")]),

@@ -11,8 +11,8 @@ Vigilance : **vérifier la réglementation des drones à Djibouti avant l'achat*
 
 | Phase | Partie | Statut |
 |---|---|---|
-| 1 | Simulateur 3D (webcam + MediaPipe, navigateur) | Code repris dans `logiciel/drone-gestes/` ; logique 15/15 (19/12/2026, Bun + remplaçant de vitest) ; essais S0-S5 à faire |
-| 2 | Passerelle Python → DJI Tello, au clavier | À écrire (architecture : README rubrique 10) |
+| 1 | Simulateur 3D (webcam + MediaPipe, navigateur) | Code repris dans `logiciel/drone-gestes/` ; `npm test` 19/19 et `npm run build` réussis (28/12/2026, GitHub) ; essais S0-S5 à faire |
+| 2 | Passerelle Python → DJI Tello | Écrite le 28/12/2026 (`logiciel/passerelle_tello/`), 22 essais avec un faux drone ; jamais essayée en vrai |
 | 3 | Gestes → vrai drone, mesures, démonstration | À faire |
 
 ## Décisions prises
@@ -22,13 +22,16 @@ Vigilance : **vérifier la réglementation des drones à Djibouti avant l'achat*
 - Priorités (`pilotage.ts`) : urgence (Espace / bouton) > clavier > main perdue > main.
 - Simulateur : inertie du premier ordre k = 4 s⁻¹ (τ = 0,25 s), pièce ± 3 m, plafond 2,5 m, décollage à 1 m.
 - Drone réel : **Ryze/DJI Tello** (≈ 80 g). Plan B : Crazyflie 2.1. Plus tard possible : ESP-Drone.
-- Liaison : navigateur → WebSocket `localhost:8765` → passerelle Python (`djitellopy`) → UDP. Envoi 20 fois/s, vitesse `rc` limitée à 30 % au début, chien de garde 300 ms (arrêt) / 1 s (atterrissage), batterie < 30 % refus de décoller, < 20 % atterrissage, Échap = `land`, 2e appui = `emergency`, journal CSV pour mesurer la latence.
+- Liaison : navigateur → WebSocket `localhost:8765` → passerelle Python (sans bibliothèque) → UDP. Envoi 20 fois/s, vitesse `rc` limitée à 30 % au début, chien de garde 300 ms (arrêt) / 1 s (atterrissage), batterie < 30 % refus de décoller, < 20 % atterrissage, Échap = `land`, 2e appui = `emergency`, journal CSV pour mesurer la latence.
 - Hélices : protège-hélices toujours, lunettes < 3 m, jamais attraper le drone en vol, `emergency` = chute (voir README rubrique 13) ; le Tello garde sa dernière consigne `rc` → chien de garde obligatoire ; vitesse réelle à mesurer (D1).
 - Vol **en intérieur seulement**, salle climatisée ≥ 4 m × 4 m, opérateur à 2 m, encadrant présent, protège-hélices, lunettes, LiPo chargées sous surveillance en sac ignifugé.
 
 ## Fichiers
 - `README.md` : rapport (18 rubriques). `docs/` : materiel, calculs, fabrication, essais. `docs/photos/` vide.
 - `logiciel/drone-gestes/` : code d'origine (dépôt `hamdiahmedmoussa/Engineering-Project`, branche `claude/projets-ingenierie`, dossier `drone-gestes/`). Modifié seulement : nom retiré de `index.html`, `public/modeles/*.task` dans `.gitignore`, `public/modeles/LISEZMOI.md`.
+- `logiciel/passerelle_tello/` : `regles.py` (toutes les sécurités, pures), `lien_web.py` (vérifie l'origine), `faux_tello.py`, `passerelle.py`.
+  Vrai drone seulement avec `--voler` **et** la touche A avant chaque décollage : ne jamais retirer ces deux barrières.
+- `src/drone/liaison.ts` + `pilotage.ts` : l'urgence reste active tant que le **vrai** drone vole (`finUrgence()`).
 - Le modèle `hand_landmarker.task` (7,8 Mo) **n'est pas dans le dépôt** : le télécharger (commande dans le README, rubrique 10).
 
 ## Vérifications
@@ -47,4 +50,4 @@ et prix du Tello ; dates (présentation, soutenance) ; mesures déjà faites sur
 1. Sur un PC avec internet : `npm install`, télécharger le modèle, `npm test`, `npm run build`, `npm run dev` (essai S0).
 2. Essais S1 à S5 (fiabilité, latence, sécurités) et ajustement des réglages.
 3. En parallèle : démarches réglementation + salle (A0), puis achat du drone.
-4. Écrire la passerelle Python (fonctions listées dans le README, rubrique 10), essais D1-D2 hélices démontées puis montées.
+4. S'entraîner avec le faux drone, puis essais D1-D2 hélices démontées puis montées.

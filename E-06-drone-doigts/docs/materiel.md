@@ -33,7 +33,7 @@ Tous les prix sont des **estimations** (prix courants en ligne, fin 2026), conve
 | Node.js + npm | 20.19+ ou 22.12+ | MIT | Installer et lancer le simulateur |
 | React, Vite, TypeScript, Three.js, @react-three/fiber et drei | Versions fixées dans `logiciel/drone-gestes/package.json` | MIT / Apache 2.0 | Interface et scène 3D |
 | MediaPipe Tasks Vision + modèle `hand_landmarker.task` | `@mediapipe/tasks-vision` ^1.2.3 | Apache 2.0 | Détection des 21 points de la main |
-| Python 3 + `djitellopy` + `websockets` | À fixer au moment d'écrire la passerelle | MIT / BSD | Passerelle vers le Tello (phase 2, pas encore écrite) |
+| Python (aucune bibliothèque à ajouter) | 3.10 ou plus | PSF | Passerelle vers le Tello (écrite, essayée avec un faux drone) |
 
 ## 3. Outillage
 

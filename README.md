@@ -28,7 +28,7 @@ dossier de présentation (P-00, U-01 à U-10, E-01 à E-10).
 | E-03 | Main bionique | [`E-03-main-bionique/`](E-03-main-bionique/) | dossier rédigé, programmes écrits (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-04 | Bobine Tesla musicale | [`E-04-bobine-tesla/`](E-04-bobine-tesla/) | dossier rédigé, programme de l'interrupteur écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-05 | Route qui recharge | [`E-05-route-recharge/`](E-05-route-recharge/) | dossier rédigé, programmes écrits (logique testée), rien d'acheté ni d'essayé sur carte |
-| E-06 | Drone piloté par les doigts | [`E-06-drone-doigts/`](E-06-drone-doigts/) | dossier rédigé et relu, rien d'acheté ni d'essayé |
+| E-06 | Drone piloté par les doigts | [`E-06-drone-doigts/`](E-06-drone-doigts/) | dossier rédigé, programmes écrits (essayés avec un faux drone), rien d'acheté |
 | E-07 | Volant d'inertie | [`E-07-volant-inertie/`](E-07-volant-inertie/) | dossier rédigé, programme écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-08 | Moteur Stirling solaire | [`E-08-stirling-solaire/`](E-08-stirling-solaire/) | dossier rédigé, enregistreur de mesures écrit (logique testée), rien d'acheté ni d'essayé sur carte |
 | E-09 | Énergie des vagues | [`E-09-energie-vagues/`](E-09-energie-vagues/) | dossier rédigé, programme de mesure écrit (logique testée), rien d'acheté ni d'essayé sur carte |

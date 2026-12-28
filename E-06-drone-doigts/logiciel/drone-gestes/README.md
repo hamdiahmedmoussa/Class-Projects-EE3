@@ -10,7 +10,7 @@ React, TypeScript, Vite, Three.js (`@react-three/fiber`), MediaPipe Hand Landmar
 ```bash
 npm install      # copie aussi le moteur MediaPipe dans public/mediapipe
 npm run dev      # http://localhost:5173, puis « Activer la caméra »
-npm test         # 15 tests : gestes, stabilisation, simulation
+npm test         # 19 tests : gestes, stabilisation, simulation
 ```
 
 La caméra ne fonctionne que sur `localhost` ou une adresse en `https://` (règle des navigateurs).

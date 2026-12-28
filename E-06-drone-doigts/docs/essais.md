@@ -11,7 +11,7 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
 
 | N° | Essai | Critère de réussite | Statut |
 |---|---|---|---|
-| V0 | Tests automatiques de la logique | 15 tests sur 15 réussis | **Partiel** : 15/15 avec Bun et un remplaçant de vitest (19/12/2026) ; `npm test` à lancer |
+| V0 | Tests automatiques de la logique | 19 tests sur 19 réussis | **Réussi** le 28/12/2026 (`npm test` et `npm run build`, serveurs de GitHub) |
 | S0 | Installation et lancement du simulateur | Page affichée, caméra active, points de la main dessinés | À faire |
 | S1 | Taux de gestes mal interprétés | ≤ 5 % par geste en lumière normale | À faire |
 | S2 | Effet de l'éclairage et de la distance | Taux ≤ 10 % dans chaque condition testée | À faire |
@@ -21,8 +21,8 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
 | A0 | Réglementation et autorisation de la salle | Réponse écrite obtenue | À faire |
 | D0 | Réception et inspection du drone | Drone et batteries en bon état, charge sans échauffement anormal | À faire |
 | D0b | Briefing et exercice de sécurité | Répéter à sec (hélices démontées) arrêt d'urgence, incident LiPo, premiers secours | À faire |
-| D1 | Passerelle au clavier, décollage/atterrissage | 10 décollages/atterrissages sans incident | À faire (passerelle à écrire) |
-| D2 | Chien de garde de la passerelle | Le drone s'arrête en < 0,5 s et atterrit en < 1,5 s si le simulateur se tait | À faire |
+| D1 | Passerelle au clavier, décollage/atterrissage | 10 décollages/atterrissages sans incident | À faire (réussi avec un faux drone) |
+| D2 | Chien de garde de la passerelle | Le drone s'arrête en < 0,5 s et atterrit en < 1,5 s si le simulateur se tait | À faire (faux drone : 0,27 s et 0,98 s) |
 | D3 | Gestes → vrai drone, vitesse limitée à 30 % | Toutes les commandes obéies, aucune sortie de zone | À faire |
 | D4 | Temps de réponse avec le vrai drone | Moyenne < 0,8 s ; poing → descente < 0,5 s | À faire |
 | D5 | Taux d'erreur en vol réel | ≤ 5 %, aucun décollage non voulu | À faire |
@@ -44,7 +44,9 @@ viennent du cahier des charges (README, rubrique 3) et de `docs/calculs.md`.
   à 1 m, plafond et murs, priorité de l'atterrissage, inertie).
 - **Non vérifié :** la compilation TypeScript complète (`npm run build`), l'interface React, la caméra et la
   scène 3D. Commande à lancer : `npm install && npm test && npm run build`.
-- **Conclusion :** la logique passe ses tests avec un autre lanceur ; à confirmer avec vitest (`npm test`). Les tests ne
+- **Le 28/12/2026 :** `npm ci`, `npm test` (vitest, **19 tests sur 19**, dont 4 pour la liaison) et `npm run build` réussis sur les
+  serveurs de GitHub. Restent à essayer à la main : l'interface, la caméra et la scène 3D (S0).
+- **Conclusion :** la logique et la compilation sont bonnes. Les tests ne
   prouvent rien sur la caméra ni sur le vrai drone.
 
 ## S0 · Installation et lancement du simulateur

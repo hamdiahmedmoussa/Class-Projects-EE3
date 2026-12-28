@@ -12,7 +12,7 @@ Catégorie II (exploration scientifique) du dossier de présentation.
 | Phase | Partie | Statut |
 |---|---|---|
 | **1** | **Simulateur 3D** piloté par la webcam (vision MediaPipe + simulation) | **Réalisé en logiciel** (code repris, logique vérifiée 15/15) ; essais de mesure à faire |
-| 2 | Passerelle PC → mini-drone réel (DJI Tello), au clavier | À faire (architecture définie, rubrique 10) |
+| 2 | Passerelle PC → mini-drone réel (DJI Tello) | **Écrite** le 28/12/2026, essayée avec un faux drone ; jamais avec un vrai Tello |
 | 3 | Gestes → vrai drone, mesures en vol, démonstration | À faire (après vérification de la réglementation) |
 
 ## Sommaire
@@ -130,8 +130,8 @@ interprétés.
                                                           │  commande finale
                                   ┌───────────────────────┴───────────────────────┐
                                   ▼                                               ▼
-                 simulateur.ts + Scene.tsx (phase 1)               passerelle Python (phase 2, à écrire)
-                 drone 3D avec inertie, pièce limitée              WebSocket → djitellopy → Wi-Fi UDP → Tello
+                 simulateur.ts + Scene.tsx (phase 1)               passerelle Python (phase 2)
+                 drone 3D avec inertie, pièce limitée              WebSocket → règles → Wi-Fi UDP → Tello
 ```
 
 ### La vision : 21 points de la main
@@ -182,7 +182,7 @@ une petite passerelle Python fera le lien (rubrique 10).
 | Anti-erreurs | Obéir à chaque image ; vote sur N images ; durée de confirmation | Simplicité, temps de réponse connu | **Durée de confirmation** (0,2 s, poing 0,08 s) | Retard connu et réglable, sécurité privilégiée pour le poing |
 | Simulateur | Gazebo / AirSim ; simulateur maison dans le navigateur | Installation, légèreté | **Maison (Three.js)** | Tourne sur n'importe quel PC, testé automatiquement, mêmes commandes que le vrai drone |
 | Mini-drone | DJI Tello ; Crazyflie 2.1 ; ESP-Drone (ESP32) ; drone > 250 g | Sécurité, prix, programmable, tient sa position | **DJI Tello** | ≈ 80 g, protégé, SDK simple, se stabilise seul en intérieur, ≈ 100-130 $ (comparaison dans [`docs/materiel.md`](docs/materiel.md)) |
-| Liaison navigateur → drone | WebSocket vers passerelle Python ; tout réécrire en Python | Réutiliser le code testé | **Passerelle Python** (`djitellopy`) | Les modules `gestes/` se réutilisent tels quels ; la passerelle reste petite et ajoute ses propres sécurités |
+| Liaison navigateur → drone | WebSocket vers passerelle Python ; tout réécrire en Python | Réutiliser le code testé | **Passerelle Python** (sans bibliothèque) | Les modules `gestes/` se réutilisent tels quels ; la passerelle reste petite et ajoute ses propres sécurités |
 
 **Écarté (pour ne pas reposer la question)** : vol à l'extérieur (vent, chaleur, réglementation) ;
 drones de course FPV (trop rapides) ; gant à capteurs de flexion (déjà étudié dans le projet E-02, et ne répond
@@ -241,7 +241,7 @@ Il n'y a pas de circuit électronique à câbler dans ce projet : tout passe par
 **Arrêts d'urgence prévus (de la plus douce à la plus brutale)** :
 1. Poing fermé → atterrissage.
 2. Touche **Espace** ou bouton rouge du simulateur → atterrissage prioritaire sur tout.
-3. Touche d'urgence de la passerelle (prévue : **Échap**) → commande `land` envoyée directement.
+3. Touche d'urgence de la passerelle (**Échap**) → commande `land` envoyée directement.
 4. Deuxième appui sur la touche d'urgence → commande `emergency` : **les moteurs s'arrêtent net et le drone tombe**
    (à réserver au cas où le drone fonce vers une personne ; il ne pèse que ≈ 80 g).
 
@@ -258,7 +258,7 @@ Aucune pièce mécanique n'est à fabriquer pour la première démonstration. Le
 3. démarches avant l'achat (réglementation, salle, validation de la sécurité) ;
 4. préparer la zone de vol (4 m × 4 m, ligne à 2 m, filet, sol texturé pour le capteur de flux optique) ;
 5. préparer le drone (inspection, mise à jour, charge en salle climatisée) ;
-6. écrire et installer la passerelle Python.
+6. préparer la passerelle Python (rien à installer à part Python).
 
 **Pièce imprimée possible plus tard** : un support de webcam réglable en hauteur, à imprimer en **PETG**
 (le PLA ramollit vers 55-60 °C, température atteinte dans une voiture ou au soleil à Djibouti). Plans : à faire
@@ -284,7 +284,8 @@ React 19, TypeScript, Vite, Three.js (`@react-three/fiber`, `drei`), MediaPipe H
 | `src/scene/Scene.tsx` | La pièce et le drone en 3D (voyant de couleur selon la phase, ombre au sol) |
 | `src/useClavier.ts` | Clavier : secours et tests sans caméra |
 | `src/App.tsx`, `src/styles.css` | Écran : tableau de bord, aide des gestes, caméra en miroir |
-| `src/**/*.test.ts` | 15 tests automatiques (vitest) |
+| `src/drone/liaison.ts` | Envoi des commandes à la passerelle, état du vrai drone |
+| `src/**/*.test.ts` | 19 tests automatiques (vitest) |
 | `scripts/copier-mediapipe.mjs` | Copie le moteur MediaPipe (`.wasm`) dans `public/mediapipe` après `npm install` |
 
 **Gestes et commandes**
@@ -307,7 +308,7 @@ npm install          # bibliothèques + copie du moteur MediaPipe
 # télécharger le modèle (≈ 7,8 Mo, non publié dans ce dépôt) :
 curl -L -o public/modeles/hand_landmarker.task \
   https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-npm test             # 15 tests
+npm test             # 19 tests
 npm run dev          # http://localhost:5173, puis « Activer la caméra »
 ```
 
@@ -318,46 +319,70 @@ fichier de configuration secret n'est nécessaire (pas de `config.h` dans ce pro
 Sans `npm install`, les 3 fichiers de tests ont été lancés par `bun test` (Bun 1.4.4) sur une copie de `src/` hors
 dépôt, avec un module `vitest` de remplacement qui réexporte `bun:test` : **15 pass, 0 fail** (35 vérifications).
 `npm test` (vitest), la compilation complète (`npm run build`), l'interface, la caméra, la scène 3D : **non lancés ici**.
-Aucune passerelle ni aucun vol réel n'existe encore.
+**Depuis le 28/12/2026**, `npm ci`, `npm test` (19 tests) et `npm run build` réussissent sur les serveurs de GitHub, à chaque envoi.
+La caméra, la scène 3D et le bouton « Relier la passerelle » n'ont pas encore été essayés à la main. Aucun vol réel.
 
 **Modifications par rapport au code d'origine** : nom d'étudiant retiré de la balise `description` de
 `index.html` (dépôt public) ; ligne `public/modeles/*.task` ajoutée au `.gitignore` ; fichier
 `public/modeles/LISEZMOI.md` ajouté (comment obtenir le modèle). Rien d'autre n'a été changé.
 
-### Ce qui reste à écrire : la passerelle vers le vrai drone (phase 2)
+### La passerelle vers le vrai drone (écrite le 28/12/2026, jamais essayée avec un vrai Tello)
 
-Aucun code n'existe encore pour le vrai drone. Architecture prévue :
+Dossier `logiciel/passerelle_tello/`. Python 3.10 ou plus, **aucune bibliothèque à installer**.
 
 ```
- Navigateur (simulateur actuel)                      PC : passerelle Python                 Tello
- commandeFinale() toutes les 50 ms  ──WebSocket──►  reçoit, vérifie, limite  ──UDP 8889──►  rc / takeoff / land
- (ws://localhost:8765, local seulement)             chien de garde, journal  ◄──UDP 8890──  état (batterie, hauteur)
+ Navigateur                                          PC : passerelle Python                 Tello
+ commandeFinale() toutes les 50 ms  ──WebSocket──►  vérifie, limite, décide  ──UDP 8889──►  rc / takeoff / land
+ (ws://localhost:8765, ce PC seulement)              chien de garde, journal  ◄──UDP 8890──  batterie, hauteur, température
 ```
 
-**Côté navigateur** (petit ajout, fichier prévu `src/drone/liaison.ts`) :
-
-| Fonction à écrire | Rôle |
+| Fichier | Rôle |
 |---|---|
-| `connecterPasserelle(adresse)` | Ouvre le WebSocket vers `ws://localhost:8765`, reconnexion automatique, état affiché dans le tableau de bord |
-| `envoyerCommande(commande, phase)` | Envoie toutes les 50 ms la commande finale en JSON (`vertical`, `lateral`, `decoller`, `atterrir`, `urgence`, numéro de message, heure) |
-| `recevoirEtat(message)` | Affiche la batterie, la hauteur et la phase du vrai drone ; le simulateur 3D peut suivre le vrai drone |
+| `passerelle.py` | Relie la page et le drone ; clavier de l'opérateur ; journal CSV |
+| `regles.py` | Toutes les règles de sécurité, sans réseau, donc faciles à tester |
+| `lien_web.py` | Petit serveur WebSocket ; refuse toute page qui n'est pas notre simulateur |
+| `faux_tello.py` | Un faux drone, pour s'entraîner sans danger |
+| `tests/` | 22 essais, dont 6 avec de vrais échanges réseau |
 
-**Côté passerelle** (fichier prévu `logiciel/passerelle_tello/passerelle.py`, bibliothèques `djitellopy` et `websockets`) :
+**S'entraîner sans drone**
 
-| Fonction à écrire | Rôle |
+```bash
+cd logiciel/passerelle_tello
+python passerelle.py            # faux drone
+# dans une autre fenêtre, dossier drone-gestes : npm run dev, ouvrir http://localhost:5173, puis « Relier la passerelle »
+```
+
+**Voler** (seulement après A0, D0 et D0b, encadrant présent)
+
+1. Drone au centre de la zone, protège-hélices montés. L'allumer, connecter le PC au Wi-Fi `TELLO-XXXXXX`.
+2. `python passerelle.py --voler`, puis « Relier la passerelle » dans la page. Vérifier la batterie affichée.
+3. Dans la fenêtre de la passerelle, l'opérateur appuie sur **A** : un seul décollage est autorisé, pendant 30 secondes.
+4. Fermer le poing, puis ouvrir la main : le drone décolle.
+
+**Les règles de sécurité** (les valeurs sont en haut de `regles.py`)
+
+| Situation | Ce que fait la passerelle |
 |---|---|
-| `connecter_drone()` | Connexion au Tello, lecture de la batterie ; refus de décoller si batterie < 30 % |
-| `recevoir_commande()` | Lit les messages WebSocket, rejette ceux qui sont mal formés ou trop vieux (> 200 ms) |
-| `convertir_en_rc(commande)` | `lateral` et `vertical` (−1 à 1) → valeurs `rc` (−100 à 100) **multipliées par `VITESSE_MAX`** (30 % au début) |
-| `boucle_envoi()` | Envoie `send_rc_control(lateral, 0, vertical, 0)` 20 fois par seconde ; gère `takeoff` et `land` une seule fois par demande |
-| `chien_de_garde()` | Plus de message depuis 300 ms → `rc 0 0 0 0` (arrêt sur place) ; depuis 1 s → `land` |
-| `surveiller_batterie()` | Batterie < 20 % → atterrissage ; température trop haute signalée par le drone → atterrissage |
-| `arret_urgence()` | Touche Échap : `land` ; deuxième appui : `emergency` (moteurs coupés) |
-| `journaliser()` | Fichier CSV : heure de réception, commande, heure d'envoi, batterie, hauteur (pour mesurer le temps de réponse, essai D4) |
+| Pas d'autorisation, batterie < 30 %, drone trop chaud ou muet | Refuse de décoller et dit pourquoi |
+| Main déjà ouverte au moment de l'autorisation | Ne décolle pas : il faut d'abord fermer la main |
+| Vitesse | 30 % au plus ; `--vitesse` permet d'aller jusqu'à 60 %, jamais au-delà |
+| Hauteur > 1,8 m, ou < 0,4 m | N'obéit plus à « monter », ou à « descendre » |
+| Page muette depuis 0,3 s (onglet fermé ou caché) | Arrêt sur place ; atterrissage après 1 s |
+| Batterie < 20 %, drone trop chaud, drone muet depuis 3 s | Atterrissage |
+| Ordre d'atterrir perdu sur le Wi-Fi | Répété chaque seconde jusqu'à ce que la hauteur mesurée soit nulle |
+| **Échap** (page ou passerelle) | Atterrissage. **Deuxième appui : moteurs coupés, le drone tombe** |
+| Ctrl+C dans la passerelle | Fait atterrir avant de quitter |
+| Autre site ouvert dans le navigateur | Connexion refusée |
 
-Règles : la passerelle n'écoute que sur `localhost` ; elle ne fait **jamais** décoller le drone sans une demande
-explicite et une batterie suffisante ; ses sécurités s'ajoutent à celles du navigateur (elle ne leur fait pas
-confiance).
+**Mesuré avec le faux drone, sur les serveurs de GitHub :** page fermée → arrêt après 0,27 s, ordre d'atterrir après 0,98 s ; la passerelle
+ajoute environ 50 ms au temps de réponse. Le Wi-Fi et l'inertie du vrai drone s'y ajouteront (essais D2 et D4).
+
+**Journal :** un fichier CSV par vol dans `journaux/` (non publié) : heure du geste, de réception et d'envoi, ordre, batterie, hauteur. Il sert à D4.
+
+**À vérifier sur le vrai Tello :** la limite de température (85 °C, hypothèse), la hauteur annoncée près du sol, la vitesse réelle à 30 %.
+
+**Limites :** la passerelle ne voit ni les murs ni les personnes. Si le Wi-Fi est coupé, plus aucun ordre ne passe : le Tello doit alors se poser
+seul (sécurité du constructeur, à vérifier en D2).
 
 ## 11. Plan de réalisation
 
@@ -365,7 +390,7 @@ Du plus simple au plus complet ; chaque étape est finie quand son essai passe. 
 
 | Étape | Contenu | Preuve que c'est fini | Durée estimée | Dépend de |
 |---|---|---|---|---|
-| 0 | Logique du simulateur (déjà écrite) | V0 : 15 tests sur 15 (15/15 avec Bun le 19/12/2026, à refaire avec `npm test`) | — | — |
+| 0 | Logique du simulateur (déjà écrite) | V0 : 19 tests sur 19 (réussi le 28/12/2026) | — | — |
 | 1 | Installer et lancer le simulateur, régler le poste | S0 réussi | 1 séance | PC, webcam |
 | 2 | Mesurer la fiabilité des gestes (lumière, distance) ; ajuster les réglages | S1 et S2 réussis | 2 séances | 1 |
 | 3 | Mesurer le temps de réponse ; tester main perdue et urgence | S3, S4, S5 réussis | 1-2 séances | 1 |
@@ -384,7 +409,7 @@ Fiches détaillées et à remplir : [`docs/essais.md`](docs/essais.md).
 
 | N° | Essai | Méthode | Résultat attendu | Statut |
 |---|---|---|---|---|
-| V0 | Tests automatiques | `npm test` (vitest) | 15/15 | **Partiel** : 15/15 avec Bun et un remplaçant de vitest (19/12/2026) |
+| V0 | Tests automatiques | `npm test` (vitest) | 19/19 | **Réussi** le 28/12/2026 (GitHub) |
 | S0 | Lancement du simulateur | Installation complète, caméra | Points de la main affichés, drone obéit | À faire |
 | S1 | Gestes mal interprétés | 5 gestes × 50, tableau de confusion | ≤ 5 % par geste, aucun poing manqué | À faire |
 | S2 | Éclairage et distance | 20 essais par geste et par condition | ≤ 10 % par condition | À faire |
@@ -483,8 +508,8 @@ de rayon va à ≈ 60 m/s. L'énergie est faible mais suffit pour couper la peau
 ## 16. Résultats et conclusion
 
 **Ce qui marche (vérifié)** : la logique du simulateur (reconnaissance des 5 gestes, inclinaison, zone morte,
-stabilisation, main perdue, phases du drone, inertie, limites de la pièce) passe ses 15 tests automatiques
-(vérification du 19/12/2026 avec Bun et un remplaçant de vitest ; `npm test` non lancé).
+stabilisation, main perdue, phases du drone, inertie, limites de la pièce) passe ses 19 tests automatiques
+(`npm test`, le 28/12/2026). La passerelle passe ses 22 essais avec un faux drone, et un vrai navigateur l'a pilotée de bout en bout.
 
 **Ce qui n'est pas encore vérifié** : l'application complète avec la caméra, les mesures promises (temps de
 réponse, taux de gestes mal interprétés), le vol réel. Écart estimations / mesures : **à compléter** après les
@@ -506,6 +531,7 @@ essais S1 à S5 et D1 à D6.
 | Avant 12/2026 (date exacte à compléter) | Simulateur 3D réalisé (dépôt `Engineering-Project`, dossier `drone-gestes/`) ; projet présenté dans le dossier comme « conception en cours », faisabilité élevée |
 | 19/12/2026 | Dossier E-06 créé selon `MODELE_PROJET.md` ; code du simulateur copié dans `logiciel/drone-gestes/` (sans le modèle MediaPipe de 7,8 Mo) ; tests de logique exécutés : 15/15 ; architecture de la passerelle Tello définie ; protocole d'essais écrit |
 | 19 décembre 2026 | Relu et corrigé : tests relancés avec Bun 1.4.4 (15 pass, 0 fail) à la place de la mention « Node 24 » non reproductible ; calcul des 20 séances corrigé (0,59 $ ≈ 104 FDJ au lieu de 0,55 $ ≈ 100 FDJ) ; vitesse du Tello à 100 % corrigée (jusqu'à 8 m/s annoncés, et non 1,5-2 m/s) avec ligne à 60 % et mesure de la vitesse réelle à l'essai D1 ; ajout du calcul de vitesse de bout de pale (docs/calculs.md § 8) ; sécurité hélices détaillée (rubrique 13) et essai D0b ; Node.js 20.19+/22.12+ (exigence de Vite) ; lampe LED ajoutée à la nomenclature |
+| 28 décembre 2026 | Passerelle vers le Tello écrite (`logiciel/passerelle_tello/`) et reliée à la page ; 22 essais avec un faux drone et 19 tests de l'application réussis. Jamais essayée avec un vrai drone. |
 
 ## 18. Références et licences
 
@@ -523,7 +549,7 @@ fichier de licence : **à compléter** (choisir une licence, par exemple MIT, po
 | @react-three/fiber, @react-three/drei | MIT | https://github.com/pmndrs |
 | Vite, Vitest | MIT | https://vite.dev, https://vitest.dev |
 | TypeScript | Apache 2.0 | https://www.typescriptlang.org |
-| djitellopy (passerelle prévue) | MIT | https://github.com/damiafuentes/DJITelloPy |
+| Protocole du Tello (« Tello SDK ») : la passerelle le parle directement, sans djitellopy | — | Guide du constructeur, à relire avec le drone reçu |
 
 **Documentation technique**
 - Ryze Tech, *Tello SDK User Guide* (versions 1.3 et 2.0) : commandes UDP `command`, `takeoff`, `land`,

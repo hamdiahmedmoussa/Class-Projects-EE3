@@ -1,7 +1,7 @@
 # Mise en œuvre (« fabrication ») · E-06 Le drone piloté par les doigts
 
 Ce projet ne demande presque pas de fabrication mécanique : le drone s'achète tout fait. Le travail
-consiste à **installer le logiciel**, **préparer la zone de vol** et, en phase 2, **écrire la passerelle**
+consiste à **installer le logiciel**, **préparer la zone de vol** et, en phase 2, **préparer la passerelle**
 vers le drone. Les étapes ci-dessous sont dans l'ordre, chacune se termine par un essai (`docs/essais.md`).
 
 ## Étape 1 · Installer et lancer le simulateur (essai S0)
@@ -13,7 +13,7 @@ cd E-06-drone-doigts/logiciel/drone-gestes
 npm install          # installe les bibliothèques et copie le moteur MediaPipe dans public/mediapipe
 curl -L -o public/modeles/hand_landmarker.task \
   https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task
-npm test             # 15 tests automatiques : gestes, stabilisation, simulation
+npm test             # 19 tests automatiques : gestes, stabilisation, simulation
 npm run dev          # ouvre http://localhost:5173
 ```
 
@@ -69,16 +69,17 @@ dans le journal (README, rubrique 17) avec la raison et l'essai qui la justifie.
 4. Connecter le PC au réseau Wi-Fi du Tello (`TELLO-XXXXXX`). Le PC perd alors l'accès à internet :
    faire `npm install` et télécharger le modèle **avant**.
 
-## Étape 6 · Écrire et installer la passerelle Python (phase 2, pas encore faite)
+## Étape 6 · Préparer la passerelle Python
 
-Architecture et fonctions à écrire : voir le README, rubrique 10. Installation prévue :
+Rien à installer à part Python 3.10 ou plus. S'entraîner d'abord avec le faux drone :
 
 ```bash
-cd E-06-drone-doigts/logiciel
-python -m venv .venv
-.venv\Scripts\activate         # sous Windows (source .venv/bin/activate sous Linux)
-pip install djitellopy websockets
+cd logiciel/passerelle_tello
+python passerelle.py             # faux drone, aucun danger
+python passerelle.py --voler     # vrai Tello, encadrant présent
 ```
+
+Mode d'emploi et règles de sécurité : README, rubrique 10.
 
 Ordre de mise au point : (a) passerelle au clavier seule, drone posé, hélices **démontées** pour vérifier
 les commandes et la batterie ; (b) décollage/atterrissage avec protections ; (c) branchement du simulateur.

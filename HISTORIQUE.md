@@ -3,6 +3,13 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 (suite) · Liaison avec le drone (E-06)
+
+- Écrit : `E-06-drone-doigts/logiciel/passerelle_tello/` (Python, aucune bibliothèque) et `src/drone/liaison.ts` dans l'application.
+- 22 essais avec un faux drone et 19 tests de l'application réussis sur GitHub. Page fermée : arrêt après 0,27 s, atterrissage après 0,98 s.
+- Décisions : vrai drone seulement avec `--voler` et la touche **A** avant chaque décollage ; vitesse 30 % ; Échap = atterrir, deux fois = moteurs coupés.
+- Jamais essayé avec un vrai Tello, ni avec la caméra. Reste à écrire : P-00 (énergie à bord, bras, Raspberry Pi).
+
 ## 28 décembre 2026 (suite) · Programme du banc solaire complet (U-09)
 
 - Écrit : `U-09-banc-pv/firmware/suivi-banc/` (4 panneaux, Isc, bilan du jour, brosse, carte SD, page). Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrai banc 1 142 778 octets (58 %), simulation 1 143 470 octets (58 %).

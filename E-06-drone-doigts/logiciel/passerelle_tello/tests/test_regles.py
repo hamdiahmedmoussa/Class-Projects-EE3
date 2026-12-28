@@ -2,7 +2,7 @@
 import json
 import unittest
 
-from regles import EtatDrone, Pilote, lire_commande, lire_etat
+from regles import Commande, EtatDrone, Pilote, lire_commande, lire_etat
 
 NEUTRE = dict(vertical=0, lateral=0, decoller=False, atterrir=False, couper=False)
 
@@ -167,6 +167,10 @@ class Vol(unittest.TestCase):
         b.passer(0.2)
         b2 = Banc().voler()
         self.assertEqual(b2.passer(0.05, couper=True), ["emergency"])
+        b3 = Banc().voler()
+        for couper in (True, False):                                           # deux messages entre deux décisions
+            b3.p.recevoir(Commande(10**6 + couper, b3.t, couper=couper), b3.t)
+        self.assertEqual(b3.p.avancer(b3.t), ["emergency"])
 
     def test_pose_seul(self):
         b = Banc().voler()

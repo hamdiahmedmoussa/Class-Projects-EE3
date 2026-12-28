@@ -114,6 +114,8 @@ class Pilote:
         self.commande, self.recue = c, maintenant
         if not c.decoller:
             self._relache = True
+        if c.couper and self.phase != "pose":
+            self._couper = True             # retenu : le message suivant ne doit pas l'effacer
 
     def autoriser(self, maintenant: float) -> None:
         """L'opérateur, au clavier du PC, autorise UN décollage, pendant 30 secondes."""
@@ -181,7 +183,7 @@ class Pilote:
         c, silence = self.commande, maintenant - self.recue
         self.rc = (0, 0)
 
-        if self.phase != "pose" and (self._couper or (c and c.couper and silence <= SILENCE_ATTERRIR)):
+        if self.phase != "pose" and self._couper:
             self._fin_de_vol("MOTEURS COUPÉS.", maintenant)
             return ["emergency"]
 

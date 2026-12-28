@@ -74,6 +74,11 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
   .grand { margin: 0; font-size: 2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .grand small { margin-left: 4px; font-size: 1.1rem; font-weight: 600; color: var(--doux); }
 
+  summary { cursor: pointer; font-weight: 700; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+  label input { min-width: 0; width: 9.5em; padding: 10px 12px; border: 1px solid var(--trait); border-radius: 14px; background: var(--fond); color: var(--texte); font: inherit; }
+  label input[type=checkbox] { width: 24px; height: 24px; }
+
   ol { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
   li { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; font-size: .92rem; }
   li time { color: var(--doux); font-variant-numeric: tabular-nums; }
@@ -84,13 +89,19 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
 <main>
   <header>
     <p class="bonjour">La clim de</p>
-    <input id="piece" class="nom" aria-label="Nom de la pièce" value="ma chambre" maxlength="30">
+    <h1 id="piece" class="nom">–</h1>
     <p class="direct" id="statut" role="status">Connexion au boîtier…</p>
   </header>
 
   <section class="carte alerte" id="carte-alerte" hidden aria-labelledby="t-alerte">
     <h2 class="titre-carte" id="t-alerte">Quelque chose ne va pas</h2>
     <p class="phrase" id="alerte"></p>
+  </section>
+
+  <section class="carte alerte" id="carte-preavis" hidden aria-labelledby="t-preavis" role="alert">
+    <h2 class="titre-carte" id="t-preavis">Arrêt programmé</h2>
+    <p class="phrase" id="preavis"></p>
+    <div class="boutons" style="margin-top:14px"><button type="button" class="b-allumer" id="b-prolonger">Prolonger</button></div>
   </section>
 
   <section class="carte" aria-labelledby="t-clim">
@@ -116,9 +127,30 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
     <p class="phrase" id="evite-phrase"></p>
   </section>
 
+  <section class="carte" aria-labelledby="t-mois">
+    <h2 class="titre-carte" id="t-mois">Ce mois-ci</h2>
+    <p class="grand" id="mois-fdj">–</p>
+    <p class="phrase" id="mois-phrase"></p>
+    <p class="detail" id="mois-detail"></p>
+    <ol id="anciens" style="margin-top:10px"></ol>
+  </section>
+
   <section class="carte" aria-labelledby="t-journal">
     <h2 class="titre-carte" id="t-journal">Ce qui s'est passé</h2>
     <ol id="journal"></ol>
+  </section>
+
+  <section class="carte">
+    <details>
+      <summary>Réglages de la salle</summary>
+      <form id="reglages">
+        <label>Nom <input name="salle" maxlength="28" required></label>
+        <label>Arrêt chaque jour à <input name="arret" type="time"></label>
+        <p class="detail">Laisse l'heure vide pour ne pas avoir d'arrêt programmé.</p>
+        <label>Observer sans rien éteindre <input name="observation" type="checkbox"></label>
+        <div class="boutons" style="margin-top:14px"><button class="b-eteindre">Enregistrer</button></div>
+      </form>
+    </details>
   </section>
 
   <p class="pied">Le boîtier parle à la clim en infrarouge, comme sa télécommande : aucun fil électrique touché.</p>
@@ -129,15 +161,31 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
   const nombre = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
   let derniere = null;
 
-  try { const p = localStorage.getItem("piece"); if (p) $("piece").value = p; } catch (e) {}
-  $("piece").addEventListener("input", () => { try { localStorage.setItem("piece", $("piece").value); } catch (e) {} });
+  const NOMS_MOIS = ["", "janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const aHeure = (min) => `${Math.floor(min / 60)} h ${String(min % 60).padStart(2, "0")}`;
+  let reglagesRemplis = false;
 
-  async function commande(action) {
-    $("b-eteindre").disabled = $("b-allumer").disabled = true;
-    try { await fetch("/commande?action=" + action, { method: "POST", headers: { "X-Tableau": "1" } }); } catch (e) {}
-    await lire();
-    $("b-eteindre").disabled = $("b-allumer").disabled = false;
+  async function envoyer(adresse) {
+    try {
+      const r = await fetch(adresse, { method: "POST", headers: { "X-Tableau": "1" } });
+      if (!r.ok) alert(await r.text());
+      return r.ok;
+    } catch (e) { return false; }
   }
+  async function commande(action) {
+    $("b-eteindre").disabled = $("b-allumer").disabled = $("b-prolonger").disabled = true;
+    await envoyer("/commande?action=" + action);
+    await lire();
+    $("b-eteindre").disabled = $("b-allumer").disabled = $("b-prolonger").disabled = false;
+  }
+  $("b-prolonger").addEventListener("click", () => commande("prolonger"));
+  $("reglages").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const f = e.target.elements, [h, m] = f.arret.value.split(":").map(Number);
+    const v = new URLSearchParams({ salle: f.salle.value, arret: f.arret.value ? h * 60 + m : -1, observation: f.observation.checked ? 1 : 0 });
+    if (await envoyer("/reglages?" + v)) alert("Réglages enregistrés.");
+    lire();
+  });
   $("b-eteindre").addEventListener("click", () => commande("eteindre"));
   $("b-allumer").addEventListener("click", () => commande("allumer"));
 
@@ -162,17 +210,25 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
     $("b-allumer").hidden = m.allumee;
     $("b-allumer").textContent = `Allumer à ${m.allumage} °C`;
 
+    $("piece").textContent = m.salle;
+    $("carte-preavis").hidden = m.avantArret < 0 || m.observation;
+    $("preavis").textContent = `La clim s'éteindra dans ${duree(m.avantArret)}. Encore du monde dans la salle ? Prolonge.`;
+    $("b-prolonger").textContent = `Prolonger de ${m.prolonger} min`;
+
     // Présence et compte à rebours
     const reste = m.delai - m.sansPresence;
     if (m.presence) $("presence").textContent = "Quelqu'un est là.";
     else if (!m.allumee) $("presence").textContent = `Personne depuis ${duree(m.sansPresence)}.`;
     else if (m.nuit) $("presence").textContent = `Personne depuis ${duree(m.sansPresence)}, mais c'est la nuit : la clim reste allumée.`;
     else $("presence").textContent = `Personne depuis ${duree(m.sansPresence)}. La clim s'éteindra dans ${duree(Math.max(0, reste))} si personne ne revient.`;
-    const enAttente = m.allumee && !m.presence && !m.nuit;
+    if (m.observation && m.allumee && !m.presence) $("presence").textContent = `Personne depuis ${duree(m.sansPresence)}, et la clim tourne.`;
+    const enAttente = m.allumee && !m.presence && !m.nuit && !m.observation;
     $("rebours").hidden = !enAttente;
     $("rebours-barre").style.width = enAttente ? Math.max(0, (reste / m.delai) * 100) + "%" : "100%";
     $("regles").textContent =
-      `Elle s'éteint seule après ${m.delai} min sans personne, jamais entre ${m.nuitDebut} h et ${m.nuitFin} h.` +
+      (m.observation ? "Mode observation : le boîtier note tout, mais n'éteint rien. " : "") +
+      `Elle s'éteint seule après ${m.delai} min sans personne` + (m.nuitDebut !== m.nuitFin ? `, jamais entre ${m.nuitDebut} h et ${m.nuitFin} h.` : ".") +
+      (m.arret >= 0 ? ` Arrêt chaque jour à ${aHeure(m.arret)}${m.report ? `, repoussé aujourd'hui à ${aHeure(m.arret + m.report)}` : ""}.` : "") +
       (m.eco ? ` Réglée plus froid que ${m.eco} °C, elle remonte à ${m.eco} °C.` : "");
 
     // Alerte
@@ -185,10 +241,31 @@ const char PAGE_CLIM[] PROGMEM = R"rawliteral(<!doctype html>
     const min = m.evite / 60;
     $("t-evite").textContent = m.heure ? "Clim évitée aujourd'hui" : "Clim évitée depuis la mise en marche";
     $("evite").innerHTML = min < 1 ? "0 <small>min</small>" : duree(min).replace(/(\d+) min$/, "$1 <small>min</small>").replace(/ h /, " <small>h</small> ");
-    const kwh = (m.puissanceClim * min) / 60 / 1000;
+    const kwhDe = (s) => (s / 3600) * m.puissanceClim * m.taux / 1000, kwh = kwhDe(m.evite);
     $("evite-phrase").textContent = min < 1
       ? "Le boîtier n'a encore rien éteint."
-      : `Environ ${nombre(kwh, 1)} kWh économisés (clim de ${nombre(m.puissanceClim, 0)} W).`;
+      : `Environ ${nombre(kwh, 1)} kWh économisés (estimation, clim de ${nombre(m.puissanceClim, 0)} W, 3 h au plus par extinction).`;
+
+    // Cumul du mois
+    const c = m.mois[0];
+    $("t-mois").textContent = c.a ? `En ${NOMS_MOIS[c.m]} ${c.a}` : "Depuis la mise en marche";
+    $("mois-fdj").replaceChildren(nombre(kwhDe(c.evite) * m.prix, 0) + " ", Object.assign(document.createElement("small"), { textContent: "FDJ économisés" }));
+    $("mois-phrase").textContent = `${duree(c.evite / 60)} de clim évitées, environ ${nombre(kwhDe(c.evite), 1)} kWh (estimation).`;
+    $("mois-detail").textContent = `Clim allumée ${duree(c.allumee / 60)}, dont ${duree(c.vide / 60)} salle vide. ` +
+      `Extinctions salle vide : ${c.extinctions}. Arrêts programmés : ${c.arrets}. Prolongations : ${c.prolongations}.`;
+    $("anciens").replaceChildren(...m.mois.slice(1).map((x) => {
+      const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span");
+      t.textContent = `${String(x.m).padStart(2, "0")}/${x.a}`;
+      s.textContent = `${nombre(kwhDe(x.evite) * m.prix, 0)} FDJ, ${duree(x.evite / 60)} évitées`;
+      li.append(t, s); return li;
+    }));
+    if (!reglagesRemplis) {
+      const f = $("reglages").elements;
+      reglagesRemplis = true;
+      f.salle.value = m.salle;
+      f.arret.value = m.arret >= 0 ? `${String(Math.floor(m.arret / 60)).padStart(2, "0")}:${String(m.arret % 60).padStart(2, "0")}` : "";
+      f.observation.checked = m.observation;
+    }
 
     // Journal (les textes viennent du boîtier : insérés comme texte, jamais comme HTML)
     $("journal").replaceChildren(...m.journal.map((e) => {

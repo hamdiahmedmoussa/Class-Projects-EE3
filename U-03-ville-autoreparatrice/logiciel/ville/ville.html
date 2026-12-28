@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La ville qui se répare seule</title>
+<style>
+  :root { --fond: #f3f4f7; --carte: #fff; --texte: #191919; --doux: #5c6470; --trait: #d9dde3; --vif: #1f7a4d; --mort: #b9bec6; --alerte: #c2410c; --alerte-pale: #fdeadd; }
+  * { box-sizing: border-box; } [hidden] { display: none !important; }
+  body { margin: 0; padding: 24px 16px; background: var(--fond); color: var(--texte); font: 17px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: auto; display: grid; gap: 16px; }
+  h1 { margin: 0; font-size: 1.7rem; } p { margin: 0; }
+  .carte { background: var(--carte); border-radius: 14px; padding: 18px 22px; }
+  .bandeau { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-weight: 600; }
+  .bandeau.mal { background: var(--alerte-pale); color: var(--alerte); }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: inherit; fill: var(--texte); }
+  button { padding: 11px 18px; border: 0; border-radius: 10px; background: #0e3d7e; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #84b9f3; }
+  .deux { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; } @media (max-width: 800px) { .deux { grid-template-columns: 1fr; } }
+  h2 { margin: 0 0 8px; font-size: 1.05rem; } .grand { font-size: 2.6rem; font-weight: 700; line-height: 1.1; } .doux { color: var(--doux); }
+  ol { margin: 0; padding: 0; list-style: none; max-height: 260px; overflow: auto; font-size: .95rem; } li { padding: 4px 0; border-top: 1px solid var(--trait); }
+</style>
+</head>
+<body>
+<main>
+  <div><h1>La ville qui se répare seule</h1><p class="doux" id="mode">Connexion…</p></div>
+  <section class="carte bandeau" id="bandeau" role="status"><span id="message">…</span><button id="retour" hidden>Le défaut est réparé : réseau normal</button></section>
+  <section class="carte"><svg id="plan" viewBox="0 0 1060 250" role="img" aria-label="Plan du réseau en boucle"></svg></section>
+  <div class="deux">
+    <section class="carte"><h2>Dernier rétablissement</h2><p class="grand" id="duree">–</p><p class="doux" id="detail">Aucun défaut pour l'instant.</p></section>
+    <section class="carte"><h2>Journal</h2><ol id="journal"></ol></section>
+  </div>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+  const ORGANES = ["K1", "K2", "K3", "K4", "K5"], NOEUDS = ["A", "Q1", "Q2", "Q3", "Q4", "B"];
+  const x = (i) => 60 + i * 188;
+  function el(nom, attributs, texte) {
+    const e = document.createElementNS(NS, nom);
+    for (const [k, v] of Object.entries(attributs)) e.setAttribute(k, v);
+    if (texte !== undefined) e.textContent = texte;
+    return e;
+  }
+  function dessiner(m) {
+    const d = [], vif = "#1f7a4d", mort = "#b9bec6", mal = "#c2410c";
+    const alimente = (n) => n === "A" || n === "B" || m.alimentes.includes(n);
+    ORGANES.forEach((k, i) => {
+      const g = x(i), dr = x(i + 1), c = (g + dr) / 2, ferme = m.fermes[k], verrou = m.verrouilles.includes(k);
+      d.push(el("line", { x1: g, x2: c - 22, y1: 100, y2: 100, stroke: alimente(NOEUDS[i]) ? vif : mort, "stroke-width": 7 }));
+      d.push(el("line", { x1: c + 22, x2: dr, y1: 100, y2: 100, stroke: alimente(NOEUDS[i + 1]) ? vif : mort, "stroke-width": 7 }));
+      d.push(el("line", { x1: c - 22, y1: 100, x2: ferme ? c + 22 : c + 14, y2: ferme ? 100 : 68, stroke: verrou ? mal : "#191919", "stroke-width": 7, "stroke-linecap": "round" }));
+      d.push(el("text", { x: c, y: 138, "text-anchor": "middle", "font-size": 19, "font-weight": 700 }, k));
+      d.push(el("text", { x: c, y: 160, "text-anchor": "middle", "font-size": 15, fill: "#5c6470" }, verrou ? "verrouillé" : ferme ? `${(Math.abs(m.courants[k]) / 1000).toFixed(1).replace(".", ",")} A` : "ouvert"));
+    });
+    NOEUDS.forEach((n, i) => {
+      const poste = n === "A" || n === "B", isole = m.isoles.includes(n), vie = alimente(n);
+      d.push(el(poste ? "rect" : "circle", poste ? { x: x(i) - 34, y: 66, width: 68, height: 68, rx: 10, fill: "#0e3d7e" }
+        : { cx: x(i), cy: 100, r: 36, fill: isole ? "#fdeadd" : vie ? "#fff3c4" : "#e6e8ec", stroke: isole ? mal : vie ? vif : mort, "stroke-width": 5 }));
+      const t = el("text", { x: x(i), y: 107, "text-anchor": "middle", "font-size": 20, "font-weight": 700 }, poste ? n : isole ? "⚠" : n);
+      if (poste) t.style.fill = "#fff";
+      d.push(t);
+      d.push(el("text", { x: x(i), y: 205, "text-anchor": "middle", "font-size": 16, "font-weight": 600 }, poste ? `Poste ${n}` : m.noms[n]));
+      if (!poste) d.push(el("text", { x: x(i), y: 227, "text-anchor": "middle", "font-size": 15, fill: "#5c6470" }, isole ? "défaut isolé" : vie ? "alimenté" : "sans courant"));
+    });
+    $("plan").replaceChildren(...d);
+  }
+  async function lire() {
+    try {
+      const m = await (await fetch("/etat", { cache: "no-store" })).json();
+      if (!m.fermes.K1 && m.fermes.K1 !== false) return;
+      $("mode").textContent = m.simulee ? "Ville simulée : aucun matériel" : "Maquette réelle";
+      $("bandeau").className = "carte bandeau" + (m.alerte ? " mal" : "");
+      $("message").textContent = m.alerte || "Tout va bien : les 4 quartiers ont du courant.";
+      $("retour").hidden = !m.isoles.length;
+      dessiner(m);
+      if (m.dernier) {
+        $("duree").textContent = m.dernier.duree.toFixed(2).replace(".", ",") + " s";
+        $("detail").textContent = `Défaut en ${m.dernier.quartiers.join(", ")}. Manœuvres : ${m.dernier.manoeuvres.join(", ")}.`;
+      }
+      $("journal").replaceChildren(...m.journal.map((t) => { const li = document.createElement("li"); li.textContent = t; return li; }));
+    } catch (e) { $("mode").textContent = "Le programme ville.py ne répond plus."; }
+  }
+  $("retour").onclick = () => confirm("Le défaut est-il vraiment réparé, sur place ?") && fetch("/retour", { method: "POST", headers: { "X-Ville": "1" } });
+  lire(); setInterval(lire, 300);
+</script>
+</body>
+</html>

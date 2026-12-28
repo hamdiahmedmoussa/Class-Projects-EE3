@@ -1,0 +1,92 @@
+# Compile les programmes ESP32 sur les serveurs de GitHub, à chaque envoi.
+# Résultat : onglet « Actions » du dépôt (coche verte = le programme compile).
+# Une compilation réussie ne remplace PAS un essai sur une vraie carte.
+#
+# Pour ajouter un programme : ajouter un bloc dans « include » (nom, dossier, carte, simulation).
+name: Compiler les programmes
+
+on:
+  push:
+    paths:
+      - '.github/workflows/compiler.yml'
+      - 'U-03-ville-autoreparatrice/**'
+      - 'U-05-coupure-clim/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  esp32:
+    name: ${{ matrix.nom }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - nom: U-05 vrais capteurs
+            dossier: U-05-coupure-clim/firmware/coupure-clim
+            carte: esp32:esp32:esp32:PartitionScheme=min_spiffs
+            simulation: 'false'
+          - nom: U-05 simulation
+            dossier: U-05-coupure-clim/firmware/coupure-clim
+            carte: esp32:esp32:esp32:PartitionScheme=min_spiffs
+            simulation: 'true'
+          - nom: U-03 automate reel
+            dossier: U-03-ville-autoreparatrice/firmware/automate-poste
+            carte: esp32:esp32:esp32
+            simulation: 'false'
+          - nom: U-03 automate simulation
+            dossier: U-03-ville-autoreparatrice/firmware/automate-poste
+            carte: esp32:esp32:esp32
+            simulation: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: '1.6.0'
+      - name: Installer la carte ESP32 et les bibliotheques
+        run: |
+          URL=https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index --additional-urls "$URL"
+          arduino-cli core install esp32:esp32@4.0.0 --additional-urls "$URL"
+          arduino-cli lib install "IRremoteESP8266@2.9.0" "DHT sensor library@1.4.7" "Adafruit Unified Sensor@1.1.15"
+      - name: Verifier que les mots de passe d'exemple sont refuses
+        env:
+          DOSSIER: ${{ matrix.dossier }}
+          CARTE: ${{ matrix.carte }}
+        run: |
+          cp "$DOSSIER/config.exemple.h" "$DOSSIER/config.h"
+          if arduino-cli compile --fqbn "$CARTE" "$DOSSIER" > refus.log 2>&1; then
+            echo "ERREUR : le programme compile avec les mots de passe publics." ; exit 1
+          fi
+          grep "static assertion failed" refus.log || { tail -n 40 refus.log ; exit 1 ; }
+      - name: Compiler
+        env:
+          DOSSIER: ${{ matrix.dossier }}
+          CARTE: ${{ matrix.carte }}
+          SIMULATION: ${{ matrix.simulation }}
+        run: |
+          # Mots de passe factices, seulement pour la compilation.
+          sed -e 's/change-moi/essai-github/' \
+              -e "s/^#define MODE_SIMULATION .*/#define MODE_SIMULATION $SIMULATION/" \
+              "$DOSSIER/config.exemple.h" > "$DOSSIER/config.h"
+          grep -q "^#define MODE_SIMULATION $SIMULATION" "$DOSSIER/config.h"
+          arduino-cli compile --fqbn "$CARTE" --warnings default "$DOSSIER"
+
+  python:
+    name: Essais des logiciels Python
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: U-03 ville autoreparatrice
+        working-directory: U-03-ville-autoreparatrice/logiciel/ville
+        run: python -m unittest discover -s tests -t . -v
+      - name: U-05 page centrale des salles
+        working-directory: U-05-coupure-clim/logiciel/central
+        run: python -m unittest discover -s tests -t . -v

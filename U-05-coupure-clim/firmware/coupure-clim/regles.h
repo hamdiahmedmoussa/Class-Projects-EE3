@@ -41,13 +41,14 @@ struct Decision {
 };
 
 /** Est-on dans la plage de nuit ? Gère une nuit qui passe minuit (22 h → 7 h). */
-inline bool estLaNuit(int heureMin, int debut, int fin) {
+constexpr bool estLaNuit(int heureMin, int debut, int fin) {
   if (heureMin < 0) return false;  // heure inconnue
+  if (debut == fin) return false;  // aucune plage protégée
   if (debut < fin) return heureMin >= debut && heureMin < fin;
   return heureMin >= debut || heureMin < fin;
 }
 
-inline Decision decider(const Situation& s, const Reglages& r) {
+constexpr Decision decider(const Situation& s, const Reglages& r) {
   Decision d{Action::Rien, false};
   if (!s.climAllumee) return d;
 

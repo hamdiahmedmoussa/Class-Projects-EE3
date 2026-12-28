@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Clim des salles</title>
+<style>
+  :root { --fond: #f6efe4; --carte: #fffaf3; --texte: #3a2e26; --doux: #7d6b5e; --trait: #eadfce; --accent: #b84e21; --accent-pale: #f6dccb; --froid: #2f6f9c; --mer: #2f7d78; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px 18px; background: var(--fond); color: var(--texte); font: 17px/1.45 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1000px; margin: auto; } h1 { margin: 0; font-size: 1.7rem; } p { margin: 4px 0; } .doux { color: var(--doux); }
+  .total { font-size: 2.6rem; font-weight: 700; margin: 18px 0 0; }
+  ul { list-style: none; margin: 22px 0 0; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); }
+  li { background: var(--carte); border-radius: 18px; padding: 16px 20px; border-left: 6px solid var(--trait); }
+  li h2 { margin: 0; font-size: 1.15rem; } .occupee { border-color: var(--froid); } .eteinte { border-color: var(--mer); }
+  .vide, .alerte { border-color: var(--accent); background: var(--accent-pale); } .muette { opacity: .75; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Clim des salles</h1>
+  <p class="total" id="total">–</p>
+  <p class="doux" id="detail">Connexion…</p>
+  <ul id="salles"></ul>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id), n = (v, d) => v.toLocaleString("fr-FR", { minimumFractionDigits: d, maximumFractionDigits: d });
+  const cree = (b, t, c) => { const e = document.createElement(b); e.textContent = t; if (c) e.className = c; return e; };
+  async function lire() {
+    try {
+      const m = await (await fetch("/etat", { cache: "no-store" })).json();
+      $("total").textContent = `${n(m.fdj, 0)} FDJ économisés ce mois-ci`;
+      $("detail").textContent = `${n(m.kwh, 1)} kWh évités dans ${m.salles.length} salles (estimation)`;
+      $("salles").replaceChildren(...m.salles.map((s) => {
+        const li = cree("li", "", s.etat);
+        li.append(cree("h2", s.nom), cree("p", s.texte));
+        if (s.temperature !== undefined && s.temperature !== null) li.append(cree("p", `${n(s.temperature, 0)} °C dans la salle`, "doux"));
+        li.append(cree("p", `Ce mois-ci : ${n(s.fdj, 0)} FDJ économisés, ${n(s.vide_h, 1)} h de clim salle vide` + (s.observation ? " · mode observation" : ""), "doux"));
+        return li;
+      }));
+    } catch (e) { $("detail").textContent = "Le programme central.py ne répond plus."; }
+  }
+  lire(); setInterval(lire, 5000);
+</script>
+</body>
+</html>

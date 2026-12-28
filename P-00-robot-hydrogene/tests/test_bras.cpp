@@ -2,6 +2,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <initializer_list>
 #include "../firmware/robot_bras/mouvement.h"
 
 static int nb = 0;

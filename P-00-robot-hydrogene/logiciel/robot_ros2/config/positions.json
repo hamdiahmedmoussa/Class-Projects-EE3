@@ -1,0 +1,14 @@
+{
+  "aide": "9 angles par position : base, epaule, coude, poignet, pouce, index, majeur, annulaire, auriculaire. A enregistrer sur le vrai robot (essai R7).",
+  "devant_vide": null,
+  "saisir_vide": null,
+  "deconnecter_vide": null,
+  "poser_vide": null,
+  "lacher_vide": null,
+  "devant_pleine": null,
+  "saisir_pleine": null,
+  "presenter_pleine": null,
+  "connecter_pleine": null,
+  "lacher_pleine": null,
+  "degager": null
+}

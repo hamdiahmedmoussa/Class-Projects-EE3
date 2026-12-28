@@ -45,7 +45,7 @@ Récapitulatif :
     passent. » (code de sortie 0).
   - Un essai complémentaire (hors dépôt) confirme le piège connu : avec `NUIT_DEBUT_H = NUIT_FIN_H = 0`,
     `estLaNuit()` renvoie « vrai » pour **1440 minutes sur 1440** : la clim ne s'éteindrait jamais.
-    Ce cas n'est **pas** couvert par `test_regles.cpp` (test à ajouter à l'étape 8).
+    **Corrigé le 28/12/2026 :** début = fin veut dire « aucune plage protégée » (vérifié par `test_salle.cpp`).
   - Limite : ces tests ne couvrent ni le `.ino`, ni la page web, ni l'infrarouge.
 - **Un 2e résultat de 11/12/2026** (vérification de syntaxe avec le compilateur xtensa) est mentionné dans
   les notes du dossier ; il n'a pas été refait ici.
@@ -172,7 +172,7 @@ Récapitulatif :
 - **Attendu :** demande de mot de passe (401), puis refus 403 pour la commande sans en-tête.
 - **Conclusion :**
 
-## T14 : arrêt programmé, préavis et « prolonger » (après l'étape 8)
+## T14 : arrêt programmé, préavis et « prolonger » (étape 8)
 
 - **Méthode :** heure d'arrêt réglée à « maintenant + 12 min » ; vérifier le buzzer et le message
   10 min avant ; appuyer sur « prolonger » ; vérifier le report de 30 min et l'arrêt final.

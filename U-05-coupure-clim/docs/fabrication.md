@@ -34,12 +34,12 @@ Toujours **débrancher l'USB** avant de modifier un fil.
 | Récepteur IR VS1838B | OUT | **GPIO15** | 3,3 V |
 | Radar LD2410C | OUT | **GPIO27** | 5 V |
 | DHT22 | DATA | **GPIO26** (+ 10 kΩ vers 3,3 V) | 3,3 V |
-| *(prévu, étape 8)* Bouton « prolonger » | — | GPIO32 vers GND (pull-up interne) | — |
-| *(prévu, étape 8)* Buzzer actif 5 V | via un 2e transistor | GPIO25 | 5 V |
+| Bouton « prolonger » | — | GPIO32 vers GND (pull-up interne) | — |
+| Buzzer actif 5 V | via un 2e transistor 2N2222 (base par 1 kΩ) | GPIO25 | 5 V |
 | *(prévu)* UART du radar (réglages) | TX / RX | GPIO16 / GPIO17 | — |
 
-Les broches « prévues » ne sont pas encore dans le programme : elles sont réservées pour éviter un
-conflit plus tard. GPIO15 est une broche lue au démarrage (« strapping ») de l'ESP32 : tenue à l'état
+Le bouton et le buzzer sont dans le programme depuis le 28/12/2026. L'UART du radar est seulement réservée.
+GPIO15 est une broche lue au démarrage (« strapping ») de l'ESP32 : tenue à l'état
 bas au démarrage, elle coupe seulement les messages de démarrage sur le port série. Le récepteur IR
 tient la ligne à l'état haut au repos, donc pas de gêne attendue ; en cas de comportement bizarre au
 démarrage, déplacer le récepteur sur GPIO35 (entrée seule) et changer `BROCHE_IR_RECEPTEUR`.
@@ -87,7 +87,7 @@ percé.
    EE3. La clim s'éteint après 15 min sans personne. Pour la rallumer : télécommande. »
    (Pas de nom ni de numéro personnel ; contact = secrétariat du département.)
 6. Faire une **semaine d'observation** (le boîtier note mais n'éteint rien) avant le mode actif
-   (essai T11). Le mode observation est une fonction à ajouter (voir README, rubrique 10).
+   (essai T11) : cocher « observation » sur la page, ou `MODE_OBSERVATION true` dans `config.h`.
 
 ## 6. Photos
 

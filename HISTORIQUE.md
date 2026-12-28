@@ -3,6 +3,14 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 (suite) · Documents pour tous les publics : U-05 sert de modèle
+
+- Demande de Hamdi : des dossiers professionnels et détaillés, à transmettre à des étudiants comme à des professionnels.
+- Trois documents de plus par projet : `docs/presentation.md` (en clair, 5 minutes), `docs/fonctionnement.md` (en détail), `docs/planning.md` (heures,
+  calendrier, rôles, quoi montrer si le temps manque). Le README commence par « Par où commencer ? ». **Fait pour U-05 ; les 20 autres suivent.**
+- Relecture de U-05 : passages dépassés corrigés, second transistor ajouté au matériel. Programme : fil du radar débranché = « quelqu'un ».
+- P-00 : Hamdi garde la version complète (≈ 13 700 $).
+
 ## 28 décembre 2026 (suite) · Le robot complet (P-00) : tous les programmes sont écrits
 
 - Énergie à bord (`firmware/robot_energie/`) : vrai robot 360 029 octets (27 %), simulation 339 301 octets (25 %). Bras (`firmware/robot_bras/`, repris de E-02) : vrai bras 319 993 octets (24 %), simulation 318 137 octets (24 %).

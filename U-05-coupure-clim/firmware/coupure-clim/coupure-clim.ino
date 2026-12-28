@@ -436,7 +436,7 @@ void setup() {
   if (MODE_SIMULATION) {
     changerEtat(allumeeA(18));  // la clim simulée démarre allumée, réglée trop froid
   } else {
-    pinMode(BROCHE_PRESENCE, INPUT);
+    pinMode(BROCHE_PRESENCE, INPUT_PULLUP);                // radar débranché = « quelqu'un » : jamais de coupure devant des étudiants
     dht.begin();
     recepteur.enableIRIn();
   }

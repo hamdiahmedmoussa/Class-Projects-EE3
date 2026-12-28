@@ -125,8 +125,8 @@ LED réellement achetée avant de changer.
 
 ## 6. Temps et horloge
 
-- L'heure vient d'internet (NTP). Sans internet, l'heure est inconnue (`heureMin = -1`) : le mode
-  nuit ne bloque plus rien et l'**arrêt programmé** prévu (étape 8) ne peut pas fonctionner. Si le
+- L'heure vient d'internet (NTP). Sans internet, l'heure est inconnue (`heureMin = -1`) : la plage
+  protégée ne bloque rien et l'**arrêt programmé** n'a pas lieu. Si le
   réseau de l'université ne donne pas internet aux boîtiers, ajouter un module horloge **DS3231**
   (≈ 2 $, pile bouton).
 - `millis()` revient à zéro après ≈ 49,7 jours ; le code calcule toujours des **différences** en

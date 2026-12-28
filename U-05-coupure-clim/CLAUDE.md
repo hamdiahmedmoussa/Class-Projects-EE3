@@ -18,6 +18,8 @@ l'état des salles et l'énergie économisée ; mesurer heures évitées, kWh et
   télécommande ; LED IR via 2N2222 (GPIO4, 1 kΩ base, 100 Ω LED ≈ 35 mA ; 47 Ω si portée insuffisante).
 - Alimentation : **chargeur USB 5 V certifié** ; boîtier en **PETG** ; DHT22 hors du boîtier.
 - Délai sans présence 15 min (jamais < 5 min) ; mode éco 24 °C ; alerte si 32 °C après 45 min.
+- Radar en `INPUT_PULLUP` : débranché = « quelqu'un » (jamais de coupure devant des étudiants).
+- Documents : `docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps).
 - GPIO32 bouton « prolonger », GPIO25 buzzer ; GPIO16/17 réservées à l'UART du radar.
 - Économie : le compteur du tableau de bord est une **borne haute** ; l'économie réelle se mesure par
   **semaine de référence (observation) puis mois actif**, au compteur d'énergie.

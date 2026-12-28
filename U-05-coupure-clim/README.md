@@ -17,19 +17,30 @@ Le programme de base existe déjà : il vient du dossier `coupure-clim/` du dép
 `hamdiahmedmoussa/Engineering-Project` (branche `claude/projets-ingenierie`), recopié ici dans
 `firmware/` et `tests/` (voir [rubrique 10](#10-programme) et [rubrique 18](#18-références-et-licences)).
 
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
+
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -144,7 +155,7 @@ clim est allumée et à quelle température.
 Chaque seconde, le boîtier regarde la situation et décide :
 
 1. Clim éteinte → rien à faire.
-2. Personne depuis 15 min → **éteindre** (sauf pendant la plage « nuit », voir rubrique 5).
+2. Personne depuis 15 min → **éteindre** (sauf pendant la plage protégée, désactivée en salle de classe).
 3. Réglée plus froid que 24 °C → **remonter à 24 °C**, une seule fois par allumage (si quelqu'un la
    rebaisse ensuite, on respecte son choix).
 4. Encore 32 °C après 45 min de clim → **alerte** : filtre encrassé (très fréquent avec la poussière),
@@ -160,8 +171,8 @@ rubrique 6).
   Radar LD2410C (présence) ──┐                                     ┌──> LED IR 940 nm → climatiseur
   Récepteur IR (télécommande)├──> règles (regles.h) chaque seconde ├──> Tableau de bord web (téléphone)
   DHT22 (température)        │    + horloge (NTP, heure de Djibouti)├──> Journal des 12 derniers événements
-  Heure (internet / DS3231)  ┘    + compteur de temps évité         └──> (prévu) buzzer de préavis
-  (prévu) bouton « prolonger » ┘                                         (prévu) envoi vers le tableau central
+  Heure (internet / DS3231)  ┘    + compteur de temps évité         └──> buzzer de préavis
+  Bouton « prolonger » ──────┘                                           (lu par le tableau central, sur un PC)
 ```
 
 ## 5. Choix de conception
@@ -183,13 +194,10 @@ connectée, le DHT11, le PLA (voir [`docs/materiel.md`](docs/materiel.md), § 5)
 une **chambre** : il protège le sommeil avec un **mode nuit** (22 h – 7 h, jamais d'extinction
 automatique). Pour une salle de classe, c'est l'inverse : la nuit, la salle **doit** être vide.
 Décisions :
-- en salle, régler une plage « nuit » **courte et inoffensive** (par exemple `NUIT_DEBUT_H 3`,
-  `NUIT_FIN_H 4`) en attendant une option propre pour la désactiver. **Attention :** mettre la même
-  heure de début et de fin (par exemple 0 et 0) rend la plage « nuit » **permanente** dans
-  `estLaNuit()` : la clim ne s'éteindrait **jamais**. À corriger dans le code (étape 8) ;
-- ajouter l'**arrêt programmé avec préavis et « prolonger »**, le **mode observation**, le **compteur
-  mensuel en FDJ** et le **tableau de bord central**, promis dans le dossier mais absents du code de
-  base (rubrique 10).
+- la plage protégée est **désactivée** par défaut (`PLAGE_PROTEGEE_ACTIVE false`) ; la remettre sur `true` dans une chambre ;
+- ont été ajoutés le 28/12/2026 : l'**arrêt programmé avec préavis et « prolonger »**, le **mode observation**, le **compteur mensuel en FDJ** et le
+  **tableau de bord central**, promis dans le dossier (rubrique 10) ;
+- le fil du radar débranché est lu comme « quelqu'un » : dans le doute, on laisse la clim allumée.
 
 ## 6. Dimensionnement et calculs
 
@@ -365,8 +373,7 @@ version, puis en dernier recours la carte esp32 **2.0.17**.
    programme refuse de compiler** (c'est voulu : elles sont publiques).
 3. Régler `PROTOCOLE_CLIM` (étape de l'essai T3), `PUISSANCE_CLIM_W` (essai T10), les délais et
    seuils (`DELAI_SANS_PRESENCE_MIN`, `CONSIGNE_MIN`, `SEUIL_SURCHAUFFE_C`, etc.).
-4. En salle de classe : plage « nuit » courte (par exemple 3 h – 4 h), **jamais la même heure de
-   début et de fin** (voir rubrique 5).
+4. En salle de classe : laisser `PLAGE_PROTEGEE_ACTIVE false` ; choisir `ARRET_H` et `NOM_SALLE` (aussi réglables sur la page).
 
 ### Compiler, téléverser, tester
 
@@ -416,6 +423,8 @@ la place du radar et une LED à la place de l'émetteur est possible plus tard.
 
 ## 11. Plan de réalisation
 
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
+
 Du plus simple au plus complet. Une étape n'est finie que lorsque son essai passe.
 Les durées sont des **estimations** pour une équipe à temps partiel.
 
@@ -429,7 +438,7 @@ Les durées sont des **estimations** pour une équipe à temps partiel.
 | 5 | DHT22 contre un thermomètre | T7 | 1 séance | — |
 | 6 | Boîtier complet au laboratoire, scénario complet, consommation | T8, T9 | 2 séances | Étapes 1 à 5 |
 | 7 | Montage définitif et boîtier PETG | Boîtier fermé qui repasse T8 | 2–3 séances | Étape 6, imprimante 3D |
-| 8 | Code « salle de classe » : arrêt programmé, préavis, prolonger, mode observation, compteur mensuel en FDJ, correction du cas début = fin | Nouveaux tests sur ordinateur + T14 | 3–4 séances | Étape 6 |
+| 8 | Fonctions « salle de classe » (programme écrit le 28/12/2026) : essayer arrêt programmé, préavis, prolonger | T14 | 1 séance | Étape 6 |
 | 9 | Salle pilote : mesure de la clim (T10), semaine de référence (T11), mois actif (T12) | Rapport chiffré kWh et FDJ | ≈ 6 semaines | **Autorisation de l'administration**, étapes 7 et 8 |
 | 10 | Deuxième salle + tableau de bord central | Les deux salles visibles sur une seule page, sécurité (T13) | 3–4 séances + 1 mois de mesure | Étape 9 |
 

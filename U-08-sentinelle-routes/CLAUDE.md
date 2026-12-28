@@ -58,3 +58,6 @@ relevé des zones sans réseau.
 1. Demandes d'autorisation (étape 0) ; commander ; `ROLE_PING` (T1) puis portée sur route (T3).
 2. `detection.h` sur PC (T0), puis boîtier véhicule (T7, T8), roulages en mode observation (T9).
 3. Relais et passerelle (T10, T11), bornes solaires (T12, T13), démonstration terrain.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

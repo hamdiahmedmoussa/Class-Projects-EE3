@@ -56,3 +56,6 @@ prise secteur sur le toit, délais, licence du dépôt d'origine, licence des do
 1. Essai E2 (mode simulation des deux programmes sur une vraie carte).
 2. Commander le matériel de l'étape 1 (un panneau, INA219, DS18B20, résistance, dissipateur).
 3. Avec le matériel : E3 à E9, puis la brosse (E11, E12) avant tout nettoyage automatique.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

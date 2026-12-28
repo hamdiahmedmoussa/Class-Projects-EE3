@@ -89,3 +89,6 @@ Programme élargi de vaccination ; essais faits.
 2. Commander l'électronique, faire E0 (simulation sur un ESP32 seul), puis E1 et E12.
 3. Construire le caisson (E2) et le bain, faire E3 et E4 **avec de la glace de congélateur** avant de
    commander le circuit frigorifique.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

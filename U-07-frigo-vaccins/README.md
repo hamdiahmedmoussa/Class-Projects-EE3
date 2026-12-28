@@ -16,19 +16,30 @@ Les rubriques qui dépendent d'informations de l'équipe portent la mention **«
 > **aucun vrai vaccin** : les essais se font avec des flacons témoins (eau ou eau glycolée). Un usage
 > réel demanderait l'accord des autorités de santé (rubrique 13).
 
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
+
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -496,6 +507,8 @@ couvert jusqu'à la sortie de la plage. Dans ce **modèle** (pas une mesure), la
 `docs/calculs.md`. Commande dans l'en-tête de `tests/test_frigo.cpp`.
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet. Chaque étape n'est finie que lorsque son essai passe.
 

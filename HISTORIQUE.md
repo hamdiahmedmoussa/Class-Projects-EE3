@@ -7,7 +7,7 @@ tout redemander. Ajouter une entrée à chaque séance importante, la plus réce
 
 - Demande de Hamdi : des dossiers professionnels et détaillés, à transmettre à des étudiants comme à des professionnels.
 - Trois documents de plus par projet : `docs/presentation.md` (en clair, 5 minutes), `docs/fonctionnement.md` (en détail), `docs/planning.md` (heures,
-  calendrier, rôles, quoi montrer si le temps manque). Le README commence par « Par où commencer ? ». **Faits : U-01 à U-05.** Les 16 autres suivent, par groupes de 4.
+  calendrier, rôles, quoi montrer si le temps manque). Le README commence par « Par où commencer ? ». **Faits : U-01 à U-09.** Les 12 autres suivent, par groupes de 4.
 - Relecture de U-05 : passages dépassés corrigés, second transistor ajouté au matériel. Programme : fil du radar débranché = « quelqu'un ».
 - U-03 : la limite d'une ouverture par minute vaut maintenant pour toute la ville (avant, par automate : un pirate pouvait ouvrir K1 et K5).
 - P-00 : Hamdi garde la version complète (≈ 13 700 $).

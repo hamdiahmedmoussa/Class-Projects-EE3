@@ -92,3 +92,6 @@ générateur (fiches) ; essais faits.
 2. Commander la station de vent, téléverser avec `STATION_SEULE true`, faire E1 puis lancer E2 au plus tôt.
 3. Pendant la campagne : maquette (E3), choix du générateur et du régulateur (lire les fiches), banc E4,
    frein E5, chaîne E7.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

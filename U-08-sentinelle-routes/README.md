@@ -15,23 +15,34 @@ borne** le long de la route (bornes relais **autonomes grâce à un petit pannea
 **passerelle** placée dans une zone où le réseau téléphonique passe. La passerelle envoie alors un **SMS**
 aux secours (pendant les essais : uniquement à des numéros de test de l'équipe).
 
-Aucun programme n'existe encore pour ce projet : la [rubrique 10](#10-programme) décrit l'architecture
-prévue et la liste des fonctions à écrire. Tous les chiffres de ce rapport sont des **estimations**
+Le programme est écrit depuis le 25/12/2026 et testé en simulation ([rubrique 10](#10-programme)) ; il n'a jamais tourné
+sur une vraie carte. Tous les chiffres de ce rapport sont des **estimations**
 tant qu'un essai ne les a pas confirmés.
+
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
 
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -502,6 +513,8 @@ de 3 bornes : 100 alertes sur 100 arrivent une seule fois (T10), puis avec 30 % 
 **simulations** : elles ne remplacent ni T3, ni T7, ni T9. `rejouer_crash.cpp` : syntaxe vérifiée, pas encore exécuté (pas de g++ sur le poste).
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet. **Une étape n'est finie que lorsque son essai passe.** Les durées sont
 des **estimations** pour une équipe à temps partiel. Les deux points de vigilance du dossier (portée,

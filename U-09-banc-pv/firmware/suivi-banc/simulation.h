@@ -4,6 +4,7 @@
 */
 #pragma once
 #include <stdint.h>
+#include <initializer_list>
 #include "analyse.h"
 
 class BancSimule {

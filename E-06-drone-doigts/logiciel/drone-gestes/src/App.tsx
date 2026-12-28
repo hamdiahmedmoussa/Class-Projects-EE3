@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { connecterPasserelle } from "./drone/liaison";
 import { NOMS_PHASES } from "./drone/simulateur";
 import { NOMS_GESTES } from "./gestes/reconnaitre";
 import { useCamera } from "./gestes/useCamera";
@@ -28,11 +29,13 @@ function useTableauDeBord() {
 export default function App() {
   const camera = useCamera();
   const infos = useTableauDeBord();
+  const [liaison, setLiaison] = useState(false);
   useClavier();
+  useEffect(() => (liaison ? connecterPasserelle() : undefined), [liaison]);
 
   const alerte = infos.urgence
     ? "Atterrissage d'urgence"
-    : infos.cameraActive && infos.mainPerdue && infos.drone.phase !== "pose"
+    : infos.cameraActive && infos.mainPerdue && (infos.drone.phase !== "pose" || (infos.reel && infos.reel.phase !== "pose"))
       ? "Main perdue : atterrissage automatique"
       : null;
 
@@ -70,6 +73,29 @@ export default function App() {
         <button type="button" className="bouton bouton--urgence" onClick={() => (pilotage.urgence = true)}>
           Atterrissage d'urgence <kbd>Espace</kbd>
         </button>
+
+        {/* Le vrai drone, par la passerelle Python */}
+        <div className="reel">
+          <button type="button" className="bouton bouton--discret" aria-pressed={liaison} onClick={() => setLiaison(!liaison)}>
+            {liaison ? "Couper la liaison" : "Relier la passerelle"}
+          </button>
+          {liaison && !infos.reel && <p>Passerelle introuvable. Lance « python passerelle.py ».</p>}
+          {infos.reel && (
+            <>
+              <p>
+                <strong>{infos.reel.simulation ? "Faux drone" : "VRAI DRONE"}</strong> · {NOMS_PHASES[infos.reel.phase]}
+                {infos.reel.batterie !== null && ` · batterie ${infos.reel.batterie} %`}
+                {infos.reel.hauteur !== null && ` · ${(infos.reel.hauteur / 100).toFixed(1)} m`}
+              </p>
+              <p role="status">{infos.reel.message}</p>
+              {infos.reel.phase !== "pose" && (
+                <p>
+                  <kbd>Échap</kbd> atterrir · <kbd>Échap</kbd> 2 fois : moteurs coupés, il tombe
+                </p>
+              )}
+            </>
+          )}
+        </div>
       </section>
 
       <section className="panneau aide" aria-label="Les gestes">

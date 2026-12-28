@@ -12,6 +12,7 @@ on:
       - 'U-03-ville-autoreparatrice/**'
       - 'U-05-coupure-clim/**'
       - 'U-09-banc-pv/**'
+      - 'E-06-drone-doigts/**'
   workflow_dispatch:
 
 permissions:
@@ -96,9 +97,28 @@ jobs:
       - name: U-03 ville autoreparatrice
         working-directory: U-03-ville-autoreparatrice/logiciel/ville
         run: python -m unittest discover -s tests -t . -v
+      - name: E-06 passerelle du drone
+        working-directory: E-06-drone-doigts/logiciel/passerelle_tello
+        run: python -m unittest discover -s tests -t . -v
       - name: U-05 page centrale des salles
         working-directory: U-05-coupure-clim/logiciel/central
         run: python -m unittest discover -s tests -t . -v
+
+  drone:
+    name: E-06 application des gestes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: E-06-drone-doigts/logiciel/drone-gestes
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
 
   calculs:
     name: Essais des calculs en C++

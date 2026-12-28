@@ -2,10 +2,11 @@
   LE CLAVIER : pour tester sans caméra, et comme commande de secours.
     Entrée = décoller · ↑ ↓ = monter / descendre · ← → = gauche / droite
     Espace = ATTERRISSAGE D'URGENCE (toujours prioritaire)
+    Échap = la même chose ; deuxième appui avec un vrai drone en l'air = COUPER LES MOTEURS (il tombe)
 */
 import { useEffect } from "react";
 import { COMMANDE_NEUTRE } from "./gestes/reconnaitre";
-import { pilotage } from "./pilotage";
+import { demanderArret, pilotage } from "./pilotage";
 
 const TOUCHES = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"];
 
@@ -30,6 +31,10 @@ export function useClavier() {
       if (e.code === "Space") {
         e.preventDefault();
         pilotage.urgence = true;
+        return;
+      }
+      if (e.code === "Escape") {
+        if (!e.repeat) demanderArret(); // touche gardée enfoncée : un seul appui
         return;
       }
       if (!TOUCHES.includes(e.key)) return;

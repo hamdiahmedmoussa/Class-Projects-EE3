@@ -5,6 +5,7 @@
   L'affichage des informations (altitude, geste…) relit cet objet quelques fois par seconde.
 */
 import { COMMANDE_NEUTRE, type Commande, type Geste } from "./gestes/reconnaitre";
+import type { EtatReel } from "./drone/liaison";
 import { droneAuSol, type Drone } from "./drone/simulateur";
 
 export const pilotage = {
@@ -19,7 +20,22 @@ export const pilotage = {
   /** Atterrissage d'urgence demandé (Espace ou bouton) : reste actif jusqu'à ce que le drone soit posé. */
   urgence: false,
   drone: droneAuSol() as Drone,
+  /** Le vrai drone, quand la passerelle est reliée (sinon null). */
+  reel: null as EtatReel | null,
+  /** Couper les moteurs du vrai drone : il TOMBE. Dernier recours. */
+  couper: false,
 };
+
+/** Touche Échap : atterrir. Deuxième appui, vrai drone encore en l'air : couper les moteurs. */
+export function demanderArret() {
+  if (pilotage.urgence && pilotage.reel && pilotage.reel.phase !== "pose") pilotage.couper = true;
+  pilotage.urgence = true;
+}
+
+/** L'urgence se termine quand le drone simulé ET le vrai drone sont posés. */
+export function finUrgence() {
+  if (pilotage.drone.phase === "pose" && (!pilotage.reel || pilotage.reel.phase === "pose")) pilotage.urgence = false;
+}
 
 /** La commande réellement envoyée au drone, avec les règles de sécurité en premier. */
 export function commandeFinale(): Commande {

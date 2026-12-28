@@ -8,7 +8,7 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { useRef } from "react";
 import * as THREE from "three";
 import { mettreAJour, PIECE, type Phase } from "../drone/simulateur";
-import { commandeFinale, pilotage } from "../pilotage";
+import { commandeFinale, finUrgence, pilotage } from "../pilotage";
 
 const COULEUR_PHASE: Record<Phase, string> = {
   pose: "#64748b",
@@ -31,7 +31,7 @@ function Drone() {
     const dt = Math.min(delta, 0.05);
     const d = mettreAJour(pilotage.drone, commandeFinale(), dt);
     pilotage.drone = d;
-    if (d.phase === "pose") pilotage.urgence = false; // l'urgence est terminée une fois posé
+    finUrgence();
 
     const g = groupe.current;
     if (!g) return;

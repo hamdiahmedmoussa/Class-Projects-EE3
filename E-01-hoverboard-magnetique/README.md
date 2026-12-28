@@ -16,19 +16,30 @@ Les rubriques qui dépendent d'informations de l'équipe portent la mention **«
 > avec des batteries LiPo et des courants de 10 à 30 A. **Aucun essai en rotation sans carter de
 > protection et sans la présence d'un encadrant** (rubrique 13).
 
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
+
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -463,6 +474,8 @@ peut tomber en panne sans que l'ESP32 n'y puisse rien.
 le lacet et un balayage complet sur un banc imaginaire. **Les relancer après toute modification de `rotors.h`.**
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet. **Une étape n'est terminée que si son essai passe.** Durées = estimations
 pour une équipe disponible quelques heures par semaine ; dates réelles à compléter.

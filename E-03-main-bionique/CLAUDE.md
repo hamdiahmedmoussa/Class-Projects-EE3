@@ -79,3 +79,6 @@ sur l'appareillage à Djibouti, accord des encadrants pour les essais sur volont
 1. Commander ; essai S0 (simulation sur deux ESP32 seuls).
 2. Canal fait maison sur fantôme (E0), liste de sécurité (E1), premier EMG (E2).
 3. Un doigt imprimé, puis la main (E4, E5), puis ouvrir / fermer par les muscles (E6).
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

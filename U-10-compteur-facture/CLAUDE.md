@@ -50,3 +50,6 @@ triphasé, calibre du disjoncteur, type de clim), électricien disponible, dates
 1. Commander le matériel (`docs/materiel.md`).
 2. T2 (simulation) ; T3-T5 avec la SCT-013-030 sur rallonge dédoublée.
 3. T10 (mémoire, horloge), puis T6 et T7 (tension) ; recopier la grille EdD d'une vraie facture.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

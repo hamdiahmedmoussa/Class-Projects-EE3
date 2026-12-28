@@ -22,19 +22,30 @@ Ce programme mesure **un appareil à la fois** (courant, puissance estimée, kWh
 maison entière, la reconnaissance des appareils, la prévision de la facture et les alertes restent à
 écrire (liste des fonctions en rubrique 10).
 
+## Par où commencer ?
+
+| Vous êtes… | Lisez |
+|---|---|
+| Nouveau dans le projet, ou membre du jury | [Présentation en clair](docs/presentation.md) (5 minutes) |
+| Curieux de savoir comment ça marche | [Fonctionnement détaillé](docs/fonctionnement.md) |
+| Prêt à construire | [Matériel](docs/materiel.md), [fabrication](docs/fabrication.md), [planning et temps](docs/planning.md) |
+| Chargé des mesures | [Essais](docs/essais.md) et [calculs](docs/calculs.md) |
+
+Le rapport complet suit.
+
 ## Sommaire
 
 1. [Fiche d'identité](#1-fiche-didentité)
 2. [Problème et contexte](#2-problème-et-contexte)
 3. [Objectif et cahier des charges](#3-objectif-et-cahier-des-charges)
-4. [Principe de fonctionnement](#4-principe-de-fonctionnement)
+4. [Principe de fonctionnement](#4-principe-de-fonctionnement) (détail : [`docs/fonctionnement.md`](docs/fonctionnement.md))
 5. [Choix de conception](#5-choix-de-conception)
 6. [Dimensionnement et calculs](#6-dimensionnement-et-calculs) (détail : [`docs/calculs.md`](docs/calculs.md))
 7. [Matériel (nomenclature)](#7-matériel-nomenclature) (détail : [`docs/materiel.md`](docs/materiel.md))
 8. [Alimentation et câblage](#8-alimentation-et-câblage)
 9. [Fabrication et mécanique](#9-fabrication-et-mécanique) (détail : [`docs/fabrication.md`](docs/fabrication.md))
 10. [Programme](#10-programme)
-11. [Plan de réalisation](#11-plan-de-réalisation)
+11. [Plan de réalisation](#11-plan-de-réalisation) (temps détaillés : [`docs/planning.md`](docs/planning.md))
 12. [Essais](#12-essais) (fiches : [`docs/essais.md`](docs/essais.md))
 13. [Sécurité](#13-sécurité)
 14. [Coût, énergie et impact](#14-coût-énergie-et-impact)
@@ -164,11 +175,11 @@ U_eff = √( moyenne( (u − u_moyen)² ) )        I_eff = U_eff × 30 A/V × CA
 
 ### Puissance, énergie, coût
 
-- **Version 1 (code actuel, courant seul)** : puissance **apparente** estimée `S = 220 V × I_eff` (en VA).
+- **Version 1 (`AVEC_TENSION false`, courant seul)** : puissance **apparente** estimée `S = 220 V × I_eff` (en VA).
   Le compteur EdD facture l'énergie **active** ; pour une clim ou un réfrigérateur (moteurs), la
   puissance active est plus faible (facteur de puissance ≈ 0,8 à 0,95). La version 1 surestime donc
   la facture de ces appareils.
-- **Version 2 (à faire)** : on mesure aussi la **tension**, sans toucher au 220 V, grâce à un petit
+- **Version 2 (`AVEC_TENSION true`, programme écrit, à essayer)** : on mesure aussi la **tension**, sans toucher au 220 V, grâce à un petit
   adaptateur secteur à sortie alternative 9 V (transformateur isolé). On calcule alors la puissance
   active `P = moyenne(u × i)`, la puissance apparente `S = U_eff × I_eff`, le **facteur de puissance**
   `FP = P / S` et la puissance réactive `Q = √(S² − P²)`.
@@ -456,6 +467,8 @@ simulation** intégré remplace cette étape.
 **Vérifié le 19/12/2026 :** tests C++ sur ordinateur réussis (g++ 13.3.0 : `test_mesure` et `test_securite` affichent « Tous les tests passent. », code de sortie 0). **Compilation ESP32 réussie le 26/12/2026** (carte 4.0.0) : vraie mesure 1 060 793 octets (80 %), simulation 1 051 568 octets (80 %) . **Programme complété le 27/12/2026 :** Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis. Rien n'a été essayé sur une carte ESP32.
 
 ## 11. Plan de réalisation
+
+> Heures de travail, calendrier semaine par semaine et répartition des rôles : [`docs/planning.md`](docs/planning.md).
 
 Du plus simple au plus complet ; chaque étape se termine par un essai qui passe. Durées : estimations
 pour une équipe qui travaille quelques heures par semaine ; dates réelles à compléter.

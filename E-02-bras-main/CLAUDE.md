@@ -116,3 +116,6 @@ Construire un **bras robotique complet**, en commençant par la **main**.
   un MG996R (≈ 10 kg·cm au blocage) ne suffit que pour la base et les essais à vide → servo plus fort + réduction,
   contrepoids ou motoréducteur à choisir en phase 3.
 - Dépôt de classe public : pas de noms d'étudiants dans les ajouts ; encadrants : Dr Fathi Farah Fadoul et Mme Hamda Abdi Atteyeh.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

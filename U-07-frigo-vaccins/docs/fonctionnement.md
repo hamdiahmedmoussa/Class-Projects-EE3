@@ -8,7 +8,7 @@ Voir aussi : [présentation simple](presentation.md) · [matériel](materiel.md)
 ## 1. Vue d'ensemble
 
 ```mermaid
-flowchart LR
+flowchart TB
   S["Panneau<br/>≈ 430 W"] --> U["Unité électronique<br/>du compresseur"] --> C["Compresseur"] --> SE["Serpentin<br/>−10 °C"] --> G["Glace<br/>≈ 14 kg"]
   G --> B["Bain d'eau<br/>4 °C au fond"] --> V["Compartiment<br/>2 à 8 °C"]
   TM["Thermostat<br/>mécanique"] -->|"peut interdire"| U

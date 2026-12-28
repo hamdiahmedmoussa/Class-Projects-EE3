@@ -66,3 +66,6 @@ prix réels à Djibouti (tôles Cu/Al), lieu d'essai validé par les encadrants,
 1. E0 (tubes de Lenz) dès réception des aimants.
 2. Essai S0 (simulation sur un ESP32 seul), puis E1 sur banc sans aimants.
 3. Fabriquer les rotors, essai de survitesse E2, puis courbe portance / vitesse E3.
+
+## Documents pour les lecteurs
+`docs/presentation.md` (grand public), `docs/fonctionnement.md` (détail), `docs/planning.md` (temps). Les garder d'accord avec le README et le programme.

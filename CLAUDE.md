@@ -11,3 +11,4 @@
   air salin, coût de l'électricité élevé.
 - Marquer les calculs comme estimations tant qu'un essai ne les a pas confirmés.
 - Lire `HISTORIQUE.md` en début de session (décisions déjà prises) et y ajouter une entrée à chaque séance importante.
+- **Compiler sur GitHub, pas sur le PC de Hamdi** (trop lent) : `.github/workflows/compiler.yml` ; ajouter un bloc par programme, envoyer, lire l'onglet « Actions ».

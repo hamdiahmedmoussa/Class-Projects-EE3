@@ -14,7 +14,7 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 |---|---|---|
 | 0 | Laboratoire Modbus `labo-ot` sur PC (repris) | Fait : 13/13 tests (revérifié le 19/12/2026 ; 2 erreurs si sortie cp1252) |
 | 1 | Automate ESP32 du labo (3 LED) | Compilé le 26/12/2026 (esp32 4.0.0), pas essayé sur carte |
-| 2 | Simulateur de la boucle + `flisr.py` (PC) | À faire (aucun code) |
+| 2 | Simulateur de la boucle + `flisr.py` (PC) | Fait le 28/12/2026 : `logiciel/ville/`, 20/20 en simulation |
 | 3-4 | Tronçon réel, puis maquette complète sur 1 ESP32 | À faire |
 | 5-6 | 3 automates Modbus TCP + pare-feu adapté + attaques | À faire |
 
@@ -34,13 +34,18 @@ Mesures promises : temps de rétablissement, quartiers réalimentés, commandes 
 - `firmware/automate-esp32/` : automate Modbus TCP (port 502), Wi-Fi « Labo-OT » en 192.168.4.1, LED GPIO25/26/27. `config.h` à créer depuis `config.exemple.h` (non publié, refuse de compiler avec le mot de passe d'exemple). `firmware/tests/test_poste.cpp` : vérifié le 19/12/2026 (g++ 13.3.0, « Tous les tests passent. »). Compilation ESP32 refaite le 26/12/2026 : 973 556 octets (74 %).
 - Tests : `cd logiciel/labo-ot && PYTHONIOENCODING=utf-8 python -P -m unittest discover -s tests -t .`
 
+- `logiciel/ville/` (écrit le 28/12/2026) : `python ville.py` (page 8081), `python ville.py --essais`. Contrôleur 127.0.0.3, supervision 127.0.0.2.
+- `firmware/automate-poste/` : un programme, trois rôles ; logique dans `poste_ville.h`, **mêmes règles que `reseau.py` : modifier les deux**. Compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai montage 997 121 octets (76 %), simulation 996 653 octets (76 %).
+  Tests : `firmware/tests/test_poste_ville.cpp` (par le compilateur) et `logiciel/ville/tests` ; les relancer après toute modification.
+- Un interrupteur (K2, K3, K4) peut couper un courant normal, jamais plus de 1 A (courant de défaut).
+
 ## Points ouverts
 - Bug d'affichage Windows : « → » dans `pare_feu.journaliser()` → `UnicodeEncodeError` si sortie en cp1252 (2 tests échouent). Contournement `PYTHONIOENCODING=utf-8` ; correction à décider (code non modifié pour l'instant).
-- Règle « 6 écritures/minute » du pare-feu incompatible avec une séquence de rétablissement : prévoir des règles propres au contrôleur (par source, séquences autorisées) + règles physiques (pas de fermeture de K3 si les 2 côtés sont sous tension, pas de refermeture sur défaut).
+- Règle « 6 écritures/minute » incompatible avec le rétablissement : réglé, chaque source a ses droits (`regles_ville.py`).
 - Le labo travaille en « vrais » ampères (dixièmes d'A, 120-350 A) ; la maquette en mA : nouvelle carte mémoire Modbus (voir README §10).
 - À compléter par l'équipe : budget, matériel du fablab (imprimante 3D, outillage), fournisseurs et prix réels, dates, durée réelle des coupures à Djibouti (source), licence du code repris.
 
 ## Prochaines étapes
 1. Essai T1 (ESP32 + 3 LED) dès réception d'un ESP32.
-2. Écrire `reseau.py` + `flisr.py` + `tests/test_flisr.py` (essai T2), sans matériel.
+2. Essayer `firmware/automate-poste/` en simulation sur trois ESP32, avec `ville.py --automates`.
 3. Commander le matériel (docs/materiel.md), puis tronçon unique (T3, T4).

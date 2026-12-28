@@ -58,7 +58,7 @@ La partie cybersécurité existe déjà : le **laboratoire Modbus** (`labo-ot`) 
 |---|---|---|
 | 0 | Laboratoire Modbus sur PC (automate simulé, pare-feu, supervision, attaque) | **Fait** (repris) : 13 tests passent (revérifié le 19/12/2026) |
 | 1 | Automate ESP32 du laboratoire (3 LED = 3 disjoncteurs) | Compilation réussie le 26/12/2026 ; logique `poste.h` testée sur PC le 19/12/2026 ; pas encore essayé sur carte |
-| 2 | Simulateur du réseau en boucle + logique de rétablissement (PC) | À faire |
+| 2 | Simulateur du réseau en boucle + logique de rétablissement (PC) | **Fait** le 28/12/2026 : 20 auto-réparations sur 20 en simulation, 1,4 s au plus |
 | 3 | Un tronçon réel : relais, capteur de courant, défaut simulé, protection locale | À faire |
 | 4 | Maquette complète (4 quartiers, 5 organes de coupure), rétablissement automatique | À faire |
 | 5 | Automates répartis en Modbus TCP + pare-feu adapté + supervision de la maquette | À faire |
@@ -503,51 +503,56 @@ Wi-Fi, ce que Wokwi gratuit ne permet pas facilement : **non essayé**.
 | Compilation ESP32 | — | Non faite ce jour-là ; **refaite le 26/12/2026 : réussie**, 973 556 octets (74 %) de mémoire programme, 51 356 octets (15 %) de mémoire vive ; mot de passe d'exemple refusé |
 
 Ces vérifications ne prouvent rien sur le matériel : l'automate ESP32 n'a **jamais été essayé sur une carte**.
-### Programme à écrire pour la maquette (architecture prévue, aucun code écrit)
+### La ville qui se répare (écrit le 28/12/2026, jamais essayé sur la maquette)
 
-Le laboratoire montre la cybersécurité sur 3 départs simulés. Pour la ville qui se répare, il faut :
+**1. Sur le PC : `logiciel/ville/`** (Python 3 seul, aucune bibliothèque)
 
-**1. Firmware des automates de poste (`firmware/automate-poste/`, un seul programme pour A, B et C, le
-rôle étant choisi dans `config.h`)**
+```bash
+cd logiciel/ville
+python ville.py              # ville simulée ; page http://127.0.0.1:8081 ; 1 à 4 = défaut, f1 à f4 = fugitif, r = réparé, n = réseau normal
+python ville.py --essais     # essais T2, T5, T6 et T7 sur la ville simulée (≈ 1 min 30)
+python ville.py --automates 192.168.4.11:502,192.168.4.12:502,192.168.4.13:502      # la vraie maquette
+```
 
-| Fonction à écrire | Rôle |
+| Fichier | Rôle |
 |---|---|
-| `lireMesures()` | Lit les INA219 (courant signé en mA, tension du nœud en mV) toutes les 1 ms |
-| `protectionLocale()` | Disjoncteurs de tête seulement : si `I > seuil` pendant 3 mesures de suite → ouvrir ; réenclencher une fois après `TEMPO_REENCL` ; si nouveau défaut → verrouiller |
-| `indicateurPassageDefaut()` | Mémorise « courant de défaut vu » pour chaque organe, jusqu'à acquittement |
-| `commanderRelais(organe, ferme)` | **Seule** fonction qui touche aux relais ; applique les verrouillages ci-dessous |
-| `verrouillages()` | Refuse : ouvrir un interrupteur-sectionneur sous courant ; fermer K3 si les deux côtés sont sous tension ; refermer un disjoncteur verrouillé tant que le tronçon n'est pas isolé |
-| `traiterTrame()` | Serveur Modbus : reprise et extension de `poste.h` (nouvelle carte mémoire ci-dessous) |
-| `journalSerie()` | Horodatage (`millis()`) de chaque événement, pour comparer avec l'analyseur logique |
+| `reseau.py` | La boucle simulée : courants, tensions, protections et verrouillages des trois automates |
+| `flisr.py` | La logique pure : localiser le défaut, isoler, réalimenter, revenir à la normale |
+| `controleur.py` | Interroge les automates 5 fois par seconde, exécute le plan une manœuvre à la fois, vérifie chacune |
+| `regles_ville.py` | Le pare-feu : des droits différents pour la supervision et pour le contrôleur |
+| `ville.py`, `ville.html` | Lance tout : automates, trois pare-feux, contrôleur, page de supervision ; essais automatiques |
 
-La protection ne dépend **jamais** du réseau : si le Wi-Fi tombe, chaque disjoncteur de tête protège
-toujours son départ.
+**2. Sur les ESP32 : `firmware/automate-poste/`.** Un seul programme pour les trois automates ; `ROLE` se choisit dans `config.h`. La protection tourne
+1 000 fois par seconde dans sa propre tâche, **sans dépendre du Wi-Fi**. Adresses fixes : A = 192.168.4.11, B = .12, C = .13, sur un point d'accès dédié.
 
-**Carte mémoire Modbus prévue (par automate) :**
+**Qui empêche quoi ?**
 
-| Zone | Adresses | Contenu |
+| Danger | Première barrière | Deuxième barrière |
 |---|---|---|
-| Bobines | 0-1 | Organes de l'automate (1 = fermé) |
-| Bobine | 2 | Acquittement des indicateurs de défaut |
-| Registres de maintien | 0 | Seuil de protection (mA) |
-| Registres de maintien | 1 | Temporisation de réenclenchement (ms) |
-| Registres d'entrée | 0-1 | Courants signés (mA) |
-| Registres d'entrée | 2-3 | Tensions des nœuds (mV) |
-| Registres d'entrée | 4 | Indicateurs : bit 0 = défaut vu organe 1, bit 1 = organe 2, bit 4 = verrouillé |
-| Registres d'entrée | 5 | Compteur de déclenchements |
+| Réglage de protection dangereux | Pare-feu (1,0 à 1,5 A ; 0,3 à 2 s) | L'automate refuse aussi |
+| Tout ouvrir d'un coup | Pare-feu : une manœuvre par commande, une ouverture par minute pour la supervision | L'automate ne connaît pas l'écriture multiple |
+| Fermer K3 avec les deux postes sous tension | L'automate refuse (il mesure les deux côtés) | — |
+| Refermer un disjoncteur sur le défaut | L'automate refuse tant que le tronçon n'est pas isolé | La protection rouvre en ≈ 10 ms, puis verrouille |
+| Créer un défaut par le réseau | Aucune commande n'existe (exigence X10) | — |
 
-Il n'y a **pas** de bobine « créer un défaut » (exigence X10).
+**Ce que le contrôleur ne fait jamais :** deviner. Si les indicateurs se contredisent, si un automate ne répond pas ou si une manœuvre échoue, il s'arrête et
+prévient. Le retour au réseau normal est demandé par une **personne**, une fois le défaut réparé.
 
-**2. Logiciel PC (`logiciel/`)**
+**Résultats en simulation (28/12/2026)**, vrais échanges Modbus à travers le pare-feu, sur un PC :
 
-| Fichier à écrire | Rôle |
+| Essai | Résultat |
 |---|---|
-| `reseau.py` | Modèle de la boucle (4 quartiers, 5 organes) : qui est alimenté selon l'état des organes ; simulation des défauts ; remplace les 3 départs de `automate.py` pour travailler **sans matériel** |
-| `flisr.py` | Logique pure : `localiser(indicateurs)`, `plan_isolement(troncon)`, `plan_realimentation(etat)` ; renvoie une liste ordonnée de manœuvres |
-| `controleur.py` | Interroge les automates (via le pare-feu), détecte un verrouillage, exécute le plan pas à pas en vérifiant chaque manœuvre, mesure le temps |
-| `regles.py` (extension) | Règles physiques : séquences autorisées pour le contrôleur, pas de fermeture de K3 si les deux côtés sont sous tension, seuils dans la plage, limite d'écriture par source |
-| `supervision.html` (extension) | Schéma de la boucle avec l'état de chaque organe et de chaque quartier, chronomètre du dernier rétablissement |
-| `tests/test_flisr.py` | Les 4 positions de défaut, le défaut fugitif, un organe qui ne répond pas, un défaut sur K3 |
+| Défaut permanent, 4 positions × 5 | Bon tronçon et quartiers sains réalimentés 20/20 ; 0,8 à 1,0 s en moyenne, 1,4 s au plus |
+| Défaut fugitif | Le réenclenchement suffit, aucun organe isolé |
+| 8 scénarios d'attaque (A1 à A8) | 8 bloqués sur 8 ; 0 commande normale bloquée sur 50 |
+| Retard du pare-feu | ≈ 1 ms sur ce PC (sans Wi-Fi) |
+
+Automate ESP32 : Compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai montage 997 121 octets (76 %), simulation 996 653 octets (76 %) ; tests de la logique réussis. **Ces chiffres ne prouvent rien sur la maquette :** T3 à T7 restent à faire.
+
+**Limites :** un pirate qui se fait passer pour la supervision peut encore ouvrir **un** organe (rien ne le distingue d'un ordre normal) ; deux défauts à
+la fois peuvent laisser un quartier sain sans courant (le programme le dit) ; Modbus n'a pas de mot de passe : le réseau doit rester isolé.
+
+**Tests :** `python -m unittest discover -s tests -t .` dans `logiciel/ville` ; `firmware/tests/test_poste_ville.cpp`, exécuté par le compilateur.
 
 ## 11. Plan de réalisation
 
@@ -707,6 +712,7 @@ Entretien proposé : avant chaque démonstration, essai rapide T5 (un défaut en
 | 11/12/2026 | Création de ce dossier : reprise du code `labo-ot`, rapport en 18 rubriques, nomenclature, calculs, plan de réalisation et fiches d'essais. Tests Python 13/13 (avec `PYTHONIOENCODING=utf-8`), compilation ESP32 réussie, garde du mot de passe vérifiée. |
 | 19 décembre 2026 | Relu et corrigé : calculs refaits : puissance dans la résistance de défaut ≈ 23-26 W (et non 30 W : pertes du chemin oubliées), fusible T 1,25 A : temps de coupure « quelques secondes » corrigé (de quelques s à > 2 min), résistance 50 W recommandée ; rapport « 1 000 fois plus court » corrigé (≈ 1 000 à 3 000) ; 6 INA219 nécessaires (K3 mesuré des deux côtés) au lieu de 5, budget ≈ 150-225 USD ; vérifications refaites : 13/13 tests Python, test C++ `poste.h` réussi (g++), 2 erreurs cp1252 reproduites ; compilation ESP32 non vérifiée ici. |
 | 26 décembre 2026 | Compilation de l'automate ESP32 refaite (carte 4.0.0) : réussie, 973 556 octets (74 %) ; mot de passe d'exemple refusé. Appel obsolète `serveur.available()` remplacé par `serveur.accept()`. Pas encore essayé sur une carte. |
+| 28 décembre 2026 | Auto-réparation écrite et testée en simulation (`logiciel/ville/`), programme des trois automates écrit (`firmware/automate-poste/`). Compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai montage 997 121 octets (76 %), simulation 996 653 octets (76 %). Rien d'essayé sur la maquette. |
 
 Les séances importantes sont aussi notées dans `HISTORIQUE.md` à la racine (par le coordinateur).
 

@@ -68,20 +68,20 @@ maquette**, sur le réseau isolé, avec l'accord d'un encadrant (voir §13 du ra
 
 ## T2 : logique de rétablissement en simulation
 
-- **Statut :** à faire
+- **Statut :** **réussi** le 28/12/2026
 
 - **But :** valider `flisr.py` sans matériel.
-- **Méthode :** tests `tests/test_flisr.py` (à écrire) sur le simulateur `reseau.py`.
+- **Méthode :** tests `tests/test_flisr.py` (dans `logiciel/ville/`) sur le simulateur `reseau.py`.
 - **Critère de réussite :** pour chaque cas, le plan de manœuvres est exact et dans le bon ordre.
 
 | Cas | Plan attendu | Quartiers sains réalimentés attendus | Résultat |
 |---|---|---|---|
-| Défaut en Q1 | Ouvrir K2, fermer K3 | Q2, Q3, Q4 | |
-| Défaut en Q2 | Ouvrir K2, refermer K1 (K3 reste ouvert) | Q1, Q3, Q4 | |
-| Défaut en Q3 | Ouvrir K4, refermer K5 | Q1, Q2, Q4 | |
-| Défaut en Q4 | Ouvrir K4, fermer K3 | Q1, Q2, Q3 | |
-| Défaut fugitif | Aucun (le réenclenchement suffit) | Tous | |
-| Un automate ne répond pas | Arrêt de la séquence, alerte, aucun bouclage | Selon le cas | |
+| Défaut en Q1 | Ouvrir K2, fermer K3 | Q2, Q3, Q4 | ✔ |
+| Défaut en Q2 | Ouvrir K2, refermer K1 (K3 reste ouvert) | Q1, Q3, Q4 | ✔ |
+| Défaut en Q3 | Ouvrir K4, refermer K5 | Q1, Q2, Q4 | ✔ |
+| Défaut en Q4 | Ouvrir K4, fermer K3 | Q1, Q2, Q3 | ✔ |
+| Défaut fugitif | Aucun (le réenclenchement suffit) | Tous | ✔ |
+| Un automate ne répond pas | Arrêt de la séquence, alerte, aucun bouclage | Selon le cas | ✔ |
 
 - **Conclusion :**
 

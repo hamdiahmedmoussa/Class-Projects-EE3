@@ -3,6 +3,16 @@
 Résumé des séances de travail, pour qu'une nouvelle session (ou un nouveau membre) reprenne sans
 tout redemander. Ajouter une entrée à chaque séance importante, la plus récente en haut.
 
+## 28 décembre 2026 · Salle de classe (U-05) et ville qui se répare (U-03)
+
+- U-05 : arrêt à heure fixe avec préavis, prolonger, mode observation, cumul par mois en FDJ, page de toutes les salles. Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrais capteurs 1 239 655 octets (63 %), simulation 1 054 435 octets (53 %).
+  Découpage de mémoire « Minimal SPIFFS » obligatoire. Temps évité limité à 3 h par extinction.
+- U-03 : auto-réparation complète en simulation (`logiciel/ville/`), 20 essais sur 20 en 1,4 s au plus ; 8 attaques bloquées sur 8. Programme des trois
+  automates (`firmware/automate-poste/`). Compilation ESP32 (carte 4.0.0) réussie sur les serveurs de GitHub : vrai montage 997 121 octets (76 %), simulation 996 653 octets (76 %).
+- **Compilation par GitHub** (idée de Hamdi) : `.github/workflows/compiler.yml` compile U-03 et U-05 et lance les essais Python à chaque envoi, en 3 minutes
+  environ. Résultat dans l'onglet « Actions » du dépôt. Les autres programmes pourront y être ajoutés.
+- Jamais essayés sur une vraie carte.
+
 ## 27 décembre 2026 · Programme complet du compteur (U-10) et planches de simulation
 
 - U-10 : facture prévue, reconnaissance des appareils, puissance réelle, mémoire, horloge, alertes. Compilation ESP32 (carte 4.0.0) réussie : vraie mesure 1 181 415 octets (90 %), simulation 1 119 793 octets (85 %) ; tests des calculs réussis.

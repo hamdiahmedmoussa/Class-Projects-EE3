@@ -57,7 +57,7 @@ Le programme de base existe déjà : il vient du dossier `coupure-clim/` du dép
 |---|---|---|
 | 0 | Programme de base (règles, infrarouge, radar, tableau de bord) | **Fait** (repris du dépôt d'origine) ; tests sur ordinateur passés le 19/12/2026 (essai T0) ; compilation ESP32 réussie le 26/12/2026 (essai T1) |
 | 1 | Prototype sur plaque d'essai, mise au point des capteurs | À faire (matériel à commander) |
-| 2 | Adaptation aux salles de classe (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel) | À faire (code à écrire) |
+| 2 | Adaptation aux salles de classe (arrêt programmé, préavis, prolonger, mode observation, compteur mensuel) | Code écrit le 28/12/2026, à essayer (T14) |
 | 3 | Salle pilote : semaine de référence puis mois actif | À faire (**autorisation de l'administration** demandée) |
 | 4 | Deux salles + tableau de bord central | À faire |
 
@@ -273,7 +273,9 @@ Le boîtier ne contient **que du 5 V et du 3,3 V**. Le régulateur de la carte E
 | Récepteur IR | GPIO15 | `BROCHE_IR_RECEPTEUR` |
 | Radar LD2410C (OUT) | GPIO27 | `BROCHE_PRESENCE` |
 | DHT22 (DATA) | GPIO26 | `BROCHE_DHT` |
-| *(réservé)* bouton « prolonger », buzzer, UART du radar | GPIO32, GPIO25, GPIO16/17 | à créer |
+| Bouton « prolonger » (vers la masse) | GPIO32 | `BROCHE_BOUTON` |
+| Buzzer actif (par un transistor) | GPIO25 | `BROCHE_BUZZER` |
+| *(réservé)* UART du radar | GPIO16/17 | à créer |
 
 **Placement :** la LED **face à la clim**, à moins de ≈ 6–8 m ; le radar **face aux tables**, à
 1,5–2 m de haut. Schéma électrique dessiné (KiCad ou Fritzing) : **à compléter** dans `plans/`.
@@ -318,6 +320,9 @@ Les commentaires de `securite.h` parlent de `commun/securite.h` et d'un script
 | `firmware/coupure-clim/page.h` | Le tableau de bord (page web dans la mémoire de l'ESP32) |
 | `firmware/coupure-clim/securite.h` | Mots de passe obligatoires, authentification Digest, protection contre les commandes d'autres sites |
 | `firmware/coupure-clim/config.exemple.h` | Modèle des réglages, à copier en `config.h` (**jamais publié**, voir `.gitignore`) |
+| `firmware/coupure-clim/salle.h` | Fonctions de la salle de classe : arrêt programmé, prolonger, temps évité, cumul par mois |
+| `tests/test_salle.cpp` | Tests de `salle.h` et des règles, exécutés **par le compilateur** |
+| `logiciel/central/` | Toutes les salles sur une page (Python, sur un PC) |
 | `tests/test_regles.cpp` | Tests des règles, sur ordinateur |
 | `tests/test_securite.cpp` | Tests des vérifications de mots de passe, sur ordinateur |
 
@@ -369,9 +374,9 @@ version, puis en dernier recours la carte esp32 **2.0.17**.
 # Bibliothèques
 arduino-cli lib install IRremoteESP8266 "DHT sensor library" "Adafruit Unified Sensor"
 # Compilation (après avoir créé config.h)
-arduino-cli compile --fqbn esp32:esp32:esp32 firmware/coupure-clim
+arduino-cli compile --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs firmware/coupure-clim
 # Téléversement (adapter le port)
-arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32 firmware/coupure-clim
+arduino-cli upload -p COM3 --fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs firmware/coupure-clim
 # Tests sur ordinateur (g++ nécessaire)
 g++ -std=c++17 -o test_regles tests/test_regles.cpp && ./test_regles
 g++ -std=c++17 -o test_securite tests/test_securite.cpp && ./test_securite
@@ -389,25 +394,25 @@ la place du radar et une LED à la place de l'émetteur est possible plus tard.
 - **Compilation ESP32 : réussie le 26/12/2026** (carte 4.0.0, essai T1) : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %). Avant cela, une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée. Les mots de passe d'exemple sont bien refusés. **Attention :** à 93 %, il reste ≈ 80 ko pour les fonctions à ajouter ; il faudra sans doute choisir un découpage de la mémoire avec plus de place pour le programme (à essayer).
 - Aucun essai sur matériel (rien n'est encore commandé).
 
-### Fonctions à écrire pour la salle de classe (pas encore codées)
+### Les fonctions de la salle de classe (écrites le 28/12/2026, jamais essayées sur une carte)
 
-Ce que le dossier de présentation promet et que le code de base ne fait pas encore :
+- **Arrêt à heure fixe** (18 h par défaut, réglable sur la page). Dix minutes avant : buzzer et message. Le préavis dure toujours 10 min, même si le
+  boîtier démarre après l'heure prévue. Une clim rallumée après l'arrêt n'est plus coupée à heure fixe ce jour-là.
+- **Prolonger** : bouton du boîtier ou de la page, pendant le préavis ; 30 min de plus à chaque fois, jamais après minuit. Hors préavis, si la salle
+  semble vide, le bouton fait repartir l'attente de 15 min.
+- **Mode observation** : tout est noté, rien n'est éteint (semaine de référence, essai T11).
+- **Cumul par mois**, gardé 12 mois en mémoire (sauvegarde toutes les 10 min) : clim allumée, clim allumée dans une salle vide, temps évité, kWh et FDJ.
+  Le temps évité est limité à **3 h par extinction** : personne ne sait quand la clim aurait été éteinte, et le compteur ne doit pas exagérer.
+- **Plage protégée** : `PLAGE_PROTEGEE_ACTIVE false` dans une salle de classe. Le cas « début = fin », qui bloquait toute extinction, est corrigé.
+- **Toutes les salles** : sur un PC, copier `logiciel/central/salles.exemple.json` en `salles.json` (jamais publié), puis `python central.py` et ouvrir
+  `http://127.0.0.1:8090`. Le programme interroge chaque boîtier avec son mot de passe ; `historique.csv` garde une ligne par salle et par jour.
 
-| Fonction prévue | Rôle | Où |
-|---|---|---|
-| `arretProgrammeAtteint(heureMin, heureArret, reportMin)` | Règle « arrêt à heure fixe », **testable** comme `decider()` | `regles.h` + `tests/` |
-| `preavis()` | Buzzer + message sur le tableau de bord **10 min avant** l'arrêt programmé ou l'extinction | `.ino` |
-| `prolonger()` | Bouton physique (GPIO32) et bouton du tableau de bord : reporte l'arrêt de 30 min, noté dans le journal | `.ino`, `page.h` |
-| Option `PLAGE_PROTEGEE_ACTIVE` | Désactiver proprement le mode nuit ; corriger le cas début = fin | `regles.h`, `config.exemple.h` |
-| `modeObservation` | Le boîtier note tout mais **n'éteint rien** (semaine de référence, essai T11) | `.ino` |
-| `cumulMensuel()` | Heures évitées et kWh par mois, **enregistrés en mémoire** (`Preferences`) pour survivre à une coupure de courant ; affichage en **FDJ** (`PRIX_KWH_FDJ`) | `.ino`, `page.h` |
-| `envoyerAuCentral()` | Envoi périodique de l'état de la salle (JSON) vers un tableau de bord central | `.ino` |
-| Tableau de bord central | Une page qui affiche toutes les salles et le total économisé (petit serveur Python sur un PC, ou un ESP32 « central ») | `logiciel/` (à créer) |
-| `lireRadarUart()` *(option)* | Lire la distance et l'énergie mesurées par le LD2410 (bibliothèque « ld2410 » de ncmreynolds) pour régler les fausses présences | `.ino` |
-| Nom de la salle | Remplacer « ma chambre » et les textes de maison du tableau de bord par le nom de la salle (`NOM_SALLE`) | `page.h`, `config.exemple.h` |
+> **Découpage de la mémoire à choisir :** le programme est trop gros pour le réglage par défaut. Arduino IDE : *Outils → Partition Scheme →
+> Minimal SPIFFS (1.9MB APP with OTA)*. En ligne de commande : `--fqbn esp32:esp32:esp32:PartitionScheme=min_spiffs`.
 
-Règle de travail : chaque nouvelle règle va dans `regles.h` avec ses tests **avant** d'être branchée
-dans le `.ino`.
+**Vérifié le 28/12/2026 :** Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrais capteurs 1 239 655 octets (63 %), simulation 1 054 435 octets (53 %) ; tests des règles et de la page centrale réussis.
+
+**Option restante :** lire la distance mesurée par le radar (UART) pour régler les fausses présences.
 
 ## 11. Plan de réalisation
 
@@ -451,7 +456,7 @@ Fiches détaillées : [`docs/essais.md`](docs/essais.md).
 | T11 | Semaine de référence | Mode observation, 5 jours de cours | kWh de référence | À faire (autorisation) |
 | T12 | Mois actif | Mode actif, 1 mois | 0 extinction devant étudiants ; kWh et FDJ économisés | À faire (autorisation) |
 | T13 | Sécurité web | Sans mot de passe, puis `POST` sans en-tête `X-Tableau` | 401 puis 403 | À faire |
-| T14 | Arrêt programmé | Préavis 10 min avant, « prolonger » | Préavis entendu, report de 30 min, arrêt à l'heure | À faire (code à écrire) |
+| T14 | Arrêt programmé | Préavis 10 min avant, « prolonger » | Préavis entendu, report de 30 min, arrêt à l'heure | À faire |
 
 **Essais déjà faits par l'équipe sur du vrai matériel :** aucun n'est documenté pour l'instant
 (**à compléter** : le dossier de présentation indique que d'autres projets ont fait l'objet de
@@ -572,6 +577,7 @@ climatisées à Djibouti n'est pas connu : **à compléter**.
 | À compléter | Commande du matériel, demande d'autorisation à l'administration. |
 | 19 décembre 2026 | Relu et corrigé : tests C++ hôte exécutés avec g++ 13.3.0 (2/2 réussis) ; espaces réservés « RESULTAT_… » supprimés (T1 : compilation ESP32 non vérifiée ici) ; rubrique 13 : sécurité secteur 230 V détaillée ; tableau des essais aligné sur `docs/essais.md` ; piège « début = fin » confirmé par un calcul (1440 min sur 1440 en « nuit »). Calculs refaits : valeurs inchangées et cohérentes. |
 | 26 décembre 2026 | Essai T1 : une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée. Compilation ESP32 réussie : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %). Pas encore essayé sur une carte. |
+| 28 décembre 2026 | Fonctions de la salle de classe écrites : arrêt programmé, préavis, prolonger, observation, cumul par mois en FDJ, page de toutes les salles. Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrais capteurs 1 239 655 octets (63 %), simulation 1 054 435 octets (53 %). Pas encore essayé sur une carte. |
 
 ## 18. Références et licences
 

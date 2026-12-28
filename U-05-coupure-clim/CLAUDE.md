@@ -18,7 +18,7 @@ l'état des salles et l'énergie économisée ; mesurer heures évitées, kWh et
   télécommande ; LED IR via 2N2222 (GPIO4, 1 kΩ base, 100 Ω LED ≈ 35 mA ; 47 Ω si portée insuffisante).
 - Alimentation : **chargeur USB 5 V certifié** ; boîtier en **PETG** ; DHT22 hors du boîtier.
 - Délai sans présence 15 min (jamais < 5 min) ; mode éco 24 °C ; alerte si 32 °C après 45 min.
-- Broches réservées : GPIO32 bouton « prolonger », GPIO25 buzzer, GPIO16/17 UART radar.
+- GPIO32 bouton « prolonger », GPIO25 buzzer ; GPIO16/17 réservées à l'UART du radar.
 - Économie : le compteur du tableau de bord est une **borne haute** ; l'économie réelle se mesure par
   **semaine de référence (observation) puis mois actif**, au compteur d'énergie.
 
@@ -32,10 +32,10 @@ l'état des salles et l'énergie économisée ; mesurer heures évitées, kWh et
   `static_assert`) compilés avec g++ 13.3.0 et **réussis**. **Compilation ESP32
   réussie le 26/12/2026** (T1) : vrais capteurs 1 230 079 octets (93 %), simulation 1 044 091 octets (79 %) ;
   une erreur empêchait le programme de compiler (appel `collectHeaders`) : corrigée.
-- **Mémoire programme presque pleine** (93 %, il reste ≈ 80 ko) : pour ajouter les fonctions « salle de classe »,
-  il faudra sans doute choisir un découpage de la mémoire avec plus de place pour le programme (à essayer).
-- **Piège :** `estLaNuit()` rend « nuit » toute la journée si début = fin → la clim ne s'éteint jamais.
-  En salle : plage courte (3 h – 4 h) en attendant une option propre.
+- **Salle de classe, écrit le 28/12/2026** (jamais essayé) : `salle.h` (arrêt programmé, prolonger, temps évité ≤ 3 h par extinction, cumul par mois),
+  `logiciel/central/` (toutes les salles, interroge chaque boîtier). Compilation ESP32 (carte 4.0.0, Minimal SPIFFS) réussie sur les serveurs de GitHub : vrais capteurs 1 239 655 octets (63 %), simulation 1 054 435 octets (53 %).
+  **Toujours compiler avec `PartitionScheme=min_spiffs`** (trop gros sinon). Tests : `tests/test_salle.cpp` (par le compilateur), `logiciel/central/tests`.
+- Plage protégée désactivée par défaut (`PLAGE_PROTEGEE_ACTIVE false`) ; début = fin veut dire « aucune plage ».
 
 ## Sécurité secteur 220–230 V
 Aucune liaison du boîtier avec le secteur ; seul un chargeur USB CE est branché ; toute mesure ou
@@ -44,9 +44,7 @@ intervention sur le câble de la clim = électricien habilité (README rubrique 
 ## À faire ensuite (ordre du plan, README rubrique 11)
 1. Simulation sur l'ESP32 (T2).
 2. Commander le matériel (`docs/materiel.md`), puis T3 à T9.
-3. Écrire les fonctions « salle de classe » (README rubrique 10) : arrêt programmé + préavis +
-   prolonger, mode observation, cumul mensuel en FDJ (Preferences), correction début = fin, envoi au
-   tableau central (`logiciel/`). Chaque règle d'abord dans `regles.h` avec ses tests.
+3. Essayer l'arrêt programmé (T14) et la page de toutes les salles.
 4. Demander l'autorisation écrite de l'administration ; salle pilote (T10 à T12).
 
 ## Informations manquantes

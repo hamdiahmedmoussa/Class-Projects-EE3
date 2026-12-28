@@ -23,7 +23,7 @@ Récapitulatif :
 | T11 | Semaine de référence (observation) | 5 jours de cours enregistrés, kWh mesurés | À faire (autorisation) |
 | T12 | Mois en mode actif | Aucune extinction devant des étudiants ; kWh et FDJ économisés calculés | À faire (autorisation) |
 | T13 | Sécurité du tableau de bord | Sans mot de passe : refus ; commande depuis un autre site : refus (403) | À faire |
-| T14 | Arrêt programmé, préavis et « prolonger » | Préavis entendu 10 min avant ; « prolonger » repousse de 30 min | À faire (code à écrire) |
+| T14 | Arrêt programmé, préavis et « prolonger » | Préavis entendu 10 min avant ; « prolonger » repousse de 30 min | À faire |
 
 ---
 

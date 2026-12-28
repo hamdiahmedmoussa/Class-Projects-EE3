@@ -31,7 +31,7 @@ def creer():
         code="U-05", titre="La clim qui s'éteint quand la salle est vide", question="Combien coûte une salle de classe vide et climatisée ?",
         chaine=[("Voir", "Un radar détecte même une personne immobile"), ("Attendre", "15 minutes sans personne avant d'agir"), ("Éteindre", "Par infrarouge, comme la télécommande"),
                 ("Respecter", "Jamais de coupure devant des étudiants"), ("Compter", "Heures, kWh et francs économisés")],
-        etat="Programme de base écrit et compilé. Restent à écrire : arrêt programmé, avertissement, bouton « prolonger ». Rien d'acheté.",
+        etat="Programme écrit et compilé, avec arrêt programmé, avertissement et bouton « prolonger ». Jamais essayé sur une carte, rien d'acheté.",
         graphiques=[
             '<section class="carte"><div class="tete"><div><h2>La clim suit la présence, pas l\'habitude</h2><p>Une journée de cours simulée</p></div></div>'
             + frise(x, [("Étudiants présents", GRIS, presence), ("Clim sans boîtier", ORANGE, sans), ("Clim avec boîtier", BLEU, avec)]) + "</section>",
